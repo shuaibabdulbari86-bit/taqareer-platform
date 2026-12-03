@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "منصة التوثيق الذكي (تقارير)",
+  "short_name": "تقارير",
+  "description": "إنشاء تقارير مدرسية احترافية وحفظها PDF",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0E8A66",
+  "background_color": "#F5F2EB",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
