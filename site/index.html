@@ -3109,10 +3109,10 @@ function libBadge(){var bt=$('#libBtn');if(!bt)return;var old=bt.querySelector('
 function libDate(ts){try{return new Date(ts).toLocaleDateString('ar-SA',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function libRender(){
   var list=$('#libList'),arr=libAll(),cur=S.libId&&arr.some(function(x){return x.id===S.libId});
-  $('#libSave').textContent=cur?'حفظ التعديلات في التقرير الحالي':'+ حفظ التقرير الحالي';
+  $('#libSave').textContent=cur?'حفظ التعديلات في التقرير الحالي':' حفظ التقرير الحالي';
   $('#libSaveAs').hidden=!cur;
   list.innerHTML='';
-  if(!arr.length){list.appendChild(el('div','libempty','لا توجد تقارير محفوظة بعد. اضغط «+ حفظ التقرير الحالي» لحفظ هذا التقرير.'));return}
+  if(!arr.length){list.appendChild(el('div','libempty',''));return}
   arr.forEach(function(item,idx){
     var card=el('div','libitem'+(item.id===S.libId?' cur':'')),top=el('div','libtop');
     top.appendChild(el('b','',item.title||item.type));
