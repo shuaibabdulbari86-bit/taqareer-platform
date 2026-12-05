@@ -2646,8 +2646,10 @@ $('#dqRm').addEventListener('click',function(){
     var box=$('#dqCurrent');if(box)box.hidden=true;
     save();$('#dlgQr').close();render();
   };
+
+('هل ')
   if(token&&owner){
-    if(!confirm('سيتم إزالة الشواهد من التقرير وحذفها نهائياً من التخزين السحابي. هل أنت متأكد؟'))return;
+    if(!confirm('هل تريد حذف الشواهد نهائيًا من التقرير؟'))return;
     evUploadBusy=true;if(rmBtn)rmBtn.disabled=true;
     fetch(ep+'/api/report/'+encodeURIComponent(token),{
       method:'POST',
@@ -2662,7 +2664,7 @@ $('#dqRm').addEventListener('click',function(){
       });
     }).then(function(){
       finishLocalClear();
-      toast('تمت إزالة الشواهد وحذفها من التخزين السحابي بالكامل');
+      toast('تم حذف الشواهد');
     }).catch(function(ex){
       err.textContent=(ex&&ex.message)||'تعذّر حذف الشواهد من التخزين السحابي.';
       err.hidden=false;
@@ -3511,7 +3513,10 @@ dbAll().then(function(list){
       var t = e.target; if (!t.matches || !t.matches('#stack [contenteditable]')) return;
       if (!/date$|^dt$/i.test(t.getAttribute('data-k') || '')) { hide(); return; }
       vals = { h: window.todayStr('h'), g: window.todayStr('g') }; if (!vals.h) return; cur = t;
-      sug.children[0].textContent = 'هجري ' + vals.h; sug.children[1].textContent = 'ميلادي ' + vals.g; sug.hidden = false; place();
+      sug.children[0].textContent = 'هجري ' + vals.h;
+      sug.children[1].textContent = 'ميلادي ' + vals.g;
+      sug.hidden = false;
+      place();
     });
     document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (!a || !a.matches || !a.matches('#stack [contenteditable]')) hide(); }, 120); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
