@@ -1,8 +1,9 @@
 /* Taqareer PWA - app shell cache only. */
-const CACHE_NAME = 'taqareer-app-shell-v8-2';
+const CACHE_NAME = 'taqareer-app-shell-v8-3';
 const APP_SHELL = [
   './',
   './index.html',
+  './home.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png'
