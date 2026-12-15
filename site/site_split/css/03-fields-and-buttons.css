@@ -1,0 +1,34 @@
+/* ============================================================
+   css/03-fields-and-buttons.css
+   تحسينات الحقول والأزرار + إتاحة وأهداف اللمس
+   ملاحظة: ترتيب ملفات CSS مهم (الأحدث يتغلّب على الأقدم) — راجع index.html
+   ============================================================ */
+/* ===== تحسينات الحقول والأزرار ===== */
+.fld select,.row select{-webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2395A7B0' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:left 11px center;padding-inline:12px 30px}
+.fld select,.uin{background-color:var(--glass-solid);border:1px solid var(--line);transition:border-color .2s,box-shadow .2s}
+.fld select:focus,.uin:focus,.row select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.row input[type=checkbox]{-webkit-appearance:none;appearance:none;order:2;margin-inline-start:auto;flex:none;width:36px;height:21px;border-radius:999px;background:color-mix(in srgb,var(--ink) 16%,transparent);position:relative;cursor:pointer;transition:background .3s var(--ease)}
+.row input[type=checkbox]::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .35s var(--spring)}
+.row input[type=checkbox]:checked{background:var(--accent)}.row input[type=checkbox]:checked::after{transform:translateX(-15px)}
+#accc{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);padding:0;overflow:hidden;background:none;cursor:pointer}
+#accc::-webkit-color-swatch-wrapper{padding:0}#accc::-webkit-color-swatch{border:0;border-radius:50%}#accc::-moz-color-swatch{border:0;border-radius:50%}
+.pg{box-shadow:0 1px 2px rgba(15,33,40,.07),0 10px 26px -10px rgba(15,33,40,.20),0 40px 70px -40px rgba(15,33,40,.32)}
+html[data-theme="dark"] .pg{box-shadow:0 0 0 1px rgba(255,255,255,.05),0 18px 40px -12px rgba(0,0,0,.7)}
+.hint{display:block;margin-top:6px;font-size:12px;line-height:1.7;color:var(--soft);font-weight:400}
+/* ===== المرحلة 1: إتاحة وأهداف لمس ===== */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:fixed;top:-60px;inset-inline-start:12px;z-index:100;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none;transition:top .2s}
+.skip:focus{top:10px}
+.pillbar button{min-width:44px;min-height:44px;justify-content:center}
+.tbtn{width:44px;height:44px}
+.kind select{min-height:44px}
+.s-brand{min-height:44px}
+.s-foot-note{flex-basis:100%;font-size:13px;line-height:1.9;color:var(--soft);max-width:70ch}
+.fi video,.fi .mf,.fi .mv{pointer-events:none}.mv,.mf{position:relative;width:100%;height:100%;display:grid;place-items:center;overflow:hidden;border-radius:7px;background:#EAF2F3;color:#14202B;text-align:center;font-size:12px}
+.mv video{width:100%;height:100%;object-fit:cover;display:block}.mv .pl{position:absolute;inset:auto auto 50% 50%;transform:translate(-50%,50%);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;font-size:16px}
+.mv .nm{position:absolute;inset:auto 0 0;background:rgba(0,0,0,.55);color:#fff;padding:2px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mf{align-content:center;gap:2px;padding:6px}.mf i{font-style:normal;font-size:26px}.mf .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.mf small{color:#5A6775}
+.datesug{position:fixed;z-index:80;border:0;border-radius:12px;padding:8px 14px;background:var(--slate);color:#fff;font-weight:600;font-size:14px;box-shadow:0 10px 26px -8px rgba(0,0,0,.5);cursor:pointer}.datesug[hidden]{display:none}
+.cvph{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}

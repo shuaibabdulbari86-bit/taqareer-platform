@@ -1,0 +1,38 @@
+/* ============================================================
+   css/01-variables.css
+   المتغيرات الأساسية وهوية «حبر وورق»
+   ملاحظة: ترتيب ملفات CSS مهم (الأحدث يتغلّب على الأقدم) — راجع index.html
+   ============================================================ */
+/* ===== المتغيرات الأساسية وهوية «حبر وورق» ===== */
+:root{
+  --bg:#F5F2EB;--canvas:#E9E4D8;--panel:#FFFFFF;--ink:#1C2333;--soft:#5B6474;--faint:#667082;
+  --line:#DCD6C8;--hl:#E9EDF8;--teal:#24366B;--teal-ink:#24366B;--accent:#24366B;--accent-2:#B7791F;
+  --accent-ink:#fff;--btn-ink:#fff;--blue:#3B5BA8;--green:#B7791F;--slate:#1C2333;--lb:#A9D18E;
+  --glass:#fff;--glass-solid:#fff;--glass-edge:var(--line);--edge:transparent;--ok:#2F7D5B;--pg-hl:#E8F4F0;
+  --ease:cubic-bezier(.22,.8,.24,1);--spring:cubic-bezier(.3,1.5,.5,1);
+  --sh-1:0 1px 2px rgba(15,33,40,.06),0 4px 12px -4px rgba(15,33,40,.10);
+  --sh-2:0 2px 4px rgba(15,33,40,.05),0 14px 34px -12px rgba(15,33,40,.22);
+  --sh-3:0 2px 6px rgba(15,33,40,.06),0 18px 40px -14px rgba(15,33,40,.24),0 44px 80px -34px rgba(15,33,40,.30);
+  --ui:"Readex Pro","IBM Plex Sans Arabic","Dubai","Segoe UI",Tahoma,sans-serif;
+  --display:"Readex Pro","IBM Plex Sans Arabic","Dubai",Tahoma,sans-serif;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#0F131C;--canvas:#0A0D14;--panel:#171C28;--ink:#ECEFF6;--soft:#A4ADBF;--faint:#8F99AE;
+  --line:#2B3345;--hl:#1F2740;--teal:#9DB2FF;--teal-ink:#9DB2FF;--accent:#9DB2FF;--accent-2:#E0A93B;
+  --accent-ink:#0F131C;--btn-ink:#0F131C;--blue:#7F98E8;--green:#E0A93B;--slate:#232B3E;
+  --glass:#171C28;--glass-solid:#171C28;--ok:#4CB487;
+  --sh-1:0 1px 2px rgba(0,0,0,.4),0 4px 12px -4px rgba(0,0,0,.5);
+  --sh-2:0 2px 4px rgba(0,0,0,.35),0 14px 34px -12px rgba(0,0,0,.6);
+  --sh-3:0 2px 6px rgba(0,0,0,.4),0 18px 40px -14px rgba(0,0,0,.6),0 44px 80px -34px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-padding-top:120px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:8px}
+::selection{background:rgba(36,54,107,.22)}
+.s-ic .moon{display:block}.s-ic .sun{display:none}
+html[data-theme="dark"] .s-ic .moon{display:none}html[data-theme="dark"] .s-ic .sun{display:block}

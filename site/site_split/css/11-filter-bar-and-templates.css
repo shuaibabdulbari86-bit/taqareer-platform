@@ -1,0 +1,39 @@
+/* ============================================================
+   css/11-filter-bar-and-templates.css
+   شريط التصفية والأخيرة والنماذج الجاهزة
+   ملاحظة: ترتيب ملفات CSS مهم (الأحدث يتغلّب على الأقدم) — راجع index.html
+   ============================================================ */
+/* ===== شريط التصفية والأخيرة والنماذج الجاهزة داخل القوائم ===== */
+.tplbar{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 4px;flex:none;
+  -webkit-mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+  mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+}
+.tplbar::-webkit-scrollbar{display:none}
+.tplcat{flex:none;min-height:34px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;
+  background:var(--bg);color:var(--soft);font:700 12.5px var(--ui);cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:5px;transition:all .16s;
+}
+.tplcat:hover{border-color:var(--teal);color:var(--ink)}
+.tplcat.on{background:var(--teal);color:var(--btn-ink);border-color:var(--teal)}
+.tplcat span{font-size:11px;opacity:.8}
+.tplrec{display:flex;flex-wrap:wrap;gap:6px}
+.tplrec button{min-height:34px;padding:0 12px;border:1.5px solid color-mix(in srgb,var(--teal) 30%,var(--line));
+  border-radius:999px;background:var(--hl);color:var(--teal-ink);font:700 12.5px var(--ui);cursor:pointer;
+  transition:transform .15s,background .15s;
+}
+.tplrec button:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--teal) 18%,var(--panel))}
+.tbadge{display:inline-block;margin-inline-start:5px;padding:1px 7px;border-radius:999px;
+  background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal-ink);font:700 10.5px var(--ui);vertical-align:middle;
+}
+.tplcard.on .tbadge{background:var(--panel);color:var(--teal-ink)}
+.fpre{margin:0 0 12px;padding:10px 11px;border:1.5px solid color-mix(in srgb,var(--teal) 26%,var(--line));border-radius:13px;background:var(--bg)}
+.fpre-h{font:700 12.5px var(--display);color:var(--teal-ink);margin-bottom:7px;display:flex;align-items:center;gap:6px}
+.fpre-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;
+  -webkit-mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+  mask-image:linear-gradient(to left,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+}
+.fpre-chips::-webkit-scrollbar{display:none}
+.fpre-chips button{flex:none;min-height:34px;padding:0 11px;border:1.5px solid var(--line);border-radius:999px;
+  background:var(--panel);color:var(--ink);font:600 12.5px var(--ui);cursor:pointer;white-space:nowrap;transition:all .15s;
+}
+.fpre-chips button:hover,.fpre-chips button.on{border-color:var(--teal);background:var(--hl);color:var(--teal-ink)}

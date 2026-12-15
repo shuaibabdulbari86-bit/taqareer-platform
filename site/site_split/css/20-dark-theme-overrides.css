@@ -1,0 +1,259 @@
+/* ============================================================
+   css/20-dark-theme-overrides.css
+   تعديلات الوضع الداكن النهائية (requested-dark-theme-only)
+   ملاحظة: ترتيب ملفات CSS مهم (الأحدث يتغلّب على الأقدم) — راجع index.html
+   ============================================================ */
+/* Dark theme palette override — dark mode only */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#010409;--canvas:#0d1117;--panel:#131a22;--ink:#f0f6fc;
+  --soft:#8b949e;--faint:#8b949e;--line:#30363d;--hl:#1b222b;
+  --teal:#58a6ff;--teal-ink:#58a6ff;--accent:#58a6ff;--accent-2:#58a6ff;
+  --accent-ink:#f0f6fc;--btn-ink:#f0f6fc;--blue:#58a6ff;--green:#3fb950;
+  --slate:#1b222b;--glass:#131a22;--glass-solid:#131a22;--glass-edge:#30363d;
+  --ok:#3fb950;--pg-hl:#1b222b;
+}
+html[data-theme="dark"] body{background:#0d1117!important;color:#f0f6fc!important}
+html[data-theme="dark"] .appbar,
+html[data-theme="dark"] .app-header{background:#131a22!important;border-color:#30363d!important;color:#f0f6fc!important}
+html[data-theme="dark"] .panel.insp,
+html[data-theme="dark"] #fpanel,
+html[data-theme="dark"] dialog:not(#dlgDesignGallery),
+html[data-theme="dark"] .tpldlg,
+html[data-theme="dark"] .design-gallery,
+html[data-theme="dark"] .tplhead,
+html[data-theme="dark"] .tpl-actions,
+html[data-theme="dark"] .tpl-review,
+html[data-theme="dark"] .dg-head,
+html[data-theme="dark"] .dg-actions,
+html[data-theme="dark"] .bbar,
+html[data-theme="dark"] .toast{background:#131a22!important;border-color:#30363d!important;color:#f0f6fc!important}
+html[data-theme="dark"] .tplcat,
+html[data-theme="dark"] .tacc-hd,
+html[data-theme="dark"] .tplcmd,
+html[data-theme="dark"] .tplcard,
+html[data-theme="dark"] .dg-frame-option,
+html[data-theme="dark"] .pclose,
+html[data-theme="dark"] .pback,
+html[data-theme="dark"] .sm,
+html[data-theme="dark"] #typeBtn,
+html[data-theme="dark"] .tpick-btn,
+html[data-theme="dark"] .custom-hint,
+html[data-theme="dark"] input:not([type="color"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .uin,
+html[data-theme="dark"] .opt select,
+html[data-theme="dark"] .tplsearch{background:#1b222b!important;border-color:#30363d!important;color:#f0f6fc!important}
+html[data-theme="dark"] .phead,
+html[data-theme="dark"] .ptabs,
+html[data-theme="dark"] .phead-t,
+html[data-theme="dark"] .brand,
+html[data-theme="dark"] .appbar .kind,
+html[data-theme="dark"] .appbar .hint{color:#f0f6fc!important}
+html[data-theme="dark"] .soft,
+html[data-theme="dark"] .hint,
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .subtle,
+html[data-theme="dark"] label,
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder{color:#8b949e!important}
+html[data-theme="dark"] .pdone,
+html[data-theme="dark"] .primary,
+html[data-theme="dark"] .go2,
+html[data-theme="dark"] .tpl-done,
+html[data-theme="dark"] .bbar button.on,
+html[data-theme="dark"] .bbar button.active{background:linear-gradient(135deg,#1f6feb,#388bfd)!important;border:1px solid #388bfd!important;color:#f0f6fc!important;box-shadow:none!important}
+html[data-theme="dark"] .pdone:hover,
+html[data-theme="dark"] .primary:hover,
+html[data-theme="dark"] .go2:hover,
+html[data-theme="dark"] .tpl-done:hover{background:#388bfd!important}
+html[data-theme="dark"] :focus-visible{outline-color:#58a6ff!important}
+html[data-theme="dark"] .tplcat.on,
+html[data-theme="dark"] .tacc-it.sel,
+html[data-theme="dark"] .dg-frame-option.on{background:#1b222b!important;border-color:#58a6ff!important;color:#f0f6fc!important}
+html[data-theme="dark"] .appbar .mark,
+html[data-theme="dark"] .custom-hint-ic{background:#1f6feb!important;color:#f0f6fc!important}
+html[data-theme="dark"] .done,
+html[data-theme="dark"] .success,
+html[data-theme="dark"] .status-ok{color:#3fb950!important}
+html[data-theme="dark"] .tpl-preview-paper,
+html[data-theme="dark"] .dg-preview-panel,
+html[data-theme="dark"] .dg-stage,
+html[data-theme="dark"] .dg-frame-thumb{background:#1b222b!important;border-color:#30363d!important}
+
+
+/* Compact typography and spacing for every popup/dialog (dark theme only). */
+html[data-theme="dark"] dialog {
+  padding: 14px !important;
+  border-radius: 16px !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+html[data-theme="dark"] dialog :is(h1,h2,h3,h4) {
+  font-size: 15px !important;
+  line-height: 1.4 !important;
+  margin: 0 0 6px !important;
+}
+html[data-theme="dark"] dialog :is(p,small,li,label,.hint,.desc,.sub,.muted) {
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+html[data-theme="dark"] dialog p { margin: 4px 0 !important; }
+html[data-theme="dark"] dialog :is(input,select,textarea) {
+  min-height: 34px !important;
+  padding: 6px 9px !important;
+  font-size: 12px !important;
+}
+html[data-theme="dark"] dialog :is(button,.btn,.sm,.dact button) {
+  min-height: 34px !important;
+  padding: 7px 11px !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+html[data-theme="dark"] dialog .dact {
+  gap: 7px !important;
+  margin-top: 10px !important;
+}
+html[data-theme="dark"] dialog :is(.hint,.description,.subtitle) { margin-block: 3px !important; }
+html[data-theme="dark"] dialog :is(.grid,.list,.options,.choices) { gap: 7px !important; }
+html[data-theme="dark"] dialog :is(.option,.choice,.tpl-card,[role="option"]) {
+  padding: 9px !important;
+  gap: 6px !important;
+}
+html[data-theme="dark"] dialog :is(.section,.group,.field) { margin-block: 6px !important; }
+
+
+/* EXTRA-COMPACT DARK POPUPS — scoped only to dark theme */
+html[data-theme="dark"] :is(dialog,[role="dialog"],.modal,.modal-content,.popup,.popup-content,.popover-panel) {
+  font-size: 10px !important;
+  line-height: 1.3 !important;
+}
+html[data-theme="dark"] dialog {
+  padding: 8px !important;
+  width: min(460px, 92vw) !important;
+  max-width: 92vw !important;
+  max-height: 78dvh !important;
+  border-radius: 12px !important;
+}
+html[data-theme="dark"] dialog :is(h1,h2,h3,h4,.tpltitle) {
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+  margin: 0 0 3px !important;
+}
+html[data-theme="dark"] dialog :is(p,small,li,label,.hint,.desc,.sub,.muted,b,strong,span,div) {
+  line-height: 1.3 !important;
+}
+html[data-theme="dark"] dialog :is(p,small,li,label,.hint,.desc,.sub,.muted) {
+  font-size: 10px !important;
+}
+html[data-theme="dark"] dialog :is(button,.btn,.sm,.dact button) {
+  min-height: 27px !important;
+  height: auto !important;
+  padding: 4px 7px !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  border-radius: 7px !important;
+}
+html[data-theme="dark"] dialog :is(input,select,textarea) {
+  min-height: 27px !important;
+  height: 30px !important;
+  padding: 4px 7px !important;
+  font-size: 10px !important;
+}
+html[data-theme="dark"] dialog :is(.dact,.actions,.footer-actions) {
+  gap: 5px !important;
+  margin-top: 6px !important;
+}
+html[data-theme="dark"] dialog :is(.hint,.description,.subtitle,p) { margin-block: 2px !important; }
+html[data-theme="dark"] dialog :is(.grid,.list,.options,.choices) { gap: 4px !important; }
+html[data-theme="dark"] dialog :is(.option,.choice,.tpl-card,[role="option"]) {
+  padding: 6px !important;
+  gap: 4px !important;
+}
+html[data-theme="dark"] dialog :is(.section,.group,.field) { margin-block: 3px !important; }
+
+/* Main report-type picker: substantially tighter layout */
+html[data-theme="dark"] dialog.tpldlg {
+  width: min(460px, 92vw) !important;
+  max-height: 78dvh !important;
+}
+html[data-theme="dark"] .tplhead { padding: 7px 9px !important; gap: 6px !important; }
+html[data-theme="dark"] .tplbar { padding: 5px 7px !important; gap: 4px !important; }
+html[data-theme="dark"] .tplcat,
+html[data-theme="dark"] .tplrec button,
+html[data-theme="dark"] .tplcmd { font-size: 9px !important; padding: 4px 6px !important; }
+html[data-theme="dark"] .tpls-wrap { padding: 4px 8px 3px !important; }
+html[data-theme="dark"] .tplsearch { height: 29px !important; min-height: 29px !important; padding: 0 7px !important; gap: 5px !important; }
+html[data-theme="dark"] .tplsearch input { font-size: 10px !important; }
+html[data-theme="dark"] .tplbody { padding: 6px 8px 8px !important; gap: 7px !important; }
+html[data-theme="dark"] .tplbody :is(.tacc-hd,.tplcard,.tacc-it,.tplrec button) { padding: 6px !important; gap: 4px !important; }
+html[data-theme="dark"] .tplcard .tinfo b,
+html[data-theme="dark"] .tacc-txt b,
+html[data-theme="dark"] .tacc-it-t b { font-size: 10px !important; line-height: 1.25 !important; }
+html[data-theme="dark"] .tplcard .tinfo small,
+html[data-theme="dark"] .tacc-txt small,
+html[data-theme="dark"] .tacc-it-t small { font-size: 9px !important; line-height: 1.2 !important; }
+html[data-theme="dark"] .tpl-review { padding: 6px 8px !important; gap: 5px !important; }
+html[data-theme="dark"] .tpl-actions { padding: 6px 8px !important; gap: 5px !important; }
+html[data-theme="dark"] .tpl-actions button { min-height: 28px !important; padding: 4px 8px !important; font-size: 10px !important; }
+
+
+/* Readable text selection in dark theme only */
+html[data-theme="dark"] ::selection,
+html[data-theme="dark"] *::selection {
+  background: #58a6ff !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: none !important;
+}
+html[data-theme="dark"] ::-moz-selection,
+html[data-theme="dark"] *::-moz-selection {
+  background: #58a6ff !important;
+  color: #ffffff !important;
+  text-shadow: none !important;
+}
+html[data-theme="dark"] ::highlight(search),
+html[data-theme="dark"] ::highlight(find-in-page) {
+  background: #58a6ff !important;
+  color: #ffffff !important;
+}
+
+
+
+/* FIX: keep focused/hovered report text readable in dark editor mode.
+   Report pages keep their own paper/text colors; only the edit highlight changes. */
+html[data-theme="dark"] {
+  --pg-hl: #EAF2FF !important;
+}
+html[data-theme="dark"] ::selection,
+html[data-theme="dark"] *::selection {
+  background: #BBD7F5 !important;
+  color: #0B1A2B !important;
+  -webkit-text-fill-color: #0B1A2B !important;
+  text-shadow: none !important;
+}
+html[data-theme="dark"] ::-moz-selection,
+html[data-theme="dark"] *::-moz-selection {
+  background: #BBD7F5 !important;
+  color: #0B1A2B !important;
+  text-shadow: none !important;
+}
+
+
+
+/* Homepage typography applied consistently to every popup/dialog */
+:is(dialog, [role="dialog"], .modal, .modal-content, .popup, .popup-content, .popover-panel) {
+  font-family: "Noto Naskh Arabic", "Traditional Arabic", serif !important;
+}
+:is(dialog, [role="dialog"], .modal, .modal-content, .popup, .popup-content, .popover-panel)
+:not(svg):not(svg *):not(.ms):not(.material-symbols-outlined):not(.material-symbols-rounded) {
+  font-family: "Noto Naskh Arabic", "Traditional Arabic", serif !important;
+}
+:is(dialog, [role="dialog"], .modal, .modal-content, .popup, .popup-content, .popover-panel)
+:is(h1, h2, h3, h4, h5, h6, button, [role="button"], .btn, .tab, .login,
+    .eyebrow, .title, .ttl, .heading, .modal-title, .dlg-title, .tpltitle,
+    .dg-eyebrow, .dg-section-title, .tplcat, .tplcmd, .tacc-hd, .phead-t,
+    .sp-head-l, .evchoice-h strong, .dz-mh strong) {
+  font-family: "Noto Kufi Arabic", "Noto Sans Arabic", system-ui, sans-serif !important;
+}

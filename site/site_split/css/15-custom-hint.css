@@ -1,0 +1,17 @@
+/* ============================================================
+   css/15-custom-hint.css
+   تلميح التخصيص + شريط التطبيق (custom-hint-home-style)
+   ملاحظة: ترتيب ملفات CSS مهم (الأحدث يتغلّب على الأقدم) — راجع index.html
+   ============================================================ */
+.appbar{z-index:70!important}
+.custom-hint{display:flex;align-items:center;gap:12px;width:min(100% - 24px,1180px);margin:12px auto;padding:11px 14px;border:1px solid color-mix(in srgb,var(--teal) 42%,var(--line));border-radius:16px;background:linear-gradient(110deg,color-mix(in srgb,var(--hl) 82%,var(--panel)),var(--panel));box-shadow:0 5px 18px -13px color-mix(in srgb,var(--teal) 65%,transparent);color:var(--ink)}
+.custom-hint-ic{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--teal);color:var(--btn-ink)}
+.custom-hint-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.custom-hint-copy{display:grid;gap:2px;min-width:0;flex:1}.custom-hint-copy strong{font:800 13px var(--display);color:var(--teal-ink)}.custom-hint-copy small{font:500 11.5px var(--ui);color:var(--soft)}.custom-hint-copy small b{color:var(--ink)}
+#customHintOpen{min-height:38px;padding:0 14px;border:0;border-radius:11px;background:var(--teal);color:var(--btn-ink);font:700 12px var(--ui);cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px -7px var(--teal)}
+#customHintOpen:hover{filter:brightness(1.06);transform:translateY(-1px)}#customHintOpen:focus-visible,#homeBtn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#homeBtn{color:var(--teal-ink)}#homeBtn .i{width:20px;height:20px}
+@media(max-width:420px){.custom-hint{gap:9px;padding:10px}.custom-hint-copy small{font-size:10.5px}#customHintOpen{padding:0 10px;font-size:11px}}
+@media(max-width:350px){.custom-hint{flex-wrap:wrap}.custom-hint-ic{width:34px;height:34px}.custom-hint-copy{flex-basis:calc(100% - 50px)}#customHintOpen{width:100%}}
+.home-brand-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;margin-inline-start:auto;padding:0 10px;flex:none;border:1px solid color-mix(in srgb,var(--teal) 34%,var(--line));border-radius:11px;background:var(--hl);color:var(--teal-ink);font:700 12px var(--ui);cursor:pointer;transition:background .15s,border-color .15s,transform .15s}.home-brand-btn svg{width:18px;height:18px;flex:none}.home-brand-btn:hover{border-color:var(--teal);background:color-mix(in srgb,var(--hl) 70%,var(--panel));transform:translateY(-1px)}.home-brand-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media(max-width:350px){.home-brand-btn{width:36px;height:36px;padding:0}.home-brand-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}}

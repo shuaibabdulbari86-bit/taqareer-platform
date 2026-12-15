@@ -1,0 +1,101 @@
+/* ============================================================
+   css/10-desktop-bottom-bar-inspector.css
+   الشريط السفلي على الويندوز + قائمة التخصيص (Inspector)
+   ملاحظة: ترتيب ملفات CSS مهم (الأحدث يتغلّب على الأقدم) — راجع index.html
+   ============================================================ */
+/* =====================================================================
+   تكبير الشريط السفلي على الويندوز فقط + إعادة هندسة قائمة التخصيص (Inspector)
+   ===================================================================== */
+@media (min-width:900px){
+  body{padding-bottom:126px!important}
+  .bbar{
+    width:min(690px,calc(100% - 32px))!important;
+    padding:9px 11px!important;
+    gap:8px!important;
+    border-radius:24px!important;
+    bottom:18px!important;
+  }
+  .bbar button{
+    min-height:64px!important;
+    border-radius:16px!important;
+    font-size:13px!important;
+    gap:5px!important;
+  }
+  .bbar button .i{width:24px!important;height:24px!important}
+  .panel.insp{
+    background:color-mix(in srgb,var(--panel) 88%,transparent)!important;
+    -webkit-backdrop-filter:blur(24px) saturate(1.5)!important;
+    backdrop-filter:blur(24px) saturate(1.5)!important;
+    width:392px!important;
+    animation:inspSlide .28s var(--spring) both!important;
+  }
+}
+@keyframes inspSlide{from{transform:translateX(28px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes paneFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ترويسة التخصيص المدمجة */
+.phead-t{display:flex;align-items:center;gap:9px}
+.phead-ic{width:32px;height:32px;border-radius:10px;background:var(--hl);color:var(--teal-ink);display:grid;place-items:center}
+.phead-ic .i{width:18px;height:18px}
+.insp-tabs{display:flex!important;margin:8px 14px 6px!important;padding:3px!important}
+.insp-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px!important;min-height:36px!important}
+.insp-tabs button .i{width:16px;height:16px}
+
+/* شريط تمرير نحيف وأنيق على الويندوز */
+.psc{padding:6px 14px 20px!important;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.psc::-webkit-scrollbar{width:6px}
+.psc::-webkit-scrollbar-track{background:transparent}
+.psc::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.psc::-webkit-scrollbar-thumb:hover{background:var(--soft)}
+
+/* أقسام Inspector المتراصة (Inset Grouped List) */
+.insp-pane{display:grid;gap:12px!important;animation:paneFade .22s var(--ease) both}
+.insp-pane[hidden]{display:none!important}
+.isec{display:grid;gap:6px}
+.isec-h{font:700 12px var(--display);color:var(--soft);padding-inline:4px}
+.igrp{
+  background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+}
+.igrp-pad{padding:10px 12px;display:grid;gap:10px}
+.irow{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:42px!important;padding:6px 12px;font-size:13.5px;font-weight:500;color:var(--ink);
+  border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent);
+  transition:background .15s;
+}
+.igrp>.irow:first-child{border-top:0}
+.irow:hover{background:color-mix(in srgb,var(--ink) 3.5%,transparent)}
+.irow.tk{display:none}
+body[data-t="tasks"] .irow.tk.row{display:flex}
+body[data-t="tasks"] .irow.tk.fld{display:grid}
+.ir-l{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}
+.ir-l .i{width:17px;height:17px;color:var(--teal-ink);flex:none}
+.irow-btn{width:100%;border-inline:0;border-bottom:0;background:none;cursor:pointer;text-align:right}
+.ir-tag{font:700 11.5px var(--ui);color:var(--teal-ink);background:var(--hl);padding:3px 9px;border-radius:999px}
+.ifld{gap:5px!important;font-size:12.5px!important}
+.ifld select,.ifld .uin{height:38px!important;min-height:38px!important;font-size:13.5px!important;border-radius:10px!important}
+.irow2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.irow-inline{min-height:38px!important;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12.5px!important;font-weight:600}
+
+/* القوائم القابلة للطي (Disclosure Accordion) */
+.iacc{border:1px solid var(--line)!important;border-radius:14px;background:var(--bg);padding:0!important;overflow:hidden}
+.iacc summary{padding:10px 12px!important;min-height:42px!important;font-size:13.5px!important;border-radius:0!important}
+.iacc[open] summary{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
+.iacc .igrp{border:0;border-radius:0;background:transparent}
+.ibtns{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ibtns .sm{min-height:38px!important;font-size:12.5px;font-weight:600}
+.ibtns .sm.full{grid-column:span 2}
+
+/* زر المسح في أسفل القائمة بهدوء */
+.isec-danger{margin-top:4px}
+.idanger{
+  width:100%;min-height:40px;padding:0 12px;border:1px solid color-mix(in srgb,#B3261E 28%,var(--line));
+  border-radius:12px;background:color-mix(in srgb,#B3261E 6%,var(--panel));color:#B3261E;
+  font:700 13px var(--ui);display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;
+  transition:background .18s,border-color .18s;
+}
+.idanger .i{width:17px;height:17px}
+.idanger:hover{background:color-mix(in srgb,#B3261E 12%,var(--panel));border-color:#B3261E}
+html[data-theme="dark"] .idanger{color:#FF8A80}
+.fobox{margin:4px 0 0!important;padding:8px 10px!important}
+.legal{margin-top:6px!important;font-size:11.5px!important;line-height:1.75!important}

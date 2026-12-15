@@ -1,0 +1,9 @@
+/* ============================================================
+   css/14-home-frame.css
+   إطار الصفحة الرئيسية (home-frame-style)
+   ملاحظة: ترتيب ملفات CSS مهم (الأحدث يتغلّب على الأقدم) — راجع index.html
+   ============================================================ */
+#homeFrame{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;border:0;z-index:9999;background:#FBF8F0;display:block}
+body.home-view{overflow:hidden}
+body.home-view .appbar,body.home-view #studio,body.home-view #fpanel,body.home-view .bbar,body.home-view .scrim,body.home-view #progress{display:none!important}
+body:not(.home-view) #homeFrame{display:none}

@@ -1,0 +1,51 @@
+/* ============================================================
+   css/12-smart-dropdowns.css
+   القوائم المنسدلة الذكية (Disclosure Accordion)
+   ملاحظة: ترتيب ملفات CSS مهم (الأحدث يتغلّب على الأقدم) — راجع index.html
+   ============================================================ */
+/* ===== قوائم منسدلة ذكية مجمّعة (NameThatUI: Disclosure Accordion + Outline View) ===== */
+.tacc-list{display:grid;gap:8px}
+.tacc{
+  border:1.5px solid var(--line);border-radius:15px;background:var(--panel);overflow:hidden;
+  transition:border-color .18s,box-shadow .18s;
+}
+.tacc.has-cur{border-color:color-mix(in srgb,var(--teal) 55%,var(--line))}
+.tacc-hd{
+  width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px;border:0;background:transparent;
+  color:var(--ink);text-align:right;cursor:pointer;transition:background .15s;
+}
+.tacc-hd:hover{background:color-mix(in srgb,var(--ink) 3.5%,transparent)}
+.tacc-ic{
+  width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,var(--teal) 12%,transparent);
+  color:var(--teal-ink);display:grid;place-items:center;flex:none;
+}
+.tacc.has-cur .tacc-ic{background:var(--teal);color:var(--btn-ink)}
+.tacc-ic .i{width:19px;height:19px}
+.tacc-txt{flex:1;min-width:0;display:grid;gap:2px}
+.tacc-txt b{font:700 14px var(--ui);color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tacc-txt small{font-size:11.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tacc-cnt{font:700 11px var(--ui);color:var(--teal-ink);background:var(--hl);padding:1px 7px;border-radius:999px}
+.tacc-chv{width:18px!important;height:18px!important;color:var(--soft);flex:none;transition:transform .22s var(--ease)}
+.tacc.open .tacc-chv{transform:rotate(180deg);color:var(--teal-ink)}
+.tacc-bd{
+  display:none;padding:8px 10px 10px;border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent);
+  background:var(--bg);gap:6px;animation:paneFade .18s var(--ease) both;
+}
+.tacc.open .tacc-bd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:480px){.tacc.open .tacc-bd{grid-template-columns:1fr}}
+.tacc-it{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 11px;border:1.5px solid var(--line);border-radius:11px;
+  background:var(--panel);color:var(--ink);text-align:right;cursor:pointer;
+  transition:border-color .16s,background .16s,transform .14s;
+}
+.tacc-it:hover{border-color:var(--teal);background:color-mix(in srgb,var(--hl) 55%,var(--panel))}
+.tacc-it.on{border-color:var(--teal);background:var(--hl);box-shadow:0 0 0 1px var(--teal)}
+.tacc-it-t{display:grid;gap:1px;min-width:0;flex:1}
+.tacc-it-t b{font:700 13.5px var(--ui);color:var(--ink);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tacc-it-t small{font-size:11.5px;color:var(--soft)}
+.tacc-it .tchk{font:700 13px var(--ui);color:var(--teal-ink);flex:none}
+
+
+.hed-in{display:inline-block;min-width:2ch;color:inherit;font:inherit;border-radius:5px;padding:0 4px}
+.pbar .hed-in:hover,.pbar .hed-in:focus,.hp .hed-in:hover,.hp .hed-in:focus{background:rgba(255,255,255,.16);box-shadow:inset 0 -2px 0 rgba(255,255,255,.65)}
