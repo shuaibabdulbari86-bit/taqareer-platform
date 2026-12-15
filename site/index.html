@@ -1598,9 +1598,10 @@ html[data-theme="dark"] *::-moz-selection {
 }
 
 </style>
+<link rel="stylesheet" href="./fill-panel.css">
 </head>
 <body data-t="" class="home-view">
-<iframe id="homeFrame" title="الصفحة الرئيسية لمنصة التقارير والشواهد" sandbox="allow-scripts allow-modals allow-forms" src="./home.html"></iframe>
+<iframe id="homeFrame" title="الصفحة الرئيسية لمنصة التقارير والشواهد" sandbox="allow-scripts allow-modals allow-forms allow-popups allow-popups-to-escape-sandbox" src="./home.html"></iframe>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3.5h8.2L19 8.3V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5A1.5 1.5 0 0 1 6.5 3.5Z" fill="currentColor" fill-opacity=".16"/><path d="M6.5 3.5h7.3L19 8.7V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M13.5 3.5V8a1 1 0 0 0 1 1H19M8.5 13h7M8.5 16.5h4.5"/></symbol>
 <symbol id="i-look" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 1.6-2-.4-1.1.3-2 1.6-2h1.6a3.7 3.7 0 0 0 3.7-3.7c0-5.1-3.8-9.3-8.5-9.3Z" fill="currentColor" fill-opacity=".14"/><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 1.6-2-.4-1.1.3-2 1.6-2h1.6a3.7 3.7 0 0 0 3.7-3.7c0-5.1-3.8-9.3-8.5-9.3Z"/><circle cx="7.8" cy="11.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="8.2" r="1.1" fill="currentColor" stroke="none"/></symbol>
@@ -1644,153 +1645,16 @@ html[data-theme="dark"] *::-moz-selection {
 </div>
 <main id="studio" aria-label="مساحة العمل">
 <div class="wrap">
-  <aside class="panel insp" id="panel" aria-label="لوحة الإعدادات">
-    <div class="ptabs" role="tablist" hidden><button role="tab" id="tabR" aria-selected="true" aria-controls="pR" type="button">التقرير</button><button role="tab" id="tabA" aria-selected="false" aria-controls="pA" type="button">المظهر</button></div>
-    <div class="grab" aria-hidden="true"></div>
-    <div class="phead">
-      <div class="phead-t"><span class="phead-ic"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></span><b id="ptitle">تخصيص التقرير</b></div>
-      <div class="phead-actions"><button type="button" class="pback" id="pback" aria-label="رجوع"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button><button type="button" class="pdone" id="pdone">تم</button><button class="pclose" id="pclose" type="button" aria-label="إغلاق"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    </div>
-    <div class="jump seg insp-tabs" id="inspTabs" role="tablist" aria-label="أقسام التخصيص">
-      <button type="button" role="tab" aria-selected="true" data-pane="pR" class="on"><svg class="i" aria-hidden="true"><use href="#i-page"/></svg>التقرير والصفحات</button>
-      <button type="button" role="tab" aria-selected="false" data-pane="pA"><svg class="i" aria-hidden="true"><use href="#i-look"/></svg>التصميم والخط</button>
-    </div>
-    <div class="psc" id="psc">
-      <div class="pbody insp-pane on" id="pR" role="tabpanel" aria-labelledby="tabR">
-        <div class="prog" hidden><div class="ring" id="ring"><span id="pct">0%</span></div><div><h2>صفحات التقرير</h2><ul id="nav"></ul></div></div>
+  <script src="./customization-panel.js"></script>
+  <script src="./fill-panel.js"></script>
 
-        <div class="isec">
-          <div class="isec-h">إعدادات التقرير</div>
-          <div class="igrp">
-            <div class="irow row-seg">
-              <span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-school"/></svg>المدرسة</span>
-              <select id="gender" hidden aria-hidden="true" tabindex="-1"><option value="f">بنات</option><option value="m">بنين</option></select>
-              <div class="seg seg-sm" id="genderSeg" role="radiogroup" aria-label="نوع المدرسة">
-                <button type="button" role="radio" aria-checked="true" data-g="f" class="on">بنات</button>
-                <button type="button" role="radio" aria-checked="false" data-g="m">بنين</button>
-              </div>
-            </div>
-            <label class="irow tk fld"><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg>عنوان التوثيق</span><select id="ttlPick"></select></label>
-            <label class="irow row tk"><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>رؤية ورسالة وقيم المدرسة</span><input type="checkbox" id="vmv" role="switch"></label>
-            <button type="button" class="irow irow-btn" id="addField"><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>إضافة حقل جديد للجدول</span><span class="ir-tag">إضافة</span></button>
-          </div>
-          <div class="fobox" id="foBox" hidden><h4>حقول محذوفة (اضغط للاستعادة)</h4><div id="foList"></div></div>
-        </div>
-
-        <div class="isec mp">
-          <div class="isec-h">صفحات التقرير حسب القالب</div>
-          <p class="hint">تُحفظ خيارات الغلاف والشواهد والختام مستقلة لكل نوع تقرير.</p>
-          <div class="igrp">
-            <label class="irow row mp"><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-page"/></svg>صفحة الغلاف</span><input type="checkbox" id="cvp" role="switch"></label>
-            <label class="irow row mp"><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>صفحة البسملة</span><input type="checkbox" id="bsm" role="switch"></label>
-            <label class="irow row mp"><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-img"/></svg>صفحة الشواهد</span><input type="checkbox" id="evp" role="switch"></label>
-            <label class="irow row mp"><span class="ir-l">صفحة الختام</span><input type="checkbox" id="endp" role="switch"></label>
-            <label class="irow row"><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg>ترقيم الصفحات</span><input type="checkbox" id="pn" role="switch"></label>
-          </div>
-        </div>
-
-        <div class="isec mp">
-          <div class="isec-h">رابط الشواهد (QR)</div>
-          <div class="igrp igrp-pad">
-            <label class="fld ifld"><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg>الرابط المباشر</span><input id="urlIn" class="uin" type="url" dir="ltr" placeholder="https://…"><small class="hint">اختياري؛ أو أضف صوراً وملفات مباشرة بزر «شواهد».</small></label>
-          </div>
-        </div>
-
-        <details class="iacc mp"><summary><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>أقسام إضافية</span></summary>
-          <div class="igrp">
-            <label class="irow row"><span class="ir-l">قسم المقدمة</span><input type="checkbox" id="xi" role="switch"></label>
-            <label class="irow row"><span class="ir-l">قسم التوصيات</span><input type="checkbox" id="xr" role="switch"></label>
-            <label class="irow row"><span class="ir-l">قسم التحديات والحلول</span><input type="checkbox" id="xc" role="switch"></label>
-            <label class="irow row"><span class="ir-l">جدول توقيعات في الشواهد</span><input type="checkbox" id="sign" role="switch"></label>
-            <label class="irow row"><span class="ir-l">اعتماد وتوقيع المعلمة والمديرة</span><input type="checkbox" id="apprv" role="switch"></label>
-          </div>
-        </details>
-
-        <details class="iacc mp"><summary>خيارات صفحة الختام</summary><div class="igrp"><label class="fld ifld">تصميم صفحة الختام <select id="endsty"></select></label></div></details>
-
-        <details class="iacc"><summary><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-backup"/></svg>النسخ الاحتياطي والاستعادة</span></summary>
-          <div class="igrp igrp-pad ibtns">
-            <button class="sm" id="exp" type="button">تصدير نسخة (JSON)</button>
-            <button class="sm" id="imp" type="button">استيراد نسخة</button>
-            <button class="sm full" id="undoSaved" type="button">استعادة آخر نسخة قبل المسح</button>
-          </div>
-        </details>
-
-        <div class="isec isec-danger">
-          <button type="button" class="idanger" id="clear"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>مسح بيانات التقرير الحالي</button>
-        </div>
-      </div>
-
-      <div class="pbody insp-pane" id="pA" role="tabpanel" aria-labelledby="tabA" hidden>
-        <div class="isec">
-          <div class="isec-h">الإطار والألوان</div>
-          <div class="igrp igrp-pad">
-            <label class="fld ifld"><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>شكل الإطار</span><select id="frm"></select></label>
-            <div class="fld ifld"><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-look"/></svg>لون الإطار</span><div class="swrow"><div class="sw" id="sw"></div><input type="color" id="accc" value="#1F4E79" aria-label="لون مخصص" title="لون مخصص"></div></div>
-            <div class="irow2">
-              <label class="fld ifld"><span>استدارة الحواف</span><select id="rad"></select></label>
-              <label class="row irow-inline"><span>شريط متدرج</span><input type="checkbox" id="grad" role="switch"></label>
-            </div>
-          </div>
-        </div>
-
-        <div class="isec">
-          <div class="isec-h">تخصيص مستقل حسب نوع التقرير</div>
-          <div class="igrp igrp-pad">
-            <small class="hint">تُحفظ هذه الاختيارات لكل قالب، وتبقى مستقلة عن بقية الأنواع.</small>
-            <label class="fld ifld"><span class="ir-l">إطار هذا النوع</span><select id="tplFrame">
-              <option value="auto">حسب الإعداد العام</option><option value="slate">رسمي داكن</option><option value="teal">أخضر مزرق</option><option value="festive">احتفالي ملوّن</option><option value="geo">هندسي</option><option value="soft">ناعم</option><option value="nafs">أبيض (نافس)</option><option value="tasks">قالب التوثيق</option><option value="plc">قالب مجتمعات التعلم</option><option value="form">استمارة رسمية</option><option value="card">بطاقة النشاط</option>
-            </select></label>
-            <label class="fld ifld"><span class="ir-l">لون الإطار لهذا النوع</span><input id="tplAccent" type="color" value="#1F4E79" aria-label="لون الإطار الخاص بهذا النوع"></label>
-            <div class="irow2">
-              <label class="fld ifld"><span>حجم النص</span><select id="tplFontScale"><option value="0.9">أصغر</option><option value="1">عادي</option><option value="1.1">أكبر</option></select></label>
-              <label class="fld ifld"><span>حجم العناوين</span><select id="tplTitleScale"><option value="0.9">أصغر</option><option value="1">عادي</option><option value="1.1">أكبر</option></select></label>
-            </div>
-            <button class="sm" type="button" id="tplReset">إعادة مظهر هذا النوع للافتراضي</button>
-          </div>
-        </div>
-
-        <div class="isec">
-          <div class="isec-h">الخط والأحجام</div>
-          <div class="igrp igrp-pad">
-            <div class="fonts" id="fonts"></div>
-            <div class="irow2">
-              <label class="fld ifld"><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-type"/></svg>حجم الخط</span><select id="fs"></select></label>
-              <label class="fld ifld"><span>حجم العناوين</span><select id="ts"></select></label>
-            </div>
-          </div>
-        </div>
-
-        <details class="iacc"><summary><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-school"/></svg>شعار المدرسة</span></summary>
-          <div class="igrp">
-            <label class="irow row"><span class="ir-l">إظهار الشعار في الترويسة</span><input type="checkbox" id="slogo" role="switch"></label>
-            <div class="igrp-pad ibtns">
-              <button class="sm" id="logoBtn" type="button">رفع شعار المدرسة</button>
-              <button class="sm" id="logoRm" type="button">إزالة الشعار</button>
-            </div>
-          </div>
-        </details>
-
-        <p class="legal">أداة مستقلة وغير رسمية، ليست تابعة لوزارة التعليم. بيانات التقرير تُحفظ محلياً، وتُرسل الشواهد إلى التخزين السحابي فقط عند اختيار الرفع السحابي.</p>
-      </div>
-    </div>
-  </aside>
   <div class="vpw" id="vpw" role="region" aria-label="ورقة التقرير"><div class="vp" id="vp"><div class="stack" id="stack"></div></div></div>
 </div>
 
 
 
 </main>
-<aside class="panel" id="fpanel" hidden role="dialog" aria-label="تعبئة البيانات">
-  <div class="grab" aria-hidden="true"></div>
-  <div class="phead"><b>تعبئة البيانات</b><div class="phead-actions"><button type="button" class="pback" id="fback" aria-label="رجوع"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button><button type="button" class="pdone" id="fdone">تم</button><button class="pclose" id="fclose" type="button" aria-label="إغلاق"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div></div>
-  <div class="psc" id="fpsc">
-    <div class="ftype"><select id="ftype" hidden aria-hidden="true" tabindex="-1"></select><button type="button" class="tpick-btn fpick-btn" id="ftypeBtn" aria-haspopup="dialog" aria-controls="dlgTpl"><span class="tpick-txt"><small>نوع التقرير</small><b id="ftypeLbl">خطة علاجية</b></span><span class="fpick-chg">تغيير</span></button></div>
-    <div class="fauto"><div><b>تعبئة تلقائية</b><small>تملأ الأقسام الفارغة بنصوص مناسبة لنوع التقرير، ولا تغيّر ما كتبته.</small></div><button type="button" id="fill"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>تعبئة تلقائية</button></div>
-    <div class="fsum"><span id="fcount"></span><span class="fbar"><i id="fbar"></i></span><div class="seg seg-sm" id="fFilter" role="radiogroup" aria-label="تصفية الحقول"><button type="button" role="radio" aria-checked="true" data-ff="all" class="on">الكل</button><button type="button" role="radio" aria-checked="false" data-ff="empty">الفارغة</button></div></div>
-    <div id="flist"></div>
-  </div>
-</aside>
+
 <nav class="bbar" aria-label="الإجراءات">
   <button type="button" id="nFill" aria-expanded="false" aria-controls="fpanel"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>تعبئة البيانات</span></button>
   <button type="button" id="nTabR" aria-expanded="false" aria-controls="panel"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>تخصيص</span></button>
@@ -1908,15 +1772,7 @@ html[data-theme="dark"] *::-moz-selection {
     <div class="gal-grid" id="egGrid"></div>
   </div>
 </dialog>
-<dialog id="dlgAuto" aria-labelledby="daT">
-  <h2 id="daT">قبل التعبئة التلقائية</h2>
-  <p class="hint">أكمل هذه البيانات ليكون النص المقترح دقيقاً ومناسباً لتقريرك.</p>
-  <label class="fld">اسم التقرير أو البرنامج <input id="daTitle" class="uin" placeholder="مثال: برنامج تنمية مهارات القراءة"></label>
-  <label class="fld" id="daTW">الفئة المستهدفة <input id="daTarget" class="uin" placeholder="مثال: طالبات الصف الثالث"></label>
-  <label class="fld">المدرسة <select id="daGender"></select></label>
-  <p class="hint" id="daErr" role="alert" hidden>اكتب اسم التقرير أولاً.</p>
-  <div class="dact"><button type="button" id="daNo">إلغاء</button><button type="button" class="primary" id="daOk">ابدأ التعبئة</button></div>
-</dialog>
+
 <dialog id="dlgClear" aria-labelledby="dcT">
   <h2 id="dcT">هل تريد مسح بيانات التقرير؟</h2>
   <p>سيتم حذف ما يلي من التقرير الحالي:</p>
@@ -2166,14 +2022,14 @@ function applyPreset(kind, key){
     if(S.type!=='تنفيذ استراتيجية تعليمية')resetEvidenceForNewReport();
     S.type='تنفيذ استراتيجية تعليمية';$('#type').value=S.type;
     set('stname',key);set('s_stdesc',fg(d.desc));S.l.stgoals=d.goals.map(fg);S.l.ststeps=d.steps.map(fg);set('s_sttools',d.tools);
-    addRecent(S.type);save();render();syncTypeLabels();if(typeof fOpen!=='undefined'&&fOpen)fBuild();
+    addRecent(S.type);save();render();syncTypeLabels();fRefresh();
     toast('تمت تعبئة استراتيجية «'+key+'»');
   }else if(kind==='day'&&DAY_PRESETS[key]){
     var d2=DAY_PRESETS[key];
     if(S.type!=='تفعيل يوم عالمي / مناسبة')resetEvidenceForNewReport();
     S.type='تفعيل يوم عالمي / مناسبة';$('#type').value=S.type;
     set('name',key);set('s_evdesc',fg(d2.desc));S.l.evgoals=d2.goals.map(fg);
-    addRecent(S.type);save();render();syncTypeLabels();if(typeof fOpen!=='undefined'&&fOpen)fBuild();
+    addRecent(S.type);save();render();syncTypeLabels();fRefresh();
     toast('تمت تعبئة مناسبة «'+key+'»');
   }
 }
@@ -2217,7 +2073,7 @@ function syncControls(){
 }
 function hGo(d){clearTimeout(svT);if(!noSave){try{localStorage.setItem(KEY,JSON.stringify(S));hPush()}catch(e){}}var n=H.i+d;if(n<0||n>=H.l.length)return;var o=JSON.parse(H.l[n]);o.ui=S.ui;Object.keys(S).forEach(function(k){if(!(k in o))delete S[k]});Object.assign(S,o);H.i=n;
   try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(HK,JSON.stringify(H))}catch(e){}
-  syncControls();applyLook();render();if(typeof fOpen!=='undefined'&&fOpen&&typeof fBuild==='function')fBuild();hBtn();toast(d<0?'تم التراجع':'تمت الإعادة')}
+  syncControls();applyLook();render();fRefresh();hBtn();toast(d<0?'تم التراجع':'تمت الإعادة')}
 document.addEventListener('keydown',function(e){if(!(e.ctrlKey||e.metaKey)||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName))return;
   if(e.code==='KeyZ'&&!e.shiftKey){e.preventDefault();hGo(-1)}else if(e.code==='KeyY'||(e.code==='KeyZ'&&e.shiftKey)){e.preventDefault();hGo(1)}});
 window.addEventListener('load',function(){try{var y=sessionStorage.getItem(KEY+'-y');if(y!=null){sessionStorage.removeItem(KEY+'-y');setTimeout(function(){window.scrollTo(0,+y)},500)}}catch(e){}});
@@ -2631,130 +2487,12 @@ function fillAll(btn){
   }).then(function(){aiBusy=false;if(btn){btn.disabled=false;if(btn.isConnected)btn.innerHTML=old}},function(){aiBusy=false;if(btn)btn.disabled=false});
 }
 
-/* ===== تعبئة البيانات: قائمة بكل الحقول المطلوبة + تعبئة ذكية لكل قسم ===== */
-var FLAB={school:'اسم المدرسة',name:'العنوان / الموضوع',ttl:'عنوان التوثيق',target:'الفئة المستهدفة',teacher:'المعلم / المعلمة',principal:'مدير / مديرة المدرسة'},FSKIP=/^(edu|endmsg|pnum|cyear|ctype|c|url)$|^s_/,fOpen=false;
-function fSecs(){var a=xsecs(T[S.type]).slice();(EXTRA[S.type]||[]).forEach(function(e){if(!a.some(function(s){return s[0]===e[0]}))a.push(e)});return a}
-function fItems(){var out=[],seen={},lm={};foItems().forEach(function(it){lm[it.k]=it.lab.textContent.trim()});
-  [].forEach.call(document.querySelectorAll('#stack [contenteditable][data-k]'),function(e){var k=e.dataset.k;if(seen[k]||FSKIP.test(k))return;seen[k]=1;var ph=e.dataset.ph;out.push({k:k,t:'f',label:lm[k]||FLAB[k]||(ph&&ph.length>2?ph:k)})});
-  fSecs().forEach(function(s){out.push({k:s[0],t:s[2]==='p'?'p':'l',label:s[1],s:s})});return out}
-function fGet(it){return it.t==='f'?get(it.k):it.t==='p'?get('s_'+it.k):L(it.k).join('\n')}
-function fSet(it,v){if(it.t==='f')set(it.k,v);else if(it.t==='p')set('s_'+it.k,v);else S.l[it.k]=v.split('\n').map(function(x){return x.trim()}).filter(Boolean)}
-function fillOne(s){var k=s[0];return remoteFill([s]).then(function(res){var v=res&&res[k],out=null;
-  if(s[2]==='p'&&typeof v==='string'&&v.trim())out=v.trim().slice(0,900);
-  if(s[2]!=='p'&&Array.isArray(v)){v=v.filter(function(x){return typeof x==='string'&&x.trim()}).slice(0,8).map(function(x){return x.trim().slice(0,300)});if(v.length)out=v}
-  if(out===null){if(s[2]==='p'){var c=(get('s_'+k)||'').trim();out=pick(k,[c],c)||c||null}else{out=[];for(var i=0;i<4;i++){var t=pick(k,out);if(!t)break;out.push(t)}if(!out.length)out=null}}
-  return out})}
-function fCount(){var a=[].slice.call(document.querySelectorAll('#flist textarea')),d=a.filter(function(t){return t.value.trim()}).length;
-  $('#fcount').textContent='اكتمل '+d+' من '+a.length;$('#fbar').style.width=(a.length?d/a.length*100:0)+'%'}
+/* ===== تعبئة البيانات: الواجهة في fill-panel.js — الجسر (bridge) بين اللوحة والمحرر ===== */
 window.todayStr=function(c){var o={};try{new Intl.DateTimeFormat('ar-SA-u-ca-'+(c==='g'?'gregory':'islamic-umalqura')+'-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date()).forEach(function(p){o[p.type]=p.value})}catch(e){}return o.day?o.day+'/'+o.month+'/'+o.year+(c==='g'?' م':' هـ'):''};
-function titleKey(){return ['name','ttl','ptopic','vtopic','cname','rtest','stname','ltitle','mtopic'].filter(function(k){return document.querySelector('#stack [data-k="'+k+'"]')})[0]||'name'}
-function autoAsk(btn){if(S.autoDataDone){toast('تمت تعبئة البيانات الرئيسية مسبقاً');return}var tk=titleKey(),hasT=!!document.querySelector('#stack [data-k="target"]'),d=$('#dlgAuto'),g=$('#daGender'),src=$('#gender');
-  $('#daTitle').value=get(tk);$('#daTarget').value=get('target');$('#daTW').hidden=!hasT;g.innerHTML=src.innerHTML;g.value=S.g;$('#daErr').hidden=true;d.showModal();
-  $('#daNo').onclick=function(){d.close()};
-  $('#daOk').onclick=function(){var t=$('#daTitle').value.trim();if(!t){$('#daErr').hidden=false;$('#daTitle').focus();return}
-    set(tk,t);if(hasT)set('target',$('#daTarget').value.trim());if(g.value!==S.g){S.g=g.value;src.value=g.value}
-    S.autoDataDone=true;save();d.close();render();setTimeout(function(){fillAll(btn);var t2=setInterval(function(){if(!aiBusy){clearInterval(t2);if(fOpen)fBuild()}},250)},60)}}
-function fBuild(){var box=$('#flist');box.innerHTML='';
-  if(S.type==='تنفيذ استراتيجية تعليمية'||S.type==='تفعيل يوم عالمي / مناسبة'){
-    var isSt=(S.type==='تنفيذ استراتيجية تعليمية'),dict=isSt?STRAT_PRESETS:DAY_PRESETS,curK=isSt?get('stname'):get('name');
-    var fp=el('div','fpre'),fh=el('div','fpre-h',isSt?'اختر استراتيجية جاهزة (تعبئة فورية)':'اختر مناسبة جاهزة (تعبئة فورية)'),ch=el('div','fpre-chips');
-    Object.keys(dict).forEach(function(pk){var bt=el('button',pk===curK?'on':'',pk);bt.type='button';bt.addEventListener('click',function(){applyPreset(isSt?'strat':'day',pk)});ch.appendChild(bt)});
-    fp.appendChild(fh);fp.appendChild(ch);box.appendChild(fp);
-  }
-  var ft=$('#ftype');if(ft){ft.innerHTML=$('#type').innerHTML;ft.value=$('#type').value;ft.onchange=function(){$('#type').value=ft.value;$('#type').dispatchEvent(new Event('change',{bubbles:true}));setTimeout(fBuild,350)}}
-  fItems().forEach(function(it){var w=el('div','fi2'),h=el('div','fh'),dot=el('i','fd'),ta=document.createElement('textarea');
-    ta.rows=1;ta.value=fGet(it);ta.placeholder=it.t==='l'?'اكتب كل بند في سطر':'اكتب هنا';ta.setAttribute('aria-label',it.label);
-    var fit=function(){dot.className='fd'+(ta.value.trim()?' ok':'');ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,220)+'px'};
-    ta.addEventListener('input',function(){fSet(it,ta.value);fit();fCount();clearTimeout(fBuild.t);fBuild.t=setTimeout(function(){save();render()},450)});
-    h.appendChild(dot);h.appendChild(el('span','',it.label));
-    if(it.s&&(window.REPORTS_AI_URL||pool(it.s[0]).length)){var ai=el('button','fai');ai.type='button';ai.innerHTML='<svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>تعبئة ذكية';
-      ai.addEventListener('click',function(){ai.disabled=true;fillOne(it.s).then(function(out){if(out==null){toast('لا يوجد اقتراح لهذا الحقل');return}ta.value=Array.isArray(out)?out.join('\n'):out;ta.dispatchEvent(new Event('input'))}).then(function(){ai.disabled=false},function(){ai.disabled=false})});h.appendChild(ai)}
-    w.appendChild(h);w.appendChild(ta);
-    if(/date$|^dt$/i.test(it.k)){var dc=el('div','fdc');dc.hidden=true;['h','g'].forEach(function(c){var b=el('button','',(c==='h'?'هجري ':'ميلادي ')+todayStr(c));b.type='button';b.addEventListener('pointerdown',function(e){e.preventDefault()});b.addEventListener('click',function(){ta.value=todayStr(c);ta.dispatchEvent(new Event('input'));dc.hidden=true});dc.appendChild(b)});
-      ta.addEventListener('focus',function(){dc.hidden=false});ta.addEventListener('blur',function(){setTimeout(function(){dc.hidden=true},150)});w.appendChild(dc)}
-    box.appendChild(w);fit()});
-  fBuildTables(box);
-  fCount();if(typeof applyFFilter==='function')applyFFilter();if(typeof syncTypeLabels==='function')syncTypeLabels()}
-
-function fBuildTables(box){
-  var debRender=function(){clearTimeout(fBuild.t);fBuild.t=setTimeout(function(){save();render()},350)};
-  if(S.type==='جلسات مجتمعات التعلم'){
-    var sec=el('div','ftsec'),hd=el('div','fthd');hd.appendChild(el('b','','توقيع الحاضرين'));
-    var addB=el('button','ftadd','+ إضافة حاضر');addB.type='button';
-    addB.addEventListener('click',function(){AT().push({n:'',s:'',w:''});save();render();fBuild()});
-    hd.appendChild(addB);sec.appendChild(hd);
-    var rows=AT();
-    rows.forEach(function(r,i){
-      var c=el('div','ftcard'),top=el('div','ftctop');top.appendChild(el('span','','حاضر #'+(i+1)));
-      if(rows.length>1){var dl=el('button','ftdel','حذف');dl.type='button';dl.addEventListener('click',function(){AT().splice(i,1);save();render();fBuild()});top.appendChild(dl)}
-      c.appendChild(top);
-      var g=el('div','ftgrid');
-      [['الاسم رباعي','n',1],['التخصص','s',0],['مقر العمل','w',0]].forEach(function(f){
-        var lb=el('label','ftfld'+(f[2]?' full':'')),inp=document.createElement('input');
-        lb.appendChild(el('span','',f[0]));inp.type='text';inp.value=r[f[1]]||'';inp.placeholder='اكتب '+f[0];
-        inp.addEventListener('input',function(){r[f[1]]=inp.value;debRender()});lb.appendChild(inp);g.appendChild(lb);
-      });
-      c.appendChild(g);sec.appendChild(c);
-    });
-    box.appendChild(sec);
-  }else if(S.type==='تبادل زيارات صفية'){
-    var vi=VI(),sec2=el('div','ftsec'),hd2=el('div','fthd');hd2.appendChild(el('b','','عناصر التقويم ('+vi.length+')'));
-    var acts=el('div','ftacts');
-    [['الكل جيد',function(){vi.forEach(function(r){r.r=0});save();render();fBuild()}],['مسح التقييم',function(){vi.forEach(function(r){r.r=-1});save();render();fBuild()}],['+ إضافة بند',function(){vi.push({t:'',r:-1,n:''});save();render();fBuild()}]].forEach(function(a){
-      var b=el('button','',a[0]);b.type='button';b.addEventListener('click',a[1]);acts.appendChild(b);
-    });
-    hd2.appendChild(acts);sec2.appendChild(hd2);
-    vi.forEach(function(r,i){
-      var c=el('div','ftcard'),top=el('div','ftctop');top.appendChild(el('span','','بند #'+(i+1)));
-      if(vi.length>1){var dl=el('button','ftdel','حذف');dl.type='button';dl.addEventListener('click',function(){VI().splice(i,1);save();render();fBuild()});top.appendChild(dl)}
-      c.appendChild(top);
-      var tlb=el('label','ftfld'),tinp=document.createElement('input');tlb.appendChild(el('span','','المجال'));tinp.type='text';tinp.value=r.t||'';tinp.placeholder='بند التقييم';
-      tinp.addEventListener('input',function(){r.t=tinp.value;debRender()});tlb.appendChild(tinp);c.appendChild(tlb);
-      var rt=el('div','frt'),bts=[];
-      RT.forEach(function(nm,j){
-        var bt=el('button',r.r===j?'on':'',nm);bt.type='button';bts.push(bt);
-        bt.addEventListener('click',function(){r.r=(r.r===j?-1:j);bts.forEach(function(x,k){x.classList.toggle('on',r.r===k)});save();prog();debRender()});
-        rt.appendChild(bt);
-      });
-      c.appendChild(rt);
-      var nlb=el('label','ftfld'),ninp=document.createElement('input');nlb.appendChild(el('span','','ملحوظات'));ninp.type='text';ninp.value=r.n||'';ninp.placeholder='اختياري';
-      ninp.addEventListener('input',function(){r.n=ninp.value;debRender()});nlb.appendChild(ninp);c.appendChild(nlb);
-      sec2.appendChild(c);
-    });
-    box.appendChild(sec2);
-  }else if(T[S.type]&&T[S.type].tbls){
-    T[S.type].tbls.forEach(function(sp){
-      var rows=TB(sp),sec3=el('div','ftsec'),hd3=el('div','fthd');hd3.appendChild(el('b','',sp.title));
-      var addB=el('button','ftadd','+ إضافة صف');addB.type='button';
-      addB.addEventListener('click',function(){rows.push(sp.cols.map(function(){return ''}));save();render();fBuild()});
-      hd3.appendChild(addB);sec3.appendChild(hd3);
-      rows.forEach(function(r,i){
-        var c=el('div','ftcard'),top=el('div','ftctop');top.appendChild(el('span','','صف #'+(i+1)));
-        if(rows.length>1){var dl=el('button','ftdel','حذف');dl.type='button';dl.addEventListener('click',function(){rows.splice(i,1);save();render();fBuild()});top.appendChild(dl)}
-        c.appendChild(top);
-        var g=el('div','ftgrid');
-        sp.cols.forEach(function(col,ci){
-          var lb=el('label','ftfld'+(ci===0?' full':'')),inp=document.createElement('input');
-          lb.appendChild(el('span','',col));inp.type='text';inp.value=r[ci]||'';inp.placeholder='—';
-          inp.addEventListener('input',function(){r[ci]=inp.value;debRender()});lb.appendChild(inp);g.appendChild(lb);
-        });
-        c.appendChild(g);sec3.appendChild(c);
-      });
-      box.appendChild(sec3);
-    });
-  }
-}
-
-function fHide(){var p=$('#fpanel');p.hidden=true;p.style.transform='';p.style.transition='';fOpen=false;document.body.classList.toggle('sheet-open',!!S.ui.open);$('#nFill').classList.remove('on');$('#nFill').setAttribute('aria-expanded','false')}
-function fClose(){if(!fOpen)return;var p=$('#fpanel');p.classList.add('closing');setTimeout(function(){p.classList.remove('closing');fHide()},190)}
-function fShow(){if(S.ui.open)setPanel0(false);fBuild();$('#fpanel').hidden=false;fOpen=true;document.body.classList.add('sheet-open');$('#nFill').classList.add('on');$('#nFill').setAttribute('aria-expanded','true')}
-$('#nFill').addEventListener('click',function(){fOpen?fClose():fShow()});$('#fclose').addEventListener('click',fClose);$('#fback').addEventListener('click',fClose);$('#fdone').addEventListener('click',fClose);
-document.addEventListener('pointerdown',function(e){if(fOpen&&!(e.target.closest&&e.target.closest('#fpanel,.bbar,#toast,dialog')))fClose()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')fClose()});
-(function(){var pn=$('#fpanel'),dr=null;[pn.querySelector('.grab'),pn.querySelector('.phead')].forEach(function(x){x.addEventListener('pointerdown',function(e){if(e.target.closest('.pclose,.pback,.pdone')||innerWidth>=900)return;dr={y:e.clientY,t:Date.now(),id:e.pointerId};pn.setPointerCapture(e.pointerId);pn.style.transition='none'})});
-  pn.addEventListener('pointermove',function(e){if(dr&&e.pointerId===dr.id)pn.style.transform='translateY('+Math.max(0,e.clientY-dr.y)+'px)'});
-  var end=function(e){if(!dr||e.pointerId!==dr.id)return;var dy=Math.max(0,e.clientY-dr.y),v=dy/(Date.now()-dr.t+1);dr=null;pn.style.transition='transform .2s ease';if(dy>110||v>.6){pn.style.transform='translateY(100%)';setTimeout(fHide,190)}else{pn.style.transform='';setTimeout(function(){pn.style.transition=''},210)}};
-  pn.addEventListener('pointerup',end);pn.addEventListener('pointercancel',end)})();
+window.REPORTS_EDITOR={get S(){return S},T:T,EXTRA:EXTRA,xsecs:xsecs,foItems:foItems,get:get,set:set,L:L,pick:pick,pool:pool,remoteFill:remoteFill,aiBusy:function(){return aiBusy},fillAll:fillAll,save:save,render:render,toast:toast,todayStr:function(c){return window.todayStr(c)},applyPreset:applyPreset,openTplDlg:openTplDlg,syncTypeLabels:syncTypeLabels,setPanel0:setPanel0,AT:AT,VI:VI,TB:TB,RT:RT,prog:prog,STRAT_PRESETS:STRAT_PRESETS,DAY_PRESETS:DAY_PRESETS};
+function fRefresh(){var F=window.REPORTS_FILL;if(F&&F.getOpen())F.fBuild()}
+function fHideNow(){var F=window.REPORTS_FILL;if(F&&F.getOpen()&&F.fHide)F.fHide()}
+function autoAsk(btn){var F=window.REPORTS_FILL;if(F)F.autoAsk(btn)}
 /* ===== التحكم في الحقول: تغيير الاسم / الحذف / الاستعادة (حفظ في S.fo) ===== */
 function foGet(k){S.fo=S.fo||{};return S.fo[k]||(S.fo[k]={})}
 function foItems(){var out=[];
@@ -3294,7 +3032,7 @@ ts.value=S.type;ts.addEventListener('change',function(){var nextType=ts.value;if
 $('#gender').value=S.g;$('#gender').addEventListener('change',function(e){S.g=e.target.value;save();render()});
 $('#bsm').checked=tplOpt('bsm',S.bsm);$('#bsm').addEventListener('change',function(e){tplSet('bsm',e.target.checked);save();render()});
 $('#sign').checked=tplOpt('sign',S.sign);$('#sign').addEventListener('change',function(e){tplSet('sign',e.target.checked);save();render()});
-$('#fill').addEventListener('click',function(){autoAsk(this)});
+
 $('#photo').addEventListener('click',function(){qrOpen()});
 $('#file').addEventListener('change',function(e){var fl=[].slice.call(e.target.files);e.target.value='';
   Promise.all(fl.map(shrink)).then(function(bs){var writes=[];bs.forEach(function(b,i){var k='p'+Date.now()+'-'+i;PK.push(k);PB.push(b);P.push(URL.createObjectURL(b));S.fi[k]=fiDef(PK.length-1);writes.push(dbSet(k,b))});if(!S.fiManual)autoLay();save();render();Promise.all(writes).then(function(){toast('أُضيف '+bs.length+' من الشواهد وحُفظت في المتصفح')}).catch(function(){toast('أُضيفت الشواهد للعرض، لكن تعذّر حفظها في تخزين المتصفح المحلي')})})});
@@ -3372,7 +3110,7 @@ function loadPdfLibs(){
 }
 setTimeout(function(){loadPdfLibs().catch(function(){})},2200);
 function openReview(){
-  if(typeof fOpen!=='undefined'&&fOpen&&typeof fHide==='function')fHide();
+  fHideNow();
   if(S.ui&&S.ui.open)setPanel(false);
   var list=$('#rvList');list.innerHTML='';var cs=checks(),w=0,e=0;
   cs.forEach(function(c){if(c.l==='warn')w++;if(c.l==='err')e++;
@@ -3421,7 +3159,7 @@ function shareOrDownloadPdf(){
 }
 function savePdfDirect(fromDialog){
   if(pdfBusy)return;
-  if(typeof fOpen!=='undefined'&&fOpen&&typeof fHide==='function')fHide();
+  fHideNow();
   if(S.ui&&S.ui.open)setPanel(false);
   var prog=$('#rvProg'),ptxt=$('#rvProgTxt'),pbar=$('#rvPbar'),btn=$('#rvGo'),ready=$('#rvReady'),pdfBtn=$('#pdf');
   var pill=$('#pdfPill'),pillTxt=$('#pdfPillTxt');
@@ -3614,7 +3352,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.ui.open)s
   }
   [].forEach.call(pn.querySelectorAll('#inspTabs button'),function(b){b.addEventListener('click',function(){setInspPane(b.getAttribute('data-pane'))})});
 })();
-$('#nTabR').addEventListener('click',function(){if(fOpen)fHide();S.ui.open?setPanel(false):setPanel(true,'r')});
+$('#nTabR').addEventListener('click',function(){fHideNow();S.ui.open?setPanel(false):setPanel(true,'r')});
 $('#customHintOpen').addEventListener('click',function(){dismissCustomizationHint();setPanel(true,'a');setTimeout(function(){var tab=document.querySelector('#inspTabs [data-pane="pA"]');if(tab)tab.click()},0)});
 $('#homeBtn').addEventListener('click',function(){window.dispatchEvent(new CustomEvent('report-home:navigate'))});
 
@@ -3649,7 +3387,7 @@ function libRender(){
       currentCloudEvidenceBytes=0;updateEvidenceTotal();
       var o=JSON.parse(JSON.stringify(item.state));o.ui=S.ui;o.libId=item.id;
       Object.keys(S).forEach(function(k){if(!(k in o))delete S[k]});Object.assign(S,o);
-      syncControls();applyLook();save();render();if(typeof fOpen!=='undefined'&&fOpen)fBuild();$('#dlgLib').close();toast('تم فتح «'+item.title+'»');
+      syncControls();applyLook();save();render();fRefresh();$('#dlgLib').close();toast('تم فتح «'+item.title+'»');
     });
     var bd=el('button','','نسخ');bd.type='button';
     bd.addEventListener('click',function(){
@@ -3677,7 +3415,7 @@ $('#libSaveAs').addEventListener('click',function(){libSaveNow(true)});
 $('#libNew').addEventListener('click',function(){
   resetEvidenceForNewReport();
   delete S.libId;S.school=S.teacher=S.principal='';S.v={edu:'الإدارة العامة للتعليم',endmsg:'نسأل الله لنا ولكم التوفيق والسداد',ptools:'اجتماعات',ctype:'( صفي )',cyear:HY,sv:'نسعى لبناء جيل متفوق علميًّا معتزًّا بهويته وقيمه ووطنه.',sm:'تقديم خدمات تربوية تعليمية تستمد جذورها من رؤية المملكة ٢٠٣٠ في ظل مشاركة مجتمعية.',sval:'الانتماء للوطن – التسامح – الوسطية – المرونة – الإنجاز – المبادرة – الانضباط – الإيجابية – النزاهة – التعاون'};S.l={};S.cnt={};S.at=null;S.vi=null;S.tb={};S.cf={};S.fo={};
-  syncControls();applyLook();save();render();if(typeof fOpen!=='undefined'&&fOpen)fBuild();$('#dlgLib').close();toast('بدأ تقرير جديد فارغ (تقاريرك المحفوظة آمنة)');
+  syncControls();applyLook();save();render();fRefresh();$('#dlgLib').close();toast('بدأ تقرير جديد فارغ (تقاريرك المحفوظة آمنة)');
 });
 libBadge();
 
@@ -3795,7 +3533,7 @@ function confirmTemplateSelection(){
   if(changed){resetEvidenceForNewReport();S.type=k;S.autoDataDone=false;$('#type').value=k;if($('#ftype'))$('#ftype').value=k;addRecent(k)}
   if(pendingDesign&&(ready||pendingDesign!==(oldFrame||'auto')))tplSet('frame',pendingDesign);
   if(pendingAccent&&tplColor(pendingAccent))tplSet('accent',pendingAccent);
-  save();render();syncTypeLabels();if(typeof fOpen!=='undefined'&&fOpen)fBuild();
+  save();render();syncTypeLabels();fRefresh();
   $('#tplSearch').value='';$('#dlgTpl').close();
   if(ready)toast('تم تطبيق إطار ولون التصميم المختار على التقرير');else if(changed)toast('تم اختيار قالب «'+k+'»');else if(pendingDesign!==oldFrame||pendingAccent)toast('تم تحديث تصميم القالب');
   pendingReadyDesign=false;pendingDesignPreview=null;showCustomizationHint();
@@ -3960,7 +3698,7 @@ function openTplDlg(focusSearch){
   if(focusSearch){setTimeout(function(){inp.focus()},40)}else{dlg.focus({preventScroll:true})}
 }
 $('#typeBtn').addEventListener('click',function(){openTplDlg(false)});
-$('#ftypeBtn').addEventListener('click',function(){openTplDlg(false)});
+
 $('#tplClose').addEventListener('click',function(){$('#tplSearch').value='';$('#dlgTpl').close()});
 $('#tplBack').addEventListener('click',function(){$('#tplSearch').value='';$('#dlgTpl').close()});
 $('#tplDone').addEventListener('click',confirmTemplateSelection);
@@ -3994,20 +3732,6 @@ $('#genderSeg').addEventListener('click',function(e){
   S.g=b.dataset.g;$('#gender').value=S.g;syncTypeLabels();save();render();
 });
 
-/* Segmented Filter لحقول تعبئة البيانات (الكل / الفارغة فقط) */
-var fMode='all';
-function applyFFilter(){
-  document.querySelectorAll('#flist .fi2').forEach(function(w){
-    var ta=w.querySelector('textarea');
-    w.classList.toggle('hide-filled',fMode==='empty'&&ta&&!!ta.value.trim());
-  });
-}
-$('#fFilter').addEventListener('click',function(e){
-  var b=e.target.closest('button[data-ff]');if(!b)return;
-  fMode=b.dataset.ff;
-  $('#fFilter').querySelectorAll('button').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
-  applyFFilter();
-});
 
 /* ضبط role="switch" لكل مفاتيح التبديل في لوحة التخصيص */
 document.querySelectorAll('#panel input[type="checkbox"]').forEach(function(c){c.setAttribute('role','switch')});
