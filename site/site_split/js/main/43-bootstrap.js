@@ -6,7 +6,7 @@
    مع بقية ملفات js/ — ترتيب التحميل في index.html مهم.
    ============================================================ */
 
-window.REPORTS_EDITOR={get S(){return S},T:T,EXTRA:EXTRA,xsecs:xsecs,foItems:foItems,get:get,set:set,L:L,pick:pick,pool:pool,remoteFill:remoteFill,aiBusy:function(){return aiBusy},fillAll:fillAll,save:save,render:render,toast:toast,todayStr:function(c){return window.todayStr(c)},applyPreset:applyPreset,openTplDlg:openTplDlg,syncTypeLabels:syncTypeLabels,setPanel0:setPanel0,AT:AT,VI:VI,TB:TB,RT:RT,prog:prog,STRAT_PRESETS:STRAT_PRESETS,DAY_PRESETS:DAY_PRESETS};
+window.REPORTS_EDITOR={get S(){return S},T:T,EXTRA:EXTRA,xsecs:xsecs,foItems:foItems,get:get,set:set,L:L,pick:pick,pool:pool,remoteFill:remoteFill,aiBusy:function(){return aiBusy},fillAll:fillAll,resetTypeData:resetTypeData,fillTypeDefaults:fillTypeDefaults,save:save,render:render,toast:toast,todayStr:function(c){return window.todayStr(c)},applyPreset:applyPreset,openTplDlg:openTplDlg,syncTypeLabels:syncTypeLabels,setPanel0:setPanel0,AT:AT,VI:VI,TB:TB,RT:RT,prog:prog,STRAT_PRESETS:STRAT_PRESETS,DAY_PRESETS:DAY_PRESETS};
 
 
 document.addEventListener('report-template-preselect',function(e){

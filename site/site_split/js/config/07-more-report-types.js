@@ -90,6 +90,7 @@ function applyPreset(kind, key){
   if(kind==='strat'&&STRAT_PRESETS[key]){
     var d=STRAT_PRESETS[key];
     if(S.type!=='تنفيذ استراتيجية تعليمية')resetEvidenceForNewReport();
+    if(S.type!=='تنفيذ استراتيجية تعليمية'){resetTypeData('تنفيذ استراتيجية تعليمية')}
     S.type='تنفيذ استراتيجية تعليمية';$('#type').value=S.type;
     set('stname',key);set('s_stdesc',fg(d.desc));S.l.stgoals=d.goals.map(fg);S.l.ststeps=d.steps.map(fg);set('s_sttools',d.tools);
     addRecent(S.type);save();render();syncTypeLabels();fRefresh();
@@ -97,6 +98,7 @@ function applyPreset(kind, key){
   }else if(kind==='day'&&DAY_PRESETS[key]){
     var d2=DAY_PRESETS[key];
     if(S.type!=='تفعيل يوم عالمي / مناسبة')resetEvidenceForNewReport();
+    if(S.type!=='تفعيل يوم عالمي / مناسبة'){resetTypeData('تفعيل يوم عالمي / مناسبة')}
     S.type='تفعيل يوم عالمي / مناسبة';$('#type').value=S.type;
     set('name',key);set('s_evdesc',fg(d2.desc));S.l.evgoals=d2.goals.map(fg);
     addRecent(S.type);save();render();syncTypeLabels();fRefresh();

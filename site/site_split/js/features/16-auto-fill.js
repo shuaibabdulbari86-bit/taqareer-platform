@@ -13,6 +13,44 @@
 var EXTRA={'جلسات مجتمعات التعلم':[['plcg','الأهداف','l'],['plcr','النتائج','l']],'تبادل زيارات صفية':[['vgoal','أهداف الزيارة','l'],['vpos','الإيجابيات','l'],['vrec','التوصيات','l']]};
 var aiBusy=false;
 function fillTargets(){var t=T[S.type],a=xsecs(t).slice();(EXTRA[S.type]||[]).forEach(function(e){if(!a.some(function(s){return s[0]===e[0]}))a.push(e)});return a.filter(function(s){return pool(s[0]).length})}
+function resetTypeData(type){
+  S.v={};S.l={};S.cnt={};S.rec={};S.at=null;S.vi=null;S.tb={};S.cf={};S.fo={};S.ht={};S.autoDataDone=false;
+}
+function fillTypeDefaults(){
+  var t=T[S.type];if(!t)return;
+  var titleMap={
+    'خطة علاجية':'خطة علاجية للطلاب',
+    'خطة إثرائية':'خطة إثرائية للطلاب المتميزين',
+    'خطة علاجية وإثرائية':'خطة علاجية وإثرائية',
+    'نافس':'تقرير اختبارات نافس',
+    'تحليل نتائج الاختبارات':'تحليل نتائج الاختبار',
+    'تنفيذ استراتيجية تعليمية':'تقرير تطبيق استراتيجية تعليمية',
+    'تفعيل يوم عالمي / مناسبة':'تقرير تفعيل مناسبة مدرسية',
+    'التقرير الختامي للعمل التطوعي':'التقرير الختامي للعمل التطوعي',
+    'درس تطبيقي':'تقرير درس تطبيقي',
+    'محضر اجتماع':'محضر اجتماع مدرسي',
+    'جلسات مجتمعات التعلم':'تقرير جلسة مجتمع تعلم مهني',
+    'تبادل زيارات صفية':'استمارة تبادل زيارة صفية'
+  };
+  (t.f||[]).forEach(function(f){
+    var k=f[0];
+    if(/date|pdate|ndate|mday|mnum|cyear|day|term/.test(k))set(k,window.todayStr?todayStr('h'):'');
+    else if(/name|title|topic|rtest|stname|ltitle|mtopic|cname/.test(k))set(k,titleMap[S.type]||(t.title||'تقرير '+S.type));
+    else if(/target|grade|rgrade|stgrade|lgrade|rstage|vstage/.test(k))set(k,'جميع الطلاب');
+  });
+  var all=fillTargets();
+  all.forEach(function(s){
+    if(s[2]==='p'){
+      var cur=get('s_'+s[0]);
+      var v=pick(s[0],[cur],cur);
+      if(v)set('s_'+s[0],v);
+    }else{
+      var out=[];for(var i=0;i<4;i++){var v2=pick(s[0],out);if(!v2)break;out.push(v2)}
+      if(out.length)S.l[s[0]]=out;
+    }
+  });
+  S.autoDataDone=true;
+}
 function fillOk(s){
   var P=pool(s[0]).map(fg);
   if(s[2]==='p'){var c=(get('s_'+s[0])||'').trim();return !c||P.indexOf(c)>-1}
