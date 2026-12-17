@@ -32,7 +32,7 @@ var TPL_META={
   'محضر اجتماع':['التوثيق والاجتماعات','جدول الأعمال والقرارات وتوقيع الحضور','i-page']
 };
 var TPL_GROUPS=[
-  {id:'الخطط الدراسية',title:'خطة علاجية/اثرائية',cat:'تقارير خطط علاجية - اثرائية',icon:'i-check',sub:'اختر نوع الخطة العلاجية أو الإثرائية'},
+  {id:'الخطط الدراسية',title:'خطة علاجية/اثرائية',cat:'خطة علاجية/اثرائية',icon:'i-check',sub:'اختر نوع الخطة العلاجية أو الإثرائية'},
   {id:'التدريس والاستراتيجيات',cat:'الاختبارات الوطنية (نافس)',icon:'i-spark',sub:'استراتيجية تعليمية (13 جاهزة) · درس تطبيقي'},
   {id:'الاختبارات والنتائج',title:'الاختبارات الوطنية (نافس)',cat:'الاختبارات الوطنية (نافس)',icon:'i-sliders',sub:'نافس · تحليل نتائج الاختبارات'},
   {id:'الأنشطة والمناسبات',title:'الأنشطة الطلابية',cat:'الأنشطة الطلابية',icon:'i-img',sub:'يوم عالمي (8 جاهزة) · بطاقة · نشاط · احتفال · إذاعة'},
@@ -40,7 +40,7 @@ var TPL_GROUPS=[
   {id:'المبادرات والتطوع والإرشاد',title:'مبادرات',cat:'مبادرات',icon:'i-layers',sub:'مبادرة · العمل التطوعي · الإرشاد الطلابي'},
   {id:'التوثيق والاجتماعات',cat:'التوثيق والاجتماعات',icon:'i-lib',sub:'توثيق المهام · مجتمعات التعلم · زيارات · اجتماع'}
 ];
-var TPL_CATS=['تقارير خطط علاجية - اثرائية','الاختبارات الوطنية (نافس)','الأنشطة الطلابية','مبادرات','التوثيق والاجتماعات'];
+var TPL_CATS=['خطة علاجية/اثرائية','الاختبارات الوطنية (نافس)','الأنشطة الطلابية','مبادرات','التوثيق والاجتماعات'];
 var REC_KEY=KEY+'-recent',tplCat='all',openGrp=null,pendingTemplate=S.type,pendingDesign='auto',pendingAccent=null,pendingReadyDesign=false,pendingDesignPreview=null,designOpenSnapshot=null;
 function getRecent(){try{var a=JSON.parse(localStorage.getItem(REC_KEY)||'[]');return Array.isArray(a)?a.filter(function(x){return !!T[x]}):[]}catch(e){return []}}
 function addRecent(k){if(!T[k])return;var a=getRecent().filter(function(x){return x!==k});a.unshift(k);if(a.length>3)a=a.slice(0,3);try{localStorage.setItem(REC_KEY,JSON.stringify(a))}catch(e){}}

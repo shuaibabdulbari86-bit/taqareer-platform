@@ -26,18 +26,54 @@ function safe(v){
   if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;
   try{var x=new URL(v);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}
 }
+var QR_STYLE_COUNT=4;
+function qrStyleValue(){
+  var style=Number(S.qrStyle);
+  return style>=1&&style<=QR_STYLE_COUNT&&Math.floor(style)===style?style:1;
+}
+function qrDecoration(style){
+  return '<img class="qr-art" src="../assets/qr-design-'+style+'.png" alt="">';
+}
+function qrCanvas(model,style){
+  var n=model.getModuleCount(),pad=4,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),size=512,cell=size/(n+pad*2),colors=['#103d32','#5c9fa0','#91a0bd','#57a997'],eyeColors=['#103d32','#5c9fa0','#91a0bd','#0b9474'];
+  canvas.width=size;canvas.height=size;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','رمز QR لرابط الشواهد');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.fillStyle=colors[style-1];
+  function draw(x,y,w,h,r){
+    if(!r){ctx.fillRect(x,y,w,h);return}
+    ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fill();
+  }
+  var finder=function(r,c){return(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7)};
+  var inset=style===2?.09:style===4?.04:style===1?.025:0,radius=style===2?.44:style===4?.34:.2;
+  for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(model.isDark(r,c)&&!finder(r,c)){
+    var gap=cell*inset;draw((c+pad)*cell+gap,(r+pad)*cell+gap,cell-gap*2,cell-gap*2,cell*radius);
+  }
+  [[0,0],[n-7,0],[0,n-7]].forEach(function(p){
+    var x=(p[0]+pad)*cell,y=(p[1]+pad)*cell,eyeRadius=style===3?0:cell*.8;
+    draw(x,y,7*cell,7*cell,eyeRadius);ctx.fillStyle='#fff';draw(x+cell,y+cell,5*cell,5*cell,style===3?0:cell*.6);
+    ctx.fillStyle=eyeColors[style-1];draw(x+2*cell,y+2*cell,3*cell,3*cell,style===3?0:cell*.45);
+  });
+  return canvas;
+}
 function qr(){
   var q=$('#qr');if(!q)return;q.innerHTML='';q.classList.remove('on');
-  q.onclick=function(e){if(document.body.classList.contains('pv')){var u0=safe(S.url);if(u0&&u0.indexOf('https://taqareer-cloud.example/')===0&&EV_LAST.length){e.preventDefault();openEvGallery(EV_LAST);return}if(u0){return}}e.preventDefault();qrOpen()};q.setAttribute('role','button');q.setAttribute('tabindex','0');q.setAttribute('aria-label','رمز QR: اضغط لإضافة رابط أو صورة');
-  q.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();qrOpen()}};
-  var u=safe(S.url);
+  var u=safe(S.url),style=qrStyleValue(),wrap=el('div','qr-wrap'),design=el('div','qr-design qr-style-'+style),core=el('div','qr-core'),switcher=el('button','qr-switch');
+  S.qrStyle=style;
+  var qs=$('#qrStyle');if(qs)qs.value=String(style);
+  q.setAttribute('role','group');q.setAttribute('aria-label','رمز QR للشواهد');
+  q.onclick=function(e){if(e.target.closest&&e.target.closest('.qr-switch'))return;if(document.body.classList.contains('pv')){var u0=safe(S.url);if(u0&&u0.indexOf('https://taqareer-cloud.example/')===0&&EV_LAST.length){e.preventDefault();openEvGallery(EV_LAST);return}if(u0)return}e.preventDefault();qrOpen()};
+  function makeQrCoreActionable(){core.setAttribute('role','button');core.setAttribute('tabindex','0');core.setAttribute('aria-label','اضغط لإضافة رابط أو صورة QR');core.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();qrOpen()}}}
+  switcher.type='button';switcher.title='تغيير تصميم الباركود';switcher.setAttribute('aria-label','تغيير تصميم الباركود');
+  switcher.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6.5L20 12M4 12l2 5.5A7 7 0 0 0 18.4 15"/></svg>';
+  switcher.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();S.qrStyle=style%QR_STYLE_COUNT+1;save();qr()});
+  design.insertAdjacentHTML('beforeend',qrDecoration(style));design.appendChild(core);
+  wrap.appendChild(design);wrap.appendChild(switcher);q.appendChild(wrap);q.classList.add('on');
   if(QR_IMG){var im=new Image();im.alt='رمز QR';im.src=QR_IMG;
     im.onerror=function(){fetch(QR_IMG).then(function(r){return r.blob()}).then(function(b){return createImageBitmap(b)}).then(function(bm){var c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);c.style.cssText='width:100%;height:100%;object-fit:contain';if(im.parentNode)im.parentNode.replaceChild(c,im)}).catch(function(){})};
-    var wr=u?el('a'):el('span');if(u){wr.href=u;wr.target='_blank';wr.rel='noopener noreferrer'}wr.appendChild(im);q.appendChild(wr);q.classList.add('on');return}
+    var wr=u?el('a'):el('span');if(u){wr.href=u;wr.target='_blank';wr.rel='noopener noreferrer'}else makeQrCoreActionable();wr.appendChild(im);core.appendChild(wr);return}
   if(u){
     var a=el('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.title='افتح رابط الشواهد';a.setAttribute('aria-label','افتح رابط الشواهد');
-    q.appendChild(a);q.classList.add('on');
-    var mk=function(){try{if(!window.QRCode)throw 0;a.textContent='';new QRCode(a,{text:u,width:168,height:168})}catch(e){a.textContent='افتح رابط الشواهد'}};
+    core.appendChild(a);
+    var mk=function(){try{if(!window.QRCode)throw new Error('QR library unavailable');var instance=new QRCode(a,{text:u,width:168,height:168,correctLevel:QRCode.CorrectLevel.H}),matrix=instance._oQRCode;if(matrix&&typeof matrix.isDark==='function'&&typeof matrix.getModuleCount==='function'){var styled=qrCanvas(matrix,style);if(styled){a.innerHTML='';a.appendChild(styled)}}}catch(e){if(!a.querySelector('canvas,img'))a.textContent='افتح رابط الشواهد'}};
     if(window.QRCode)mk();else loadQR(mk,function(){a.textContent='افتح رابط الشواهد'});
-  }else{q.innerHTML='رمز QR للشواهد<br>اضغط لرفع شواهد أو رابط'}
+  }else{makeQrCoreActionable();core.textContent='رمز QR للشواهد';core.classList.add('qr-empty')}
 }

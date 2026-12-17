@@ -61,6 +61,13 @@ function selectTemplate(k){
   var meta=TPL_META[k]||[];if(tplCat==='all')openGrp=meta[0]||null;
   renderTplBar();renderTplDlg($('#tplSearch').value);updateTplPreview();renderDesignGallery();
 }
+function applyTemplateImmediately(k){
+  if(!T[k])return false;
+  pendingTemplate=k;pendingReadyDesign=false;pendingDesignPreview=null;
+  pendingDesign=frameForTemplate(k);pendingAccent=accentForTemplate(k);
+  confirmTemplateSelection();
+  return true;
+}
 function confirmTemplateSelection(){
   var k=pendingTemplate||S.type,changed=S.type!==k,oldFrame=frameForTemplate(k),ready=pendingReadyDesign;
   if(changed){resetEvidenceForNewReport();S.type=k;resetTypeData(k);fillTypeDefaults();$('#type').value=k;if($('#ftype'))$('#ftype').value=k;addRecent(k)}
@@ -74,8 +81,9 @@ function confirmTemplateSelection(){
 function openPlanTypeDialog(keys){
   var dlg=$('#dlgPlanType');
   if(!dlg){dlg=document.createElement('dialog');dlg.id='dlgPlanType';dlg.className='tpldlg';dlg.setAttribute('aria-labelledby','planTypeTitle');dlg.innerHTML='<div class="tplhead"><div class="phead-t"><span class="phead-ic"><svg class="i"><use href="#i-check"/></svg></span><h2 id="planTypeTitle" class="tpltitle">خطة علاجية/اثرائية</h2></div><button type="button" class="pclose" aria-label="إغلاق">×</button></div><p style="padding:0 16px;color:var(--soft)">اختر نوع التقرير الذي تريد إنشاءه</p><div class="tplbody" style="flex:none"></div>';dlg.querySelector('.pclose').addEventListener('click',function(){dlg.close()});dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});document.body.appendChild(dlg)}
-  var body=dlg.querySelector('.tplbody');body.innerHTML='';var grid=el('div','tplcards');keys.forEach(function(k){var m=TPL_META[k]||[],b=el('button','tplcard');b.type='button';var ic=el('span','tico');ic.innerHTML='<svg class="i"><use href="#'+(m[2]||'i-doc')+'"/></svg>';var info=el('span','tinfo');info.appendChild(el('b','',k));if(m[1])info.appendChild(el('small','',m[1]));b.appendChild(ic);b.appendChild(info);b.addEventListener('click',function(){dlg.close();selectTemplate(k)});grid.appendChild(b)});body.appendChild(grid);dlg.showModal();
+  var body=dlg.querySelector('.tplbody');body.innerHTML='';var grid=el('div','tplcards');keys.forEach(function(k){var m=TPL_META[k]||[],b=el('button','tplcard');b.type='button';var ic=el('span','tico');ic.innerHTML='<svg class="i"><use href="#'+(m[2]||'i-doc')+'"/></svg>';var info=el('span','tinfo');info.appendChild(el('b','',k));if(m[1])info.appendChild(el('small','',m[1]));b.appendChild(ic);b.appendChild(info);b.addEventListener('click',function(){dlg.close();applyTemplateImmediately(k)});grid.appendChild(b)});body.appendChild(grid);dlg.showModal();
 }
+window.openPlanTypeDialog=openPlanTypeDialog;
 function renderTplDlg(q){
   q=(q||'').trim().toLowerCase();
   var body=$('#tplBody');body.innerHTML='';

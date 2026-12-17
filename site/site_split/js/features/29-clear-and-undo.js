@@ -6,7 +6,7 @@
    مع بقية ملفات js/ — ترتيب التحميل في index.html مهم.
    ============================================================ */
 
-var CF=['school','teacher','principal','url','v','l','cnt','at','vi','ht','autoDataDone'],lastSnap=null,lastPhotos=null;
+var CF=['school','teacher','principal','url','qrStyle','v','l','cnt','at','vi','ht','autoDataDone'],lastSnap=null,lastPhotos=null;
 function snapState(){var o={};CF.forEach(function(k){o[k]=JSON.parse(JSON.stringify(S[k]))});return o}
 function applySnap(o){CF.forEach(function(k){S[k]=o[k]});$('#urlIn').value=S.url||'';save()}
 $('#clear').addEventListener('click',function(){$('#dcPh').checked=false;$('#dlgClear').showModal()});

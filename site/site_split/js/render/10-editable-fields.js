@@ -55,10 +55,11 @@ function list(n){
     });
     var b=el('button','rm','×');b.type='button';b.setAttribute('aria-label','حذف');
     b.addEventListener('click',function(){L(n).splice(i,1);redo(n,ul,0,1);prog()});
+    li.appendChild(b);
     li.appendChild(t);
     if(pool(n).length){var w=el('button','rm sw','↻');w.type='button';w.title='اقتراح آخر لهذا البند';w.setAttribute('aria-label','اقتراح آخر لهذا البند');
       w.addEventListener('click',function(){var cur=L(n)[i];okRepAsync(n,cur,function(){var nt=pick(n,L(n).map(function(x){return x.trim()}),cur.trim());if(!nt){toast('لا توجد اقتراحات أخرى');return}L(n)[i]=nt;redo(n,ul,i,1);prog()})});li.appendChild(w)}
-    li.appendChild(b);ul.appendChild(li);
+    ul.appendChild(li);
   });
   return ul;
 }

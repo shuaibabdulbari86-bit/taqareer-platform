@@ -1,5 +1,5 @@
 /* Taqareer PWA - app shell cache only. */
-const CACHE_NAME = 'taqareer-app-shell-v9-0';
+const CACHE_NAME = 'taqareer-app-shell-v9-1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -7,6 +7,10 @@ const APP_SHELL = [
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  '../assets/qr-design-1.png',
+  '../assets/qr-design-2.png',
+  '../assets/qr-design-3.png',
+  '../assets/qr-design-4.png',
   './css/21-fill-panel.css',
   './js/panels/customization-panel.js',
   './js/panels/fill-panel.js',

@@ -15,6 +15,7 @@ var aiBusy=false;
 function fillTargets(){var t=T[S.type],a=xsecs(t).slice();(EXTRA[S.type]||[]).forEach(function(e){if(!a.some(function(s){return s[0]===e[0]}))a.push(e)});return a.filter(function(s){return pool(s[0]).length})}
 function resetTypeData(type){
   S.v={};S.l={};S.cnt={};S.rec={};S.at=null;S.vi=null;S.tb={};S.cf={};S.fo={};S.ht={};S.autoDataDone=false;
+  S.school=S.teacher=S.principal=S.url='';
 }
 function fillTypeDefaults(){
   var t=T[S.type];if(!t)return;
@@ -34,9 +35,11 @@ function fillTypeDefaults(){
   };
   (t.f||[]).forEach(function(f){
     var k=f[0];
-    if(/date|pdate|ndate|mday|mnum|cyear|day|term/.test(k))set(k,window.todayStr?todayStr('h'):'');
-    else if(/name|title|topic|rtest|stname|ltitle|mtopic|cname/.test(k))set(k,titleMap[S.type]||(t.title||'تقرير '+S.type));
-    else if(/target|grade|rgrade|stgrade|lgrade|rstage|vstage/.test(k))set(k,'جميع الطلاب');
+    if(!get(k)){
+      if(/date|pdate|ndate|mday|mnum|cyear|day/.test(k))set(k,window.todayStr?todayStr('h'):'');
+      else if(/name|title|topic|rtest|stname|ltitle|mtopic|cname/.test(k))set(k,titleMap[S.type]||(t.title||'تقرير '+S.type));
+      else if(/target|rstage|vstage/.test(k))set(k,'جميع الطلاب');
+    }
   });
   var all=fillTargets();
   all.forEach(function(s){

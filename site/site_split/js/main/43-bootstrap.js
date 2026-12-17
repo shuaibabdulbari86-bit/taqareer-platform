@@ -20,11 +20,22 @@ document.addEventListener('report-template-preselect',function(e){
     var preset=designs[base]||designs[name];
     if(preset){key=preset.type;pendingDesign=preset.frame;pendingAccent=(PAL[preset.frame]||PAL.slate)[0];}
     if(/عنابي/.test(name))pendingAccent='#6B2737';else if(/تيل/.test(name))pendingAccent='#0E7490';
+  }else{
+    pendingReadyDesign=false;pendingDesignPreview=null;pendingDesign=null;pendingAccent=null;
   }
   var exact=T[key]?key:Object.keys(T).filter(function(k){return k.toLowerCase()===key.toLowerCase()})[0];
-  if(exact){pendingTemplate=exact;if(!pendingDesign||!d.readyDesign)pendingDesign=frameForTemplate(exact);if(!d.readyDesign)pendingAccent=accentForTemplate(exact);openGrp=(TPL_META[exact]||[])[0]||null;tplCat='all';$('#tplSearch').value='';renderTplBar();renderTplDlg('');updateTplPreview();renderDesignGallery();return;}
-  if(name){var search=$('#tplSearch');search.value=base||name;renderTplDlg(search.value);}
+  if(exact){pendingTemplate=exact;if(!pendingDesign||!d.readyDesign)pendingDesign=frameForTemplate(exact);if(!d.readyDesign)pendingAccent=accentForTemplate(exact);openGrp=(TPL_META[exact]||[])[0]||null;tplCat='all';confirmTemplateSelection();return;}
+  if(name){openTplDlg(false);var search=$('#tplSearch');search.value=base||name;renderTplDlg(search.value);}
 });
+
+var homeIntentParams=new URLSearchParams(window.location.search);
+var homeIntentName=homeIntentParams.get('reportName');
+if(homeIntentName){
+  var homeIntentId=homeIntentParams.get('reportTypeId')||'';
+  var isPlanChoice=homeIntentId==='remedial-enrichment-plan'||homeIntentName.trim()==='خطة علاجية/اثرائية';
+  window.REPORT_HOME_INTENT={name:homeIntentName,typeId:homeIntentId,plan:isPlanChoice};
+  if(!isPlanChoice)document.dispatchEvent(new CustomEvent('report-template-preselect',{detail:{name:homeIntentName,typeId:homeIntentId}}));
+}
 
 /* Segmented Control لنوع المدرسة (بنات / بنين) */
 $('#genderSeg').addEventListener('click',function(e){
@@ -37,6 +48,10 @@ $('#genderSeg').addEventListener('click',function(e){
 document.querySelectorAll('#panel input[type="checkbox"]').forEach(function(c){c.setAttribute('role','switch')});
 syncTypeLabels();
 
+if(!S.autoDataDone){
+  fillTypeDefaults();
+  save();
+}
 setPanel();
 render();fit();
 dbAll().then(function(list){

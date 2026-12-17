@@ -50,6 +50,12 @@
           <div class="isec-h">رابط الشواهد (QR)</div>
           <div class="igrp igrp-pad">
             <label class="fld ifld"><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg>الرابط المباشر</span><input id="urlIn" class="uin" type="url" dir="ltr" placeholder="https://…"><small class="hint">اختياري؛ أو أضف صوراً وملفات مباشرة بزر «شواهد».</small></label>
+            <label class="fld ifld"><span class="ir-l"><svg class="i" aria-hidden="true"><use href="#i-qr"/></svg>تصميم الباركود</span><select id="qrStyle">
+              <option value="1">نجوم احتفالية</option>
+              <option value="2">إطار زهور</option>
+              <option value="3">ورقة وقلم</option>
+              <option value="4">قصاصات حلوى</option>
+            </select></label>
           </div>
         </div>
 

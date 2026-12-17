@@ -1,5 +1,5 @@
 /* Taqareer PWA - app shell cache only. */
-const CACHE_NAME = 'taqareer-app-shell-v8-5';
+const CACHE_NAME = 'taqareer-app-shell-v8-6';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,7 +9,11 @@ const APP_SHELL = [
   './home.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './assets/qr-design-1.png',
+  './assets/qr-design-2.png',
+  './assets/qr-design-3.png',
+  './assets/qr-design-4.png'
 ];
 
 self.addEventListener('install', (event) => {

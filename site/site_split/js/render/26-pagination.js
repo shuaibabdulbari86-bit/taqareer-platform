@@ -15,14 +15,11 @@ function paginate(g){
   pages.forEach(function(p){blks(p.querySelector('.ct')).forEach(function(b){all.push(b)})});
   pages.slice(1).forEach(function(p){p.remove()});
   all.forEach(function(b){ct.appendChild(b)});
-  var anchor=first,n=0;
-  for(;;){
-    var carry=[];
-    while(over(ct)&&blks(ct).length>1){var l=blks(ct),last=l[l.length-1];carry.unshift(last);last.remove()}
-    if(!carry.length)break;
-    n++;var nc=el('div','ct');
-    var np=frame(first.id+'-'+n,nc,1,g);anchor.after(np);anchor=np;ct=nc;
-    carry.forEach(function(b){ct.appendChild(b)});
+  var base=parseFloat(getComputedStyle(first).getPropertyValue('--fs'))||parseFloat(getComputedStyle(first).fontSize)||15;
+  first.style.removeProperty('--fs');
+  var start=parseFloat(getComputedStyle(first).fontSize)||base;
+  for(var fs=start;fs>=11&&over(ct);fs-=.5){
+    first.style.setProperty('--fs',fs+'px');
   }
 }
 function keepFocus(fn){
