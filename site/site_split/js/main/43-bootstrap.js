@@ -48,10 +48,8 @@ $('#genderSeg').addEventListener('click',function(e){
 document.querySelectorAll('#panel input[type="checkbox"]').forEach(function(c){c.setAttribute('role','switch')});
 syncTypeLabels();
 
-if(!S.autoDataDone){
-  fillTypeDefaults();
-  save();
-}
+fillTypeDefaults();
+save();
 setPanel();
 render();fit();
 dbAll().then(function(list){

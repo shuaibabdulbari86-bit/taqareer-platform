@@ -62,7 +62,9 @@ $('#libSave').addEventListener('click',function(){libSaveNow(false)});
 $('#libSaveAs').addEventListener('click',function(){libSaveNow(true)});
 $('#libNew').addEventListener('click',function(){
   resetEvidenceForNewReport();
-  delete S.libId;S.school=S.teacher=S.principal='';S.v={edu:'الإدارة العامة للتعليم',endmsg:'نسأل الله لنا ولكم التوفيق والسداد',ptools:'اجتماعات',ctype:'( صفي )',cyear:HY,sv:'نسعى لبناء جيل متفوق علميًّا معتزًّا بهويته وقيمه ووطنه.',sm:'تقديم خدمات تربوية تعليمية تستمد جذورها من رؤية المملكة ٢٠٣٠ في ظل مشاركة مجتمعية.',sval:'الانتماء للوطن – التسامح – الوسطية – المرونة – الإنجاز – المبادرة – الانضباط – الإيجابية – النزاهة – التعاون'};S.l={};S.cnt={};S.at=null;S.vi=null;S.tb={};S.cf={};S.fo={};
-  syncControls();applyLook();save();render();fRefresh();$('#dlgLib').close();toast('بدأ تقرير جديد فارغ (تقاريرك المحفوظة آمنة)');
+  delete S.libId;
+  resetTypeData(S.type);
+  fillTypeDefaults();
+  syncControls();applyLook();save();render();fRefresh();$('#dlgLib').close();toast('تم إنشاء تقرير جاهز بالتعبئة؛ أكمل البيانات الخاصة');
 });
 libBadge();

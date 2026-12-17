@@ -18,8 +18,12 @@ function paginate(g){
   var base=parseFloat(getComputedStyle(first).getPropertyValue('--fs'))||parseFloat(getComputedStyle(first).fontSize)||15;
   first.style.removeProperty('--fs');
   var start=parseFloat(getComputedStyle(first).fontSize)||base;
-  for(var fs=start;fs>=11&&over(ct);fs-=.5){
+  for(var fs=start;fs>=7&&over(ct);fs-=.5){
     first.style.setProperty('--fs',fs+'px');
+  }
+  if(over(ct)&&ct){
+    ct.style.padding='8px 24px';
+    ct.style.gap='6px';
   }
 }
 function keepFocus(fn){

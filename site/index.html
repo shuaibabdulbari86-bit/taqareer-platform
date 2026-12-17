@@ -1907,7 +1907,7 @@ html[data-theme="dark"] *::-moz-selection {
   <div class="libact">
     <button type="button" class="primary" id="libSave">+ حفظ التقرير الحالي</button>
     <button type="button" id="libSaveAs" hidden>حفظ كنسخة جديدة</button>
-    <button type="button" id="libNew">تقرير جديد فارغ</button>
+    <button type="button" id="libNew">تقرير جديد جاهز</button>
   </div>
   <div class="liblist" id="libList"></div>
   <div class="dact"><button type="button" id="libClose">إغلاق</button></div>
@@ -2083,14 +2083,14 @@ function applyPreset(kind, key){
   if(kind==='strat'&&STRAT_PRESETS[key]){
     var d=STRAT_PRESETS[key];
     if(S.type!=='تنفيذ استراتيجية تعليمية')resetEvidenceForNewReport();
-    S.type='تنفيذ استراتيجية تعليمية';$('#type').value=S.type;
+    S.type='تنفيذ استراتيجية تعليمية';fillTypeDefaults();$('#type').value=S.type;
     set('stname',key);set('s_stdesc',fg(d.desc));S.l.stgoals=d.goals.map(fg);S.l.ststeps=d.steps.map(fg);set('s_sttools',d.tools);
     addRecent(S.type);save();render();syncTypeLabels();fRefresh();
     toast('تمت تعبئة استراتيجية «'+key+'»');
   }else if(kind==='day'&&DAY_PRESETS[key]){
     var d2=DAY_PRESETS[key];
     if(S.type!=='تفعيل يوم عالمي / مناسبة')resetEvidenceForNewReport();
-    S.type='تفعيل يوم عالمي / مناسبة';$('#type').value=S.type;
+    S.type='تفعيل يوم عالمي / مناسبة';fillTypeDefaults();$('#type').value=S.type;
     set('name',key);set('s_evdesc',fg(d2.desc));S.l.evgoals=d2.goals.map(fg);
     addRecent(S.type);save();render();syncTypeLabels();fRefresh();
     toast('تمت تعبئة مناسبة «'+key+'»');
@@ -2512,11 +2512,10 @@ function bsm(){return el('div','bsm','بِسْمِ اللَّهِ الرَّحْ
    يُرسل له نوع التقرير والعنوان والفئة فقط، بلا أسماء ولا مدرسة، ويرجع {sections:{المفتاح: نص أو قائمة}}. */
 var EXTRA={'جلسات مجتمعات التعلم':[['plcg','الأهداف','l'],['plcr','النتائج','l']],'تبادل زيارات صفية':[['vgoal','أهداف الزيارة','l'],['vpos','الإيجابيات','l'],['vrec','التوصيات','l']]};
 var aiBusy=false;
-function fillTargets(){var t=T[S.type],a=xsecs(t).slice();(EXTRA[S.type]||[]).forEach(function(e){if(!a.some(function(s){return s[0]===e[0]}))a.push(e)});return a.filter(function(s){return pool(s[0]).length})}
+function fillTargets(){var t=T[S.type],a=xsecs(t).slice();(EXTRA[S.type]||[]).forEach(function(e){if(!a.some(function(s){return s[0]===e[0]})&&e[0])a.push(e)});return a;}
 function fillOk(s){
-  var P=pool(s[0]).map(fg);
-  if(s[2]==='p'){var c=(get('s_'+s[0])||'').trim();return !c||P.indexOf(c)>-1}
-  return L(s[0]).every(function(x){x=x.trim();return !x||P.indexOf(x)>-1});
+  if(s[2]==='p')return !(get('s_'+s[0])||'').trim();
+  return !L(s[0]).map(function(x){return x.trim()}).filter(Boolean).length;
 }
 function remoteFill(todo){
   var url=window.REPORTS_AI_URL;if(!url||!window.fetch)return Promise.resolve(null);
@@ -2543,6 +2542,8 @@ function fillAll(btn){
         if(s[2]==='p'){var c=(get('s_'+k)||'').trim();out=pick(k,[c],c)||c}
         else{out=[];for(var i=0;i<4;i++){var t=pick(k,out);if(!t)break;out.push(t)}if(!out.length)out=null}
       }
+      if(out===null&&s[2]==='p')out='تم إعداد هذا القسم ضمن خطة التقرير وفق أهداف المدرسة ونواتج التعلم المستهدفة، مع مراعاة احتياجات الطلاب ومتابعة التنفيذ وتقويم أثره بصورة مستمرة.';
+      if(out===null&&s[2]!=='p')out=['تنفيذ الإجراءات المخططة وفق آلية واضحة ومتابعة مستمرة.','تحقيق نواتج التعلم المستهدفة وقياس أثر التنفيذ على الطلاب.','توثيق الأعمال والنتائج والاستفادة منها في التحسين والتطوير.'];
       if(out===null)return;
       if(s[2]==='p')set('s_'+k,out);else S.l[k]=out;
     });
@@ -2553,10 +2554,47 @@ function fillAll(btn){
 
 /* ===== تعبئة البيانات: الواجهة في fill-panel.js — الجسر (bridge) بين اللوحة والمحرر ===== */
 window.todayStr=function(c){var o={};try{new Intl.DateTimeFormat('ar-SA-u-ca-'+(c==='g'?'gregory':'islamic-umalqura')+'-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date()).forEach(function(p){o[p.type]=p.value})}catch(e){}return o.day?o.day+'/'+o.month+'/'+o.year+(c==='g'?' م':' هـ'):''};
-function resetTypeData(){
+function resetTypeData(type){
   S.v={};S.l={};S.cnt={};S.rec={};S.at=null;S.vi=null;S.tb={};S.cf={};S.fo={};S.ht={};S.autoDataDone=false;
+  S.school=S.teacher=S.principal=S.url='';
 }
-window.REPORTS_EDITOR={get S(){return S},T:T,EXTRA:EXTRA,xsecs:xsecs,foItems:foItems,get:get,set:set,L:L,pick:pick,pool:pool,remoteFill:remoteFill,aiBusy:function(){return aiBusy},fillAll:fillAll,resetTypeData:resetTypeData,save:save,render:render,toast:toast,todayStr:function(c){return window.todayStr(c)},applyPreset:applyPreset,openTplDlg:openTplDlg,syncTypeLabels:syncTypeLabels,setPanel0:setPanel0,AT:AT,VI:VI,TB:TB,RT:RT,prog:prog,STRAT_PRESETS:STRAT_PRESETS,DAY_PRESETS:DAY_PRESETS};
+function fillTypeDefaults(){
+  var t=T[S.type];if(!t)return;
+  var titleMap={
+    'خطة علاجية':'خطة علاجية للطلاب','خطة إثرائية':'خطة إثرائية للطلاب المتميزين','خطة علاجية وإثرائية':'خطة علاجية وإثرائية',
+    'نافس':'تقرير اختبارات نافس','تحليل نتائج الاختبارات':'تحليل نتائج الاختبار','تنفيذ استراتيجية تعليمية':'تقرير تطبيق استراتيجية تعليمية',
+    'تفعيل يوم عالمي / مناسبة':'تقرير تفعيل مناسبة مدرسية','التقرير الختامي للعمل التطوعي':'التقرير الختامي للعمل التطوعي',
+    'درس تطبيقي':'تقرير درس تطبيقي','محضر اجتماع':'محضر اجتماع مدرسي','جلسات مجتمعات التعلم':'تقرير جلسة مجتمع تعلم مهني',
+    'تبادل زيارات صفية':'استمارة تبادل زيارة صفية'
+  };
+  (t.f||[]).forEach(function(f){
+    var k=f[0];if(get(k))return;
+    if(/date|pdate|ndate|mday|mnum|cyear|day/.test(k))set(k,window.todayStr?todayStr('h'):'');
+    else if(/name|title|topic|rtest|stname|ltitle|mtopic|cname/.test(k))set(k,titleMap[S.type]||(t.title||'تقرير '+S.type));
+    else if(/target|rstage|vstage/.test(k))set(k,'جميع الطلاب');
+    else if(/grade|lgrade|rgrade|stgrade|cgrade/.test(k))set(k,'جميع صفوف المرحلة');
+    else if(/term|rterm|cterm/.test(k))set(k,'الفصل الدراسي الحالي');
+    else if(/place|pplace|lplace|cplace/.test(k))set(k,'موقع المدرسة');
+    else if(/subj|rsubj|lsub|stsub/.test(k))set(k,'المادة الدراسية');
+  });
+  var all=xsecs(t).slice();
+  (EXTRA[S.type]||[]).forEach(function(e){if(!all.some(function(s){return s[0]===e[0]})&&e[0])all.push(e)});
+  all.forEach(function(s){
+    if(s[2]==='p'){
+      if((get('s_'+s[0])||'').trim())return;
+      var v=pick(s[0],[],null)||'تم إعداد هذا القسم ضمن خطة التقرير وفق أهداف المدرسة ونواتج التعلم المستهدفة، مع مراعاة احتياجات الطلاب ومتابعة تنفيذ الأعمال وتقويم أثرها بصورة مستمرة.';
+      set('s_'+s[0],v);
+    }else{
+      var cur=L(s[0]).map(function(x){return x.trim()}).filter(Boolean);
+      if(cur.length)return;
+      var out=[];
+      for(var i=0;i<4;i++){var v2=pick(s[0],out);if(!v2)break;out.push(v2)}
+      S.l[s[0]]=out.length?out:['تنفيذ الإجراءات المخططة وفق آلية واضحة ومتابعة مستمرة.','تحقيق نواتج التعلم المستهدفة وقياس أثر التنفيذ على الطلاب.','توثيق الأعمال والنتائج والاستفادة منها في التحسين والتطوير.'];
+    }
+  });
+  S.autoDataDone=true;
+}
+window.REPORTS_EDITOR={get S(){return S},T:T,EXTRA:EXTRA,xsecs:xsecs,foItems:foItems,get:get,set:set,L:L,pick:pick,pool:pool,remoteFill:remoteFill,aiBusy:function(){return aiBusy},fillAll:fillAll,resetTypeData:resetTypeData,fillTypeDefaults:fillTypeDefaults,save:save,render:render,toast:toast,todayStr:function(c){return window.todayStr(c)},applyPreset:applyPreset,openTplDlg:openTplDlg,syncTypeLabels:syncTypeLabels,setPanel0:setPanel0,AT:AT,VI:VI,TB:TB,RT:RT,prog:prog,STRAT_PRESETS:STRAT_PRESETS,DAY_PRESETS:DAY_PRESETS};
 function fRefresh(){var F=window.REPORTS_FILL;if(F&&F.getOpen())F.fBuild()}
 function fHideNow(){var F=window.REPORTS_FILL;if(F&&F.getOpen()&&F.fHide)F.fHide()}
 function autoAsk(btn){var F=window.REPORTS_FILL;if(F)F.autoAsk(btn)}
@@ -3078,14 +3116,15 @@ function paginate(g){
   pages.forEach(function(p){blks(p.querySelector('.ct')).forEach(function(b){all.push(b)})});
   pages.slice(1).forEach(function(p){p.remove()});
   all.forEach(function(b){ct.appendChild(b)});
-  var anchor=first,n=0;
-  for(;;){
-    var carry=[];
-    while(over(ct)&&blks(ct).length>1){var l=blks(ct),last=l[l.length-1];carry.unshift(last);last.remove()}
-    if(!carry.length)break;
-    n++;var nc=el('div','ct');
-    var np=frame(first.id+'-'+n,nc,1,g);anchor.after(np);anchor=np;ct=nc;
-    carry.forEach(function(b){ct.appendChild(b)});
+  var base=parseFloat(getComputedStyle(first).getPropertyValue('--fs'))||parseFloat(getComputedStyle(first).fontSize)||15;
+  first.style.removeProperty('--fs');
+  var start=parseFloat(getComputedStyle(first).fontSize)||base;
+  for(var fs=start;fs>=7&&over(ct);fs-=.5){
+    first.style.setProperty('--fs',fs+'px');
+  }
+  if(over(ct)&&ct){
+    ct.style.padding='8px 24px';
+    ct.style.gap='6px';
   }
 }
 function keepFocus(fn){
@@ -3121,7 +3160,7 @@ function tblBox(sp){var w=el('div','pp blk'),bar=el('div','pbar'),g=el('div','ag
       g.appendChild(cell)})});
   w.appendChild(g);return w}
 var ts=$('#type');Object.keys(T).forEach(function(k){var o=el('option',null,k);o.value=k;ts.appendChild(o)});
-ts.value=S.type;ts.addEventListener('change',function(){var nextType=ts.value;if(S.type!==nextType)resetEvidenceForNewReport();S.type=nextType;save();render();toast('بدأ تقرير جديد بنوع «'+S.type+'»؛ الشواهد والباركود فارغة')});
+ts.value=S.type;ts.addEventListener('change',function(){var nextType=ts.value;if(S.type!==nextType){resetEvidenceForNewReport();S.type=nextType;resetTypeData(nextType);fillTypeDefaults();save();render();syncTypeLabels();toast('تم فتح «'+S.type+'» بتعبئة جاهزة؛ أكمل بياناته الخاصة')}});
 $('#gender').value=S.g;$('#gender').addEventListener('change',function(e){S.g=e.target.value;save();render()});
 $('#bsm').checked=tplOpt('bsm',S.bsm);$('#bsm').addEventListener('change',function(e){tplSet('bsm',e.target.checked);save();render()});
 $('#sign').checked=tplOpt('sign',S.sign);$('#sign').addEventListener('change',function(e){tplSet('sign',e.target.checked);save();render()});
@@ -3508,8 +3547,10 @@ $('#libSave').addEventListener('click',function(){libSaveNow(false)});
 $('#libSaveAs').addEventListener('click',function(){libSaveNow(true)});
 $('#libNew').addEventListener('click',function(){
   resetEvidenceForNewReport();
-  delete S.libId;S.school=S.teacher=S.principal='';S.v={edu:'الإدارة العامة للتعليم',endmsg:'نسأل الله لنا ولكم التوفيق والسداد',ptools:'اجتماعات',ctype:'( صفي )',cyear:HY,sv:'نسعى لبناء جيل متفوق علميًّا معتزًّا بهويته وقيمه ووطنه.',sm:'تقديم خدمات تربوية تعليمية تستمد جذورها من رؤية المملكة ٢٠٣٠ في ظل مشاركة مجتمعية.',sval:'الانتماء للوطن – التسامح – الوسطية – المرونة – الإنجاز – المبادرة – الانضباط – الإيجابية – النزاهة – التعاون'};S.l={};S.cnt={};S.at=null;S.vi=null;S.tb={};S.cf={};S.fo={};
-  syncControls();applyLook();save();render();fRefresh();$('#dlgLib').close();toast('بدأ تقرير جديد فارغ (تقاريرك المحفوظة آمنة)');
+  delete S.libId;
+  resetTypeData(S.type);
+  fillTypeDefaults();
+  syncControls();applyLook();save();render();fRefresh();$('#dlgLib').close();toast('تم إنشاء تقرير جاهز بالتعبئة؛ أكمل البيانات الخاصة');
 });
 libBadge();
 
@@ -3631,7 +3672,7 @@ function applyTemplateImmediately(k){
 }
 function confirmTemplateSelection(){
   var k=pendingTemplate||S.type,changed=S.type!==k,oldFrame=frameForTemplate(k),ready=pendingReadyDesign;
-  if(changed){resetEvidenceForNewReport();S.type=k;resetTypeData();$('#type').value=k;if($('#ftype'))$('#ftype').value=k;addRecent(k)}
+  if(changed){resetEvidenceForNewReport();S.type=k;resetTypeData(k);fillTypeDefaults();$('#type').value=k;if($('#ftype'))$('#ftype').value=k;addRecent(k)}
   if(pendingDesign&&(ready||pendingDesign!==(oldFrame||'auto')))tplSet('frame',pendingDesign);
   if(pendingAccent&&tplColor(pendingAccent))tplSet('accent',pendingAccent);
   save();render();syncTypeLabels();fRefresh();
@@ -3850,6 +3891,8 @@ $('#genderSeg').addEventListener('click',function(e){
 document.querySelectorAll('#panel input[type="checkbox"]').forEach(function(c){c.setAttribute('role','switch')});
 syncTypeLabels();
 
+fillTypeDefaults();
+save();
 setPanel();
 render();fit();
 dbAll().then(function(list){
