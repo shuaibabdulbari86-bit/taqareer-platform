@@ -1,5 +1,5 @@
 /* Taqareer PWA - app shell cache only. */
-const CACHE_NAME = 'taqareer-app-shell-v9-1';
+const CACHE_NAME = 'taqareer-app-shell-v9-2';
 const APP_SHELL = [
   './',
   './index.html',
