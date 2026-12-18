@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="metaTheme" content="#F7F8FA">
+<meta name="application-name" content="تقارير">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="تقارير">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="manifest" id="appManifest" href="./manifest.webmanifest">
+<meta name="referrer" content="no-referrer">
+<title>منصة التوثيق الذكي (تقارير) | أنشئ تقريرك واحفظه PDF</title>
+<meta name="description" content="أنشئ تقاريرك المدرسية من 22 نوعًا. تُحفظ بيانات العمل على جهازك، مع خيار رفع الشواهد ومشاركتها سحابيًا عبر رابط أو رمز QR، دون حساب.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="منصة التوثيق الذكي (تقارير)">
+<meta property="og:description" content="22 نوعًا من التقارير المدرسية، مع حفظ محلي تلقائي للتقرير وخيار رفع الشواهد ومشاركتها سحابيًا دون حساب.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20,300,0,0" rel="stylesheet">
+<!-- ===== أنماط الموقع (الترتيب مهم: الأحدث يتغلّب على الأقدم) ===== -->
+<link rel="stylesheet" href="./css/01-variables.css">
+<link rel="stylesheet" href="./css/02-report-engine.css">
+<link rel="stylesheet" href="./css/03-fields-and-buttons.css">
+<link rel="stylesheet" href="./css/04-mobile-first-identity.css">
+<link rel="stylesheet" href="./css/05-customization-window.css">
+<link rel="stylesheet" href="./css/06-fill-data-window.css">
+<link rel="stylesheet" href="./css/07-site-identity-upgrade.css">
+<link rel="stylesheet" href="./css/08-evidence-window.css">
+<link rel="stylesheet" href="./css/09-choice-cards-and-palette.css">
+<link rel="stylesheet" href="./css/10-desktop-bottom-bar-inspector.css">
+<link rel="stylesheet" href="./css/11-filter-bar-and-templates.css">
+<link rel="stylesheet" href="./css/12-smart-dropdowns.css">
+<link rel="stylesheet" href="./css/13-save-panel.css">
+<link rel="stylesheet" href="./css/14-home-frame.css">
+<link rel="stylesheet" href="./css/15-custom-hint.css">
+<link rel="stylesheet" href="./css/16-light-theme-navigation.css">
+<link rel="stylesheet" href="./css/17-design-gallery.css">
+<link rel="stylesheet" href="./css/18-program-ready-frame.css">
+<link rel="stylesheet" href="./css/19-dark-editor-theme.css">
+<link rel="stylesheet" href="./css/20-dark-theme-overrides.css">
+<link rel="stylesheet" href="./css/21-fill-panel.css">
+</head>
+<body data-t="" class="home-view">
+<iframe id="homeFrame" title="الصفحة الرئيسية لمنصة التقارير والشواهد" sandbox="allow-scripts allow-modals allow-forms allow-popups allow-popups-to-escape-sandbox" src="./home.html"></iframe>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3.5h8.2L19 8.3V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5A1.5 1.5 0 0 1 6.5 3.5Z" fill="currentColor" fill-opacity=".16"/><path d="M6.5 3.5h7.3L19 8.7V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M13.5 3.5V8a1 1 0 0 0 1 1H19M8.5 13h7M8.5 16.5h4.5"/></symbol>
+<symbol id="i-look" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 1.6-2-.4-1.1.3-2 1.6-2h1.6a3.7 3.7 0 0 0 3.7-3.7c0-5.1-3.8-9.3-8.5-9.3Z" fill="currentColor" fill-opacity=".14"/><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 1.6-2-.4-1.1.3-2 1.6-2h1.6a3.7 3.7 0 0 0 3.7-3.7c0-5.1-3.8-9.3-8.5-9.3Z"/><circle cx="7.8" cy="11.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="8.2" r="1.1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="currentColor" fill-opacity=".13"/><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="9.8" r="1.5" fill="currentColor" fill-opacity=".35"/><path d="M4.5 17.2l4.7-4.7a1.4 1.4 0 0 1 2 0l2.2 2.2 2.4-2.4a1.4 1.4 0 0 1 2 0l2.7 2.7"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.8-6.5 9.5-6.5S21.5 12 21.5 12s-3.8 6.5-9.5 6.5S2.5 12 2.5 12Z" fill="currentColor" fill-opacity=".12"/><path d="M2.5 12s3.8-6.5 9.5-6.5S21.5 12 21.5 12s-3.8 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8" fill="currentColor" fill-opacity=".22"/><circle cx="12" cy="12" r="2.8"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M4.5 15.5v2.2A2.3 2.3 0 0 0 6.8 20h10.4a2.3 2.3 0 0 0 2.3-2.3v-2.2" fill="currentColor" fill-opacity=".12"/><path d="M12 4.5v10.8M7.8 11.4L12 15.6l4.2-4.2M4.5 16.5v1.2A2.3 2.3 0 0 0 6.8 20h10.4a2.3 2.3 0 0 0 2.3-2.3v-1.2"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 7.5L4.5 11.2l4 3.8"/><path d="M5 11.2h8.8a5.2 5.2 0 1 1 0 10.3h-2.3"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M15.5 7.5l4 3.7-4 3.8"/><path d="M19 11.2h-8.8a5.2 5.2 0 1 0 0 10.3h2.3"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.3 5.3 1.9-5.3 1.9L12 18l-1.9-5.4-5.3-1.9 5.3-1.9Z" fill="currentColor" fill-opacity=".2"/><path d="M12 3.5l1.9 5.3 5.3 1.9-5.3 1.9L12 18l-1.9-5.4-5.3-1.9 5.3-1.9Z"/><path d="M18.5 4.2v2.6M17.2 5.5h2.6"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M6.5 7.5l1 12a1.8 1.8 0 0 0 1.8 1.5h5.4a1.8 1.8 0 0 0 1.8-1.5l1-12Z" fill="currentColor" fill-opacity=".14"/><path d="M4.5 7.5h15M9.2 7.5V5.3a1.3 1.3 0 0 1 1.3-1.3h3a1.3 1.3 0 0 1 1.3 1.3v2.2M6.5 7.5l1 12a1.8 1.8 0 0 0 1.8 1.5h5.4a1.8 1.8 0 0 0 1.8-1.5l1-12M10.2 11.5v5.5M13.8 11.5v5.5"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4.5 19.5l1.2-4.2L15.8 5.2a1.8 1.8 0 0 1 2.5 0l.5.5a1.8 1.8 0 0 1 0 2.5L8.7 18.3Z" fill="currentColor" fill-opacity=".15"/><path d="M4.5 19.5l1.2-4.2L15.8 5.2a1.8 1.8 0 0 1 2.5 0l.5.5a1.8 1.8 0 0 1 0 2.5L8.7 18.3ZM13.8 7.2l3 3"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4.5 7.5h8.5M17.5 7.5h2M4.5 12h2.5M11.5 12h8M4.5 16.5h10M19 16.5h.5"/><circle cx="15.2" cy="7.5" r="2.2" fill="currentColor" fill-opacity=".22"/><circle cx="9.2" cy="12" r="2.2" fill="currentColor" fill-opacity=".22"/><circle cx="16.8" cy="16.5" r="2.2" fill="currentColor" fill-opacity=".22"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="3" fill="currentColor" fill-opacity=".12"/><rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4.5"/><circle cx="7.5" cy="9" r=".7" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+<symbol id="i-chv" viewBox="0 0 24 24"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="currentColor" fill-opacity=".12"/><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a4.5 4.5 0 0 0 6.4 0l2.1-2.1a4.5 4.5 0 0 0-6.4-6.4L10.8 5.8"/><path d="M14 11a4.5 4.5 0 0 0-6.4 0l-2.1 2.1a4.5 4.5 0 0 0 6.4 6.4l1.3-1.3"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="15" width="6" height="6" rx="1.5"/><rect x="7" y="7" width="10" height="10" fill="none"/><rect x="9" y="9" width="6" height="6"/><path d="M13 9v2h-2v-2ZM9 13h2v2h-2Z"/></symbol>
+<symbol id="i-page" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5" fill="currentColor" fill-opacity=".13"/><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></symbol>
+<symbol id="i-hash" viewBox="0 0 24 24"><path d="M9.5 4.5L7.5 19.5M16.5 4.5l-2 15M4.5 9.5h15M4 14.5h15"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".13"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4l8 4.2-8 4.2-8-4.2Z" fill="currentColor" fill-opacity=".16"/><path d="M12 4l8 4.2-8 4.2-8-4.2ZM4 12.2l8 4.2 8-4.2M4 16.2l8 4.2 8-4.2"/></symbol>
+<symbol id="i-backup" viewBox="0 0 24 24"><path d="M4.5 14.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3" fill="currentColor" fill-opacity=".12"/><path d="M12 4.5v10M8.5 8L12 4.5 15.5 8M4.5 15v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/></symbol>
+<symbol id="i-school" viewBox="0 0 24 24"><path d="M3.5 10.5L12 5.5l8.5 5v8.5h-17Z" fill="currentColor" fill-opacity=".13"/><path d="M3.5 10.5L12 5.5l8.5 5M5.5 10v9h13v-9M10 19v-4.5h4V19"/></symbol>
+<symbol id="i-type" viewBox="0 0 24 24"><path d="M5 6.5V5h14v1.5M12 5v14M9 19h6"/></symbol>
+<symbol id="i-lib" viewBox="0 0 24 24"><path d="M3.5 7.2A2.2 2.2 0 0 1 5.7 5h4l1.8 2h6.8a2.2 2.2 0 0 1 2.2 2.2v8.1a2.2 2.2 0 0 1-2.2 2.2H5.7a2.2 2.2 0 0 1-2.2-2.2Z" fill="currentColor" fill-opacity=".16"/><path d="M3.5 7.2A2.2 2.2 0 0 1 5.7 5h4l1.8 2h6.8a2.2 2.2 0 0 1 2.2 2.2v8.1a2.2 2.2 0 0 1-2.2 2.2H5.7a2.2 2.2 0 0 1-2.2-2.2Z"/><path d="M7.5 12.5h9M7.5 15.5h5.5"/></symbol>
+<symbol id="i-app" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="3.5" fill="currentColor" fill-opacity=".14"/><rect x="4" y="3.5" width="16" height="17" rx="3.5"/><path d="M12 8v6.5M9.2 12l2.8 2.8 2.8-2.8M8.5 17.5h7"/></symbol>
+</defs></svg>
+<div id="progress" hidden></div>
+<header class="appbar">
+  <div class="brand"><span class="mark" style="padding:0;overflow:hidden;background:#F3EFE8"><img src="data:image/png;base64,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" alt="شعار منصة التوثيق الذكي" style="width:100%;height:100%;object-fit:cover;display:block"></span><b>منصة التوثيق الذكي</b></div>
+  <span id="saved" class="saved" role="status" aria-live="polite"></span>
+  <div class="abtns"><button type="button" class="ib" id="libBtn" aria-label="تقاريري المحفوظة" title="تقاريري المحفوظة"><svg class="i" aria-hidden="true"><use href="#i-lib"/></svg></button><button type="button" class="ib" id="undo" aria-label="تراجع" title="تراجع"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg></button><button type="button" class="ib" id="redo" aria-label="إعادة" title="إعادة"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg></button><button type="button" class="s-ic home-brand-btn" id="homeBtn" aria-label="العودة إلى الصفحة الرئيسية" title="العودة إلى الصفحة الرئيسية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></button></div>
+  <div class="tsel"><select id="type" hidden aria-hidden="true" tabindex="-1"></select><button type="button" class="tpick-btn" id="typeBtn" aria-haspopup="dialog" aria-controls="dlgTpl"><span class="tpick-txt"><small>القالب</small><b id="typeLbl">خطة علاجية</b></span><kbd class="tpick-kbd" aria-hidden="true">⌘K</kbd><svg class="i tpick-chv" aria-hidden="true"><use href="#i-chv"/></svg></button></div>
+  <button id="ptoggle" type="button" hidden aria-expanded="false">.</button>
+</header>
+<div class="custom-hint" id="customHint" role="status" aria-live="polite" aria-hidden="true">
+  <span class="custom-hint-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 4v6M7 14v6"/></svg></span>
+  <span class="custom-hint-copy"><strong>خيارات تخصيص هذا النوع متاحة</strong><small>القالب الحالي: <b id="customHintType">خطة علاجية</b> — غيّر الألوان والصفحات والتصميم بما يناسبه.</small></span>
+  <button type="button" id="customHintOpen">التخصيص</button>
+  <button type="button" id="customHintDismiss" aria-label="إخفاء التنبيه" title="إخفاء"><span aria-hidden="true">×</span></button>
+</div>
+<main id="studio" aria-label="مساحة العمل">
+<div class="wrap">
+  <script src="./js/panels/customization-panel.js"></script>
+
+  <div class="vpw" id="vpw" role="region" aria-label="ورقة التقرير"><div class="vp" id="vp"><div class="stack" id="stack"></div></div></div>
+</div>
+
+
+
+</main>
+
+<nav class="bbar" aria-label="الإجراءات">
+  <button type="button" id="nFill" aria-expanded="false" aria-controls="fpanel"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>تعبئة البيانات</span></button>
+  <button type="button" id="nTabR" aria-expanded="false" aria-controls="panel"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>تخصيص</span></button>
+  <button type="button" id="nTabA" hidden aria-hidden="true" tabindex="-1">.</button>
+  <button type="button" id="photo" aria-label="إضافة شواهد"><svg class="i" aria-hidden="true"><use href="#i-img"/></svg><span>شواهد</span></button>
+  <button type="button" id="pv" aria-label="معاينة"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span>معاينة</span></button>
+  <button type="button" id="pdf" class="go" aria-label="حفظ PDF"><svg class="i" aria-hidden="true"><use href="#i-dl"/></svg><span>حفظ PDF</span></button>
+</nav>
+<script>window.REPORTS_AI_URL = 'https://taqareer-ai.shuaibabdulbari86.workers.dev';</script>
+<script src="./js/panels/fill-panel.js"></script>
+<div class="scrim" aria-hidden="true"></div>
+<input type="file" id="file" multiple hidden>
+<input type="file" id="emfile" accept="image/*" hidden>
+<input type="file" id="logoUp" accept="image/*" hidden>
+<input type="file" id="impf" accept="application/json" hidden>
+<dialog id="dlgQr" class="evdlg" aria-label="الشواهد">
+  <div class="sp-head">
+    <div class="sp-head-l">
+      <span class="ms" style="color:var(--teal-ink);font-size:20px" aria-hidden="true">folder_open</span>
+      <span style="font-size:13.5px;font-weight:500;color:var(--ink)">الشواهد</span>
+    </div>
+    <div class="sp-head-acts">
+      <button type="button" class="pclose" id="dqX" aria-label="إغلاق"><span class="ms" aria-hidden="true">close</span></button>
+    </div>
+  </div>
+  <div class="sp-body">
+    <div class="sp-row">
+      <label class="sp-lbl" for="dqUrl">رابط الشواهد:</label>
+      <div class="sp-ctrl">
+        <button type="button" class="sp-expbtn" id="dqExpandBtn" aria-expanded="false" aria-label="توسيع مستعرض الشواهد" title="توسيع / طي المستعرض"><span class="ms" aria-hidden="true">expand_more</span></button>
+        <input id="dqUrl" class="uin" type="url" dir="ltr" placeholder="https://…">
+      </div>
+    </div>
+    <div class="sp-row">
+      <span class="sp-lbl">طريقة العرض:</span>
+      <div class="sp-ctrl">
+        <div class="seg seg-sm" id="dqMode" role="radiogroup" aria-label="طريقة عرض الشواهد">
+          <button type="button" role="radio" aria-checked="true" data-evm="qr" class="on">باركود QR سحابي</button>
+          <button type="button" role="radio" aria-checked="false" data-evm="inline">عرض داخل التقرير</button>
+        </div>
+      </div>
+    </div>
+    <div class="ev-drop sp-drop" id="dqDrop" role="button" tabindex="0" aria-label="منطقة سحب وإفلات أو اختيار ملفات الشواهد">
+      <div class="ev-drop-ic"><span class="ms" style="font-size:21px" aria-hidden="true">cloud_upload</span></div>
+      <b>اسحب وأفلت الشواهد هنا، أو اضغط لاختيار الملفات</b>
+      <small>صور · فيديوهات · PDF · مستندات</small>
+      <input type="file" id="dqDropInput" multiple hidden>
+    </div>
+
+    <div class="sp-browser" id="dqBrowser">
+      <nav class="sp-side" aria-label="أقسام الشواهد">
+        <button type="button" class="sp-nav on" data-sp="queue"><span class="sp-nav-l"><span class="ms" style="font-size:17px" aria-hidden="true">upload_file</span>قائمة الرفع</span><b id="dqQcnt">0</b></button>
+        <button type="button" class="sp-nav" data-sp="cloud"><span class="sp-nav-l"><span class="ms" style="font-size:17px" aria-hidden="true">cloud_done</span>المحفوظة</span><b id="dqCcnt">0</b></button>
+        <button type="button" class="sp-nav" data-sp="options"><span class="sp-nav-l"><span class="ms" style="font-size:17px" aria-hidden="true">qr_code_2</span>صورة QR</span></button>
+      </nav>
+      <div class="sp-pane" id="spQueue">
+        <div class="ev-qbar" id="dqQbar" hidden>
+          <span id="dqQsum"></span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button type="button" class="ev-prevbtn" id="dqPreviewBtn"><span class="ms" style="font-size:16px" aria-hidden="true">visibility</span><span>معاينة</span></button>
+            <button type="button" class="sm" id="dqClearQ" style="font-size:11.5px;padding:4px 9px">تفريغ</button>
+          </div>
+        </div>
+        <div class="sp-list" id="dqList" hidden></div>
+        <div class="sp-empty" id="dqQueueEmpty">لا توجد ملفات مختارة بعد. اسحب الملفات أو اضغط منطقة الرفع أعلاه.</div>
+      </div>
+      <div class="sp-pane" id="spCloud" hidden>
+        <div class="ev-current" id="dqCurrent" hidden>
+          <div class="ev-current-info"><span class="ev-current-icon"><span class="ms" style="font-size:18px" aria-hidden="true">check_circle</span></span><div><strong id="dqCurrentTitle">توجد شواهد محفوظة لهذا التقرير</strong><small id="dqCurrentMeta">—</small></div></div>
+          <button type="button" class="ev-delete-btn" id="dqDeleteCurrent">حذف الشواهد السابقة</button>
+        </div>
+        <div class="sp-list" id="dqCloudList"></div>
+        <div class="sp-empty" id="dqCloudEmpty">لا توجد شواهد سحابية محفوظة لهذا التقرير حالياً.</div>
+      </div>
+      <div class="sp-pane" id="spOptions" hidden>
+        <div class="ev-card">
+          <div class="ev-card-h"><span class="ms" style="font-size:17px;color:var(--teal)" aria-hidden="true">qr_code_2</span><span>صورة باركود QR جاهزة</span></div>
+          <label class="ev-qrpick" for="dqFile"><span class="ms" style="font-size:17px" aria-hidden="true">add_photo_alternate</span><span>اختيار صورة باركود QR</span></label>
+          <input id="dqFile" type="file" accept="image/*" hidden>
+          <p class="hint" id="dqPrev" style="margin:0;font-size:11.5px" hidden></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ev-prog" id="dqProg" hidden>
+      <span id="dqProgTxt">جارٍ تجهيز ورفع الشواهد…</span>
+      <div class="ev-pbar"><i id="dqPbar"></i></div>
+    </div>
+    <p class="hint" id="dqErr" role="alert" style="color:#DC2626;margin:0" hidden></p>
+  </div>
+  <div class="sp-foot">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0"><button type="button" id="dqRm" class="sm" style="color:#B3261E;display:inline-flex;align-items:center;gap:4px"><span class="ms" style="font-size:16px" aria-hidden="true">delete_outline</span>إزالة</button><span id="dqTotalSize" class="ev-total-size" aria-live="polite">إجمالي الحجم: 0 KB</span></div>
+    <div class="dact">
+      <button type="button" id="dqNo">إلغاء</button>
+      <button type="button" class="primary" id="dqOk">حفظ</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="dlgEvChoice" class="evchoice" aria-labelledby="evChoiceTitle">
+  <div class="evchoice-h"><strong id="evChoiceTitle">كيف تريد التعامل مع الشواهد الجديدة؟</strong><p id="evChoiceDesc">يوجد لهذا التقرير شواهد محفوظة بالفعل. اختر طريقة الرفع الجديدة.</p></div>
+  <div class="evchoice-body">
+    <button type="button" class="evchoice-option" id="evAppendChoice"><span class="evchoice-ic">＋</span><span>إضافة الشواهد الجديدة<small>الاحتفاظ بالشواهد السابقة وإضافة الملفات الجديدة بجانبها.</small></span></button>
+    <button type="button" class="evchoice-option" id="evReplaceChoice"><span class="evchoice-ic">↻</span><span>استبدال الشواهد السابقة<small>حذف الملفات السابقة بعد نجاح رفع الجديدة.</small></span></button>
+  </div>
+  <div class="evchoice-foot"><button type="button" id="evChoiceCancel">إلغاء</button></div>
+</dialog>
+<dialog id="dlgEvGal" class="galdlg" aria-labelledby="egT">
+  <div class="ev-head">
+    <div class="phead-t">
+      <span class="phead-ic"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg></span>
+      <h2 id="egT" class="tpltitle">معاينة معرض الشواهد التفاعلي</h2>
+    </div>
+    <button type="button" class="pclose" id="egClose" aria-label="إغلاق"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="gal-body">
+    <div class="gal-meta" id="egMeta"></div>
+    <div class="gal-grid" id="egGrid"></div>
+  </div>
+</dialog>
+
+<dialog id="dlgClear" aria-labelledby="dcT">
+  <h2 id="dcT">هل تريد مسح بيانات التقرير؟</h2>
+  <p>سيتم حذف ما يلي من التقرير الحالي:</p>
+  <ul class="dl"><li>أسماء المدرسة والمعلم/ة والمدير/ة</li><li>جميع النصوص والبنود والتواريخ</li><li>رابط الشواهد</li></ul>
+  <label class="row"><input type="checkbox" id="dcPh"> حذف الصور المرفوعة أيضًا</label>
+  <p class="hint">الصور المحذوفة لا يمكن استعادتها بعد إغلاق الصفحة. إعدادات المظهر والخيارات تبقى كما هي. يمكنك التراجع خلال 10 ثوانٍ، أو تصدير نسخة احتياطية أولًا من «أدوات».</p>
+  <div class="dact"><button type="button" id="dcNo">إلغاء</button><button type="button" class="danger" id="dcOk">مسح البيانات</button></div>
+</dialog>
+<dialog id="dlgRv" aria-labelledby="rvT">
+  <h2 id="rvT">مراجعة قبل حفظ PDF</h2>
+  <p class="hint" id="rvSum"></p>
+  <ul class="chk" id="rvList"></ul>
+  <details class="pinfo"><summary>إعدادات الطباعة الصحيحة</summary>
+    <ol><li>الوجهة: <b>حفظ بصيغة PDF</b></li><li>حجم الورق: <b>A4</b></li><li>الهوامش: <b>بلا</b></li><li>فعّل <b>رسومات الخلفية</b></li><li>ألغِ <b>الرؤوس والتذييلات</b></li><li>المقياس: <b>100%</b></li></ol>
+  </details>
+  <div class="ev-prog rv-prog" id="rvProg" hidden>
+    <span id="rvProgTxt">جارٍ تجهيز ملف PDF…</span>
+    <div class="ev-pbar"><i id="rvPbar"></i></div>
+  </div>
+  <div class="rv-ready" id="rvReady" hidden>
+    <div class="rv-ready-h"><span>✓ ملف PDF جاهز (الباركود تفاعلي وقابل للنقر)</span><span class="ev-badge" id="rvSize"></span></div>
+    <div class="rv-ready-acts">
+      <button type="button" class="rv-pri" id="rvShare">مشاركة / حفظ بالجهاز</button>
+      <a id="rvDlLink" href="#pg-content" download="report.pdf">تنزيل PDF</a>
+      <a id="rvOpenLink" href="#pg-content" target="_blank" rel="noopener">فتح الملف</a>
+    </div>
+    <p class="hint" style="margin:0;font-size:11.5px">إذا لم يبدأ التنزيل تلقائياً داخل شاشة المعاينة، اضغط «مشاركة / حفظ بالجهاز» أو افتح المنصة في متصفح Chrome أو Safari للتنزيل المباشر.</p>
+  </div>
+  <div class="dact" style="flex-wrap:wrap"><button type="button" id="rvBack">العودة للتعديل</button><button type="button" id="rvPrint">طباعة المتصفح</button><button type="button" class="go2" id="rvGo">متابعة وحفظ PDF</button></div>
+</dialog>
+<dialog id="dlgTpl" class="tpldlg" tabindex="-1" aria-labelledby="dtT">
+  <div class="tplhead">
+    <div class="phead-t"><span class="phead-ic"><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg></span><h2 id="dtT" class="tpltitle">اختيار نوع التقرير</h2></div>
+    <button type="button" class="pclose" id="tplClose" aria-label="إغلاق"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="tplbar" id="tplBar" role="tablist" aria-label="تصنيفات القوالب"></div>
+  <div class="tpls-wrap">
+    <div class="tplsearch"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="tplSearch" placeholder="بحث سريع في القوالب والاستراتيجيات…" autocomplete="off" aria-label="البحث عن قالب أو إجراء"></div>
+  </div>
+  <div class="tplbody" id="tplBody"></div>
+  <div class="tpl-review" aria-live="polite">
+    <div class="tpl-current-summary"><span class="tpl-current-icon" aria-hidden="true"><svg class="i"><use href="#i-layers"/></svg></span><span><b id="tplPreviewTitle">معاينة التصميم</b><small id="tplPreviewMeta">اختر الإطار واللون قبل اعتماد التقرير</small></span></div>
+    <button type="button" class="tpl-design-open" id="tplOpenDesign"><span class="tpl-design-swatch" id="tplDesignSwatch" aria-hidden="true"></span><span>معاينة التصميم وتغييره</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    <select id="tplDesignSelect" class="sr-only" aria-hidden="true" tabindex="-1"></select>
+  </div>
+  <div class="tpl-actions"><button type="button" class="tpl-back" id="tplBack"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg>رجوع</button><button type="button" class="primary tpl-done" id="tplDone">تم</button></div>
+</dialog>
+
+<dialog id="dlgDesignGallery" class="design-gallery" aria-labelledby="dgTitle">
+  <div class="dg-head"><div><span class="dg-eyebrow">تصميم التقرير</span><h2 id="dgTitle">اختر الإطار واللون</h2><p id="dgSubtitle">المحتوى والحقول ستبقى حسب نوع التقرير الذي تختاره.</p></div><button type="button" class="pclose" id="dgClose" aria-label="إغلاق"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dg-layout">
+    <section class="dg-preview-panel" aria-label="معاينة التصميم">
+      <div class="dg-tabs" role="tablist"><button type="button" id="dgTabSource" class="on" role="tab" aria-selected="true">القالب الأصلي</button><button type="button" id="dgTabLive" role="tab" aria-selected="false">داخل المحرر</button></div>
+      <div class="dg-stage" id="dgSourceStage"><img id="dgSourceImage" alt="معاينة القالب الأصلي" hidden><div id="dgNoSource" class="dg-no-source"><span class="dg-doc-icon">▤</span><b>معاينة الإطار</b><small>اختر أحد التصاميم لعرض شكل الصفحة.</small></div></div>
+      <div class="dg-stage dg-live-stage" id="dgLiveStage" hidden></div>
+      <div class="dg-preview-caption" id="dgPreviewCaption">صورة القالب المختار من الصفحة الرئيسية</div>
+    </section>
+    <section class="dg-controls" aria-label="خيارات الإطار واللون">
+      <div class="dg-section-title"><b>إطارات الصفحة</b><small>اختيار واحد</small></div><div class="dg-frame-grid" id="dgFrameGrid"></div>
+      <label class="dg-color-control"><span><b>لون الإطار</b><small id="dgColorValue">#0E8A7F</small></span><input type="color" id="dgAccent" value="#0E8A7F" aria-label="اختيار لون الإطار"></label>
+      <div class="dg-swatches" id="dgSwatches" aria-label="ألوان مقترحة"></div>
+      <div class="dg-note"><span aria-hidden="true">✓</span> تبقى بيانات التقرير وحقوله حسب نوع التقرير.</div>
+    </section>
+  </div>
+  <div class="dg-actions"><button type="button" class="tpl-back" id="dgBack"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg>رجوع</button><button type="button" class="primary" id="dgDone">تم</button></div>
+</dialog>
+<dialog id="dlgLib" aria-labelledby="dlT">
+  <h2 id="dlT">تقاريري المحفوظة</h2>
+  <div class="libact">
+    <button type="button" class="primary" id="libSave">+ حفظ التقرير الحالي</button>
+    <button type="button" id="libSaveAs" hidden>حفظ كنسخة جديدة</button>
+    <button type="button" id="libNew">تقرير جديد جاهز</button>
+  </div>
+  <div class="liblist" id="libList"></div>
+  <div class="dact"><button type="button" id="libClose">إغلاق</button></div>
+</dialog>
+<dialog id="dlgConfirm" aria-labelledby="dcfT">
+  <h2 id="dcfT">تأكيد الإجراء</h2>
+  <p id="dcfMsg"></p>
+  <div class="dact"><button type="button" id="dcfNo">إلغاء</button><button type="button" class="primary" id="dcfOk">متابعة</button></div>
+</dialog>
+<div class="pdf-pill" id="pdfPill" role="status" aria-live="polite" hidden><i class="pdf-spin" aria-hidden="true"></i><span id="pdfPillTxt">جارٍ حفظ ملف PDF…</span></div>
+<div class="toast" id="toast" role="status"></div>
+
+<!-- ===== سكربتات المحرر (ترتيب التحميل مهم؛ تشترك في المتغيرات العامة) ===== -->
+<script src="./js/data/01-logos.js"></script>
+<script src="./js/core/02-utils.js"></script>
+<script src="./js/config/03-report-types.js"></script>
+<script src="./js/config/04-sample-texts.js"></script>
+<script src="./js/core/05-helpers.js"></script>
+<script src="./js/state/06-state.js"></script>
+<script src="./js/config/07-more-report-types.js"></script>
+<script src="./js/state/08-defaults.js"></script>
+<script src="./js/storage/09-persistence-history.js"></script>
+<script src="./js/render/10-editable-fields.js"></script>
+<script src="./js/render/11-frame-and-logo.js"></script>
+<script src="./js/render/12-cover-and-sections.js"></script>
+<script src="./js/render/13-fields-and-tables.js"></script>
+<script src="./js/render/14-content-by-type.js"></script>
+<script src="./js/render/15-evidence-and-end.js"></script>
+<script src="./js/features/16-auto-fill.js"></script>
+<script src="./js/features/17-editor-bridge.js"></script>
+<script src="./js/features/18-field-control.js"></script>
+<script src="./js/render/19-render-engine.js"></script>
+<script src="./js/evidence/20-cloud-api.js"></script>
+<script src="./js/evidence/21-evidence-queue-ui.js"></script>
+<script src="./js/evidence/22-evidence-events-upload.js"></script>
+<script src="./js/ui/23-progress-nav.js"></script>
+<script src="./js/ui/24-fonts-and-qr-loader.js"></script>
+<script src="./js/render/25-special-covers.js"></script>
+<script src="./js/render/26-pagination.js"></script>
+<script src="./js/features/27-test-analysis-table.js"></script>
+<script src="./js/ui/28-type-and-basic-controls.js"></script>
+<script src="./js/features/29-clear-and-undo.js"></script>
+<script src="./js/features/30-focus-and-checks.js"></script>
+<script src="./js/features/31-pdf-export.js"></script>
+<script src="./js/ui/32-theme-and-look.js"></script>
+<script src="./js/ui/33-design-controls.js"></script>
+<script src="./js/features/34-titles-and-logo.js"></script>
+<script src="./js/ui/35-fit-and-nav-sync.js"></script>
+<script src="./js/ui/36-settings-panel.js"></script>
+<script src="./js/features/37-saved-reports-library.js"></script>
+<script src="./js/templates/38-template-data.js"></script>
+<script src="./js/ui/39-customization-hint.js"></script>
+<script src="./js/templates/40-template-picker.js"></script>
+<script src="./js/templates/41-design-gallery.js"></script>
+<script src="./js/templates/42-template-dialog-events.js"></script>
+<script src="./js/main/43-bootstrap.js"></script>
+<script src="./js/main/44-pwa-register.js"></script>
+<script src="./js/main/45-accessibility-and-date-hint.js"></script>
+<script src="./js/main/46-home-navigation.js"></script>
+</body>
+</html>

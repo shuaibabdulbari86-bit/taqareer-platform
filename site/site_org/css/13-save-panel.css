@@ -1,0 +1,78 @@
+/* ============================================================
+   css/13-save-panel.css
+   لوحة الحفظ #dlgQr
+   ملاحظة: ترتيب ملفات CSS مهم (الأحدث يتغلّب على الأقدم) — راجع index.html
+   ============================================================ */
+/* ===== Save Panel UI for #dlgQr ===== */
+dialog.evdlg{width:min(640px,95vw)!important;padding:0!important;overflow:hidden!important;flex-direction:column;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+dialog.evdlg[open]{display:flex}
+.sp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--panel);flex:none}
+.sp-head-l{display:flex;align-items:center;gap:10px;min-width:0}
+.sp-head-acts{display:flex;align-items:center;gap:6px}
+.sp-body{padding:16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;max-height:calc(88vh - 124px);background:var(--panel)}
+.sp-row{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:10px}
+.sp-lbl{font-size:13px;font-weight:500;color:var(--soft)}
+.sp-ctrl{display:flex;align-items:center;gap:8px;min-width:0}
+.sp-ctrl .uin{flex:1;height:38px;font-size:13px;border-radius:10px;background:var(--bg)}
+.sp-ctrl .seg{width:100%}
+.sp-expbtn{width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s,transform .2s}
+.sp-expbtn:hover{border-color:var(--teal);background:var(--hl);color:var(--teal-ink)}
+.sp-expbtn .i{width:17px;height:17px;transition:transform .2s var(--ease)}
+dialog.evdlg.expanded .sp-expbtn .ms{transform:rotate(180deg)}
+.sp-drop{min-height:92px!important;padding:14px 16px!important;border-radius:14px!important;gap:4px!important}
+.sp-drop .ev-drop-ic{width:36px;height:36px;border-radius:11px;margin-bottom:0}
+.sp-drop .ev-drop-ic .i{width:20px;height:20px}
+.sp-drop b{font-size:13.5px;font-weight:600}
+.sp-drop small{font-size:11.5px}
+.sp-browser{display:none;grid-template-columns:156px minmax(0,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);min-height:220px}
+dialog.evdlg.expanded .sp-browser{display:grid}
+.sp-side{display:flex;flex-direction:column;gap:3px;padding:8px;border-inline-end:1px solid var(--line);background:color-mix(in srgb,var(--panel) 55%,var(--bg))}
+.sp-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--soft);font:500 12.5px var(--ui);text-align:right;cursor:pointer;transition:background .15s,color .15s}
+.sp-nav:hover{background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)}
+.sp-nav.on{background:var(--teal);color:var(--btn-ink);font-weight:600}
+.sp-nav b{font-size:11px;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);color:inherit;font-weight:600}
+.sp-nav.on b{background:rgba(255,255,255,.2)}
+.sp-pane{padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;max-height:260px;overflow-y:auto}
+.sp-pane[hidden]{display:none!important}
+.sp-list{display:flex;flex-direction:column;gap:5px}
+.sp-list .ev-item{padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.sp-list .ev-th{width:32px;height:32px;border-radius:7px}
+.sp-empty{padding:24px 12px;text-align:center;color:var(--soft);font-size:12.5px;line-height:1.6}
+.sp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-top:1px solid var(--line);background:var(--panel);flex:none}
+.sp-foot .dact{margin:0;gap:8px}
+.sp-foot .dact button{height:38px;padding:0 16px;font-size:13px;font-weight:600;border-radius:10px}
+.sp-foot .dact .primary{background:var(--teal);color:var(--btn-ink);border-color:var(--teal)}
+@media (max-width:560px){
+  .sp-row{grid-template-columns:1fr;gap:5px}
+  .sp-browser{grid-template-columns:1fr}
+  .sp-side{flex-direction:row;overflow-x:auto;border-inline-end:0;border-bottom:1px solid var(--line)}
+  .sp-nav{width:auto;white-space:nowrap}
+}
+
+
+.ms{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:19px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20}
+dialog{font-size:13px;font-weight:400}
+dialog h2,.tpltitle{font-size:14.5px!important;font-weight:500!important}
+dialog .hint{font-size:11.5px;font-weight:300}
+dialog .dact button{height:35px;font-size:12.5px;font-weight:500}
+.appbar .brand b{font-size:13.5px;font-weight:500}
+.tpick-txt b{font-size:12.5px;font-weight:500}
+.tacc-txt b,.tplcard .tinfo b,.tacc-it-t b,.tacc-cnt,.tplcat,.tplrec button,.tplcmd,.seg button{font-weight:500!important}
+.tacc-txt b,.tplcard .tinfo b,.tacc-it-t b{font-size:12.5px}
+.tacc-txt small,.tplcard .tinfo small,.tacc-it-t small{font-size:11px;font-weight:300}
+.tplcat,.tplrec button,.tplcmd{font-size:12px}
+.sp-head{padding:11px 16px;border-bottom:1px solid var(--line)}
+.sp-lbl{font-size:12px;font-weight:400}
+.sp-ctrl .uin{height:35px;font-size:12px;font-weight:400}
+.sp-nav{font-size:12px;font-weight:400;padding:7px 9px}
+.sp-nav.on{font-weight:500}
+.sp-nav-l{display:inline-flex;align-items:center;gap:6px}
+.sp-drop b{font-size:12.5px;font-weight:500}
+.sp-drop small{font-size:11px;font-weight:300}
+.ev-meta span{font-size:11.5px;font-weight:400}
+.ev-meta small{font-size:10.5px;font-weight:300}
+.panel.insp{font-size:12.5px;font-weight:400}
+.irow,.row,.ir-l{font-size:12.5px;font-weight:400!important}
+.bbar button{font-size:12px;font-weight:500}
+
+dialog,dialog *,dialog b,dialog strong,.appbar,.appbar *,.appbar b,.panel.insp,.panel.insp *,.panel.insp b,.bbar,.bbar *,#fpanel,#fpanel *,#fpanel b{font-weight:400!important}

@@ -1,0 +1,16 @@
+/* ============================================================
+   css/05-customization-window.css
+   نافذة التخصيص الموحّدة
+   ملاحظة: ترتيب ملفات CSS مهم (الأحدث يتغلّب على الأقدم) — راجع index.html
+   ============================================================ */
+/* ===== نافذة التخصيص الموحّدة ===== */
+.bbar{grid-template-columns:repeat(4,1fr)!important}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:9px auto 0;flex:none;touch-action:none;cursor:grab}
+.phead{touch-action:none;padding:8px 18px 4px!important}
+.jump{display:flex;gap:6px;padding:4px 18px 10px;flex:none}.jump button{flex:1;min-height:38px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:700 13.5px var(--ui);cursor:pointer}.jump button.on{background:var(--hl);border-color:var(--teal);color:var(--teal)}
+.psc{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 18px 24px;-webkit-overflow-scrolling:touch}
+.pbody{overflow:visible!important;max-height:none!important;padding:0!important}
+.sh{margin:14px 0 8px;font:800 15px var(--display);color:var(--teal)}#shA{margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+.panel.closing{animation:sheetDown .19s ease-in both}@keyframes sheetDown{to{transform:translateY(100%);opacity:.7}}
+.panel .row{min-height:40px}.panel select,.panel .uin{min-height:40px!important;font-size:14px}.panel .fld{font-size:12.5px}.qa button,.qa1{min-height:42px}.panel summary{min-height:44px}
+@media (min-width:900px){.grab,.jump{display:none}}

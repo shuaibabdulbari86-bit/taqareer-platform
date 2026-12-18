@@ -1,0 +1,115 @@
+/* ============================================================
+   css/09-choice-cards-and-palette.css
+   Choice Cards وCommand Palette وSegmented Control
+   ملاحظة: ترتيب ملفات CSS مهم (الأحدث يتغلّب على الأقدم) — راجع index.html
+   ============================================================ */
+/* =====================================================================
+   أنماط NameThatUI لواجهة الموقع والقوائم فقط:
+   Choice Cards · Command Palette (⌘K) · Segmented Control · Scroll-Edge Fade
+   ===================================================================== */
+.tpick-btn{
+  width:100%;height:42px;padding:0 12px;border:1.5px solid var(--line);border-radius:13px;
+  background:var(--panel);color:var(--ink);display:flex;align-items:center;gap:8px;cursor:pointer;
+  box-shadow:0 1px 2px rgba(19,28,38,.05);transition:border-color .18s,box-shadow .18s,background .18s;
+  text-align:right;
+}
+.tpick-btn:hover{border-color:var(--teal);box-shadow:0 4px 14px -6px rgba(13,110,102,.25)}
+.tpick-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.tsel .tpick-txt,.tpick-txt{display:flex!important;align-items:center;gap:7px;min-width:0;flex:1}
+.tpick-txt small{font:600 11px var(--ui);color:var(--soft);background:color-mix(in srgb,var(--ink) 6%,transparent);padding:2px 7px;border-radius:999px;flex:none}
+.tpick-txt b{font:700 14px var(--ui);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpick-kbd{direction:ltr;unicode-bidi:isolate;font:600 11px ui-monospace,monospace;color:var(--soft);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;flex:none}
+@media (max-width:899px){.tpick-kbd{display:none}}
+.tpick-chv{width:17px!important;height:17px!important;color:var(--soft);flex:none}
+.fpick-btn{height:46px;background:var(--bg)}
+.fpick-chg{font:700 12.5px var(--ui);color:var(--teal-ink);background:var(--hl);padding:4px 10px;border-radius:999px;flex:none}
+
+/* Segmented Control (Toggle Group) */
+.seg{
+  display:inline-flex;gap:3px;padding:3px;border-radius:12px;
+  background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid var(--line);
+}
+.seg button{
+  flex:1;min-height:34px;padding:0 12px;border:0;border-radius:9px;background:transparent;
+  color:var(--soft);font:700 13px var(--ui);cursor:pointer;white-space:nowrap;
+  transition:background .18s,color .18s,box-shadow .18s;
+}
+.seg button.on{background:var(--panel);color:var(--teal-ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.seg-sm button{min-height:28px;padding:0 10px;font-size:12px;border-radius:8px}
+.row-seg{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:14px}
+.jump.seg{display:flex;margin:8px 18px 10px;padding:4px!important}
+.jump.seg button{border:0!important;border-radius:9px!important;min-height:36px!important}
+.jump.seg button.on{background:var(--panel)!important;color:var(--teal-ink)!important;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+/* Scroll-Edge Fade (تلاشي حواف التمرير) */
+.fonts{
+  -webkit-mask-image:linear-gradient(to left,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);
+  mask-image:linear-gradient(to left,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);
+  padding-inline:8px!important;
+}
+.psc{
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - 18px),transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - 18px),transparent 100%);
+}
+
+/* Command Palette & Choice Cards Dialog (#dlgTpl) */
+dialog.tpldlg{
+  width:min(680px,94vw)!important;max-height:84dvh!important;padding:0!important;
+  overflow:hidden!important;display:none;flex-direction:column;
+}
+dialog.tpldlg[open]{display:flex}
+.tpltitle{margin:0!important;font:600 16px var(--display);color:var(--ink)}
+.tpls-wrap{padding:6px 14px 4px;flex:none}
+.tpls-wrap .tplsearch{height:38px;border-radius:10px}
+.tpls-wrap .tplsearch input{font-size:13.5px}
+.tplhead{justify-content:space-between;
+  display:flex;align-items:center;gap:10px;padding:12px 14px;
+  border-bottom:1px solid var(--line);background:var(--panel);flex:none;
+}
+.tplsearch{
+  flex:1;display:flex;align-items:center;gap:9px;height:44px;padding:0 12px;
+  border-radius:12px;background:var(--bg);border:1.5px solid var(--line);
+  transition:border-color .18s,box-shadow .18s;
+}
+.tplsearch:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 16%,transparent)}
+.tplsearch .i{width:18px;height:18px;color:var(--soft)}
+.tplsearch input{flex:1;border:0;background:none;outline:none;font:600 14.5px var(--ui);color:var(--ink)}
+.tplbody{
+  flex:1;min-height:0;overflow:auto;padding:14px 16px 20px;display:grid;gap:18px;
+  overscroll-behavior:contain;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10px,#000 calc(100% - 16px),transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 10px,#000 calc(100% - 16px),transparent 100%);
+}
+.tplgrp h3{font:600 13px var(--display);color:var(--soft);margin:0 0 9px;display:flex;align-items:center;gap:8px}
+.tplgrp h3 span{font:700 11px var(--ui);color:var(--teal-ink);background:var(--hl);padding:1px 7px;border-radius:999px}
+.tplcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:540px){.tplcards{grid-template-columns:1fr}}
+.tplcard{
+  position:relative;display:flex;align-items:flex-start;gap:10px;padding:11px 12px;
+  border:1.5px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);
+  text-align:right;cursor:pointer;transition:border-color .18s,background .18s,transform .16s var(--ease),box-shadow .18s;
+}
+.tplcard:hover{border-color:var(--teal);background:color-mix(in srgb,var(--hl) 55%,var(--panel));transform:translateY(-1px);box-shadow:0 6px 16px -10px rgba(13,110,102,.3)}
+.tplcard.on{border-color:var(--teal);background:var(--hl);box-shadow:0 0 0 1px var(--teal)}
+.tplcard .tico{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--teal) 12%,transparent);color:var(--teal-ink);display:grid;place-items:center;flex:none}
+.tplcard.on .tico{background:var(--teal);color:var(--btn-ink)}
+.tplcard .tico .i{width:18px;height:18px}
+.tplcard .tinfo{display:grid;gap:2px;min-width:0;flex:1}
+.tplcard .tinfo b{font:700 14px var(--ui);color:var(--ink)}
+.tplcard .tinfo small{font-size:12px;color:var(--soft);line-height:1.45}
+.tplcard .tchk{font:700 12px var(--ui);color:var(--teal-ink);flex:none;margin-top:2px}
+.tplcmds{display:flex;flex-wrap:wrap;gap:6px}
+.tplcmd{
+  display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;
+  border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);
+  font:600 13px var(--ui);cursor:pointer;transition:border-color .18s,background .18s,color .18s;
+}
+.tplcmd:hover{border-color:var(--teal);background:var(--hl);color:var(--teal-ink)}
+.tplcmd .i{width:16px;height:16px}
+.tplempty{text-align:center;padding:28px 12px;color:var(--soft);font-size:14px}
+
+/* تحسين بطاقات تعبئة البيانات */
+.fi2{padding:10px 11px;border:1.5px solid var(--line);border-radius:13px;background:var(--bg);margin:0 0 9px!important;transition:border-color .18s}
+.fi2:focus-within{border-color:var(--teal)}
+.fi2.hide-filled{display:none}
+.fsum{gap:8px;flex-wrap:wrap}
