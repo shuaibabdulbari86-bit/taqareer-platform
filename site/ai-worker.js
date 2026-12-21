@@ -119,22 +119,39 @@ ${prompts}
 
 export default {
   async fetch(request, env, ctx) {
-    if (request.method !== 'POST') {
-      return new Response(JSON.stringify({ error: 'طريقة غير مسموحة' }), {
-        status: 405,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-      });
-    }
-
+    const allowedOrigins = new Set([
+      'https://taqareer-platform.appwrite.network',
+      'https://shuaibabdulbari86-bit.github.io',
+      'http://127.0.0.1:5500'
+    ]);
+    const origin = request.headers.get('Origin');
+    const originAllowed = origin !== null && allowedOrigins.has(origin);
     const corsHeaders = {
-      'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
       'Access-Control-Max-Age': '86400'
     };
+    if (originAllowed) corsHeaders['Access-Control-Allow-Origin'] = origin;
 
     if (request.method === 'OPTIONS') {
-      return new Response(null, { headers: corsHeaders });
+      return new Response(null, {
+        status: originAllowed ? 204 : 403,
+        headers: corsHeaders
+      });
+    }
+
+    if (!originAllowed) {
+      return new Response(JSON.stringify({ error: 'الأصل غير مسموح' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
+    if (request.method !== 'POST') {
+      return new Response(JSON.stringify({ error: 'طريقة غير مسموحة' }), {
+        status: 405,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
+      });
     }
 
     try {
@@ -160,17 +177,20 @@ export default {
       const prompt = buildSectionsPrompt(sections, type, title, target, gender);
 
       const geminiResponse = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          signal: AbortSignal.timeout(30000),
           body: JSON.stringify({
             contents: [{
               parts: [{ text: prompt }]
             }],
             generationConfig: {
               temperature: 0.7,
-              topK: 40,
               topP: 0.95,
               maxOutputTokens: 4000
             }
@@ -179,8 +199,7 @@ export default {
       );
 
       if (!geminiResponse.ok) {
-        const errorText = await geminiResponse.text();
-        console.error('Gemini API error:', geminiResponse.status, errorText);
+        console.error('Gemini API returned HTTP status:', geminiResponse.status);
         return new Response(JSON.stringify({ error: 'فشل في استدعاء نموذج الذكاء الاصطناعي' }), {
           status: 502,
           headers: { 'Content-Type': 'application/json', ...corsHeaders }
@@ -218,7 +237,13 @@ export default {
       });
 
     } catch (err) {
-      console.error('Worker error:', err);
+      if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+        return new Response(JSON.stringify({ error: 'انتهت مهلة الاتصال بخدمة الذكاء الاصطناعي' }), {
+          status: 504,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders }
+        });
+      }
+      console.error('Worker request failed');
       return new Response(JSON.stringify({ error: 'خطأ في الخادم' }), {
         status: 500,
         headers: { 'Content-Type': 'application/json', ...corsHeaders }

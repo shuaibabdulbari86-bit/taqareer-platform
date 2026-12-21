@@ -32,3 +32,10 @@ html[data-theme="dark"] .pg{box-shadow:0 0 0 1px rgba(255,255,255,.05),0 18px 40
 .mf{align-content:center;gap:2px;padding:6px}.mf i{font-style:normal;font-size:26px}.mf .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.mf small{color:#5A6775}
 .datesug{position:fixed;z-index:80;border:0;border-radius:12px;padding:8px 14px;background:var(--slate);color:#fff;font-weight:600;font-size:14px;box-shadow:0 10px 26px -8px rgba(0,0,0,.5);cursor:pointer}.datesug[hidden]{display:none}
 .cvph{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+
+.row-keep-control{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;line-height:1.2;color:var(--ink,#17252B)}
+.row-keep-control label{display:inline-flex;align-items:center;gap:4px}
+.row-keep-control input{box-sizing:border-box;width:42px;height:25px;padding:0 3px;border:1px solid var(--line,#D5DEE2);border-radius:6px;background:var(--panel,#fff);color:inherit;font:inherit;text-align:center}
+.row-keep-control button{min-height:25px;padding:2px 7px;border:1px solid var(--line,#D5DEE2);border-radius:7px;background:var(--panel,#fff);color:var(--teal,#0E8A66);font:600 11px var(--ui,sans-serif);cursor:pointer}
+.row-keep-control input:focus-visible,.row-keep-control button:focus-visible{outline:2px solid var(--teal,#0E8A66);outline-offset:1px}
+.row-keep-warning{font-size:9px;color:var(--muted,#617078)}

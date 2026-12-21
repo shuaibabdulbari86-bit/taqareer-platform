@@ -21,7 +21,7 @@ function pgrid(rows){var g=el('div','pgrid');rows.forEach(function(r){g.appendCh
 function plcAtt(){
   var w=el('div','pp blk'),bar=el('div','pbar'),g=el('div','agrid'),rows=AT();g.dataset.paginationKind='grid';bar.appendChild(hed('att','توقيع الحاضرين'));
   var ad=el('button','add','+ إضافة صف');ad.type='button';ad.addEventListener('click',function(){AT().push({n:'',s:'',w:''});save();render()});
-  var tl=el('div','tools');tl.appendChild(ad);bar.appendChild(tl);w.appendChild(bar);
+  var tl=el('div','tools');tl.appendChild(ad);appendKeepRowsControl(tl,rows,function(){save();render()});bar.appendChild(tl);w.appendChild(bar);
   ['م','الاسم رباعي','التخصص','مقر العمل','التوقيع'].forEach(function(h){g.appendChild(el('div','pl',h))});
   rows.forEach(function(r,i){
     var rowStart=g.children.length;
@@ -88,7 +88,7 @@ function contentVisit(t){
   var gs=el('div','vsec blk');gs.dataset.lab=sc[0][1];var gx=body(sc[0]);gs.appendChild(el('div','vh2','الهدف من الزيارة :'));gs.appendChild(gx);b.appendChild(gs);
   var tb=el('div','blk'),bar=el('div','vbar'),tl=el('div','tools');bar.appendChild(hed('eval','عناصر التقويم'));
   [['+ إضافة بند',function(){vi.push({t:'',r:-1,n:''});save();render()}],['الكل جيد',function(){vi.forEach(function(r){r.r=0});save();render()}],['مسح التقييم',function(){vi.forEach(function(r){r.r=-1});save();render()}]].forEach(function(a){var x=el('button','add',a[0]);x.type='button';x.addEventListener('click',a[1]);tl.appendChild(x)});
-  bar.appendChild(tl);tb.appendChild(bar);
+  appendKeepRowsControl(tl,vi,function(){save();render()});bar.appendChild(tl);tb.appendChild(bar);
   var g=el('div','vg');g.dataset.paginationKind='grid';['م','المجال'].concat(RT,['ملحوظات']).forEach(function(h){g.appendChild(el('div','vl',h))});
   vi.forEach(function(r,i){
     var rowStart=g.children.length;
