@@ -49,17 +49,13 @@ document.querySelectorAll('#panel input[type="checkbox"]').forEach(function(c){c
 syncTypeLabels();
 
 fillTypeDefaults();
+resetHistoryForFreshDraft();
 save();
 setPanel();
 render();fit();
-dbAll().then(function(list){
-  var ph=list.filter(function(x){return /^p/.test(x[0])}).sort(function(a,b){return a[0]<b[0]?-1:1}),em=list.filter(function(x){return x[0]==='emblem'})[0];
-  ph.forEach(function(x){PK.push(x[0]);PB.push(x[1]);P.push(URL.createObjectURL(x[1]))});
-  var sl0=list.filter(function(x){return x[0]==='schoollogo'})[0];
-  if(em)EM=URL.createObjectURL(em[1]);
-  if(sl0)SL=URL.createObjectURL(sl0[1]);
-  if(ph.length||em||sl0)render();
-  var qr0=list.filter(function(x){return x[0]==='qrimg'})[0];
-  if(qr0){QR_IMG=URL.createObjectURL(qr0[1]);qr()}
-  else if(S.qrImg){fetch(S.qrImg).then(function(r){return r.blob()}).then(function(b){return dbSet('qrimg',b).then(function(){QR_IMG=URL.createObjectURL(b);delete S.qrImg;save();qr()})}).catch(function(){})}
+Promise.all([dbGet('emblem'),dbGet('schoollogo')]).then(function(files){
+  var em=files[0],sl0=files[1];
+  if(em)EM=URL.createObjectURL(em);
+  if(sl0)SL=URL.createObjectURL(sl0);
+  if(em||sl0)render();
 });

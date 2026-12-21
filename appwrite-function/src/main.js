@@ -651,7 +651,7 @@ async function handleUpload(req, url, context) {
       result.shareToken = shareToken;
     }
     if (firstOwnerToken) result.ownerToken = firstOwnerToken;
-    return json(result, 201);
+    return json(result, 201, req);
   } catch (error) {
     for (const fileId of createdFileIds) {
       try { await storage.deleteFile({ bucketId: BUCKET_ID, fileId }); } catch { /* cleanup best effort */ }

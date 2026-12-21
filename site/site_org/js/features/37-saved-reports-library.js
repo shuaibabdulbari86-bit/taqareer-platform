@@ -33,9 +33,11 @@ function libRender(){
       EV_Q.forEach(function(x){if(x.thumb)try{URL.revokeObjectURL(x.thumb)}catch(e){}});EV_Q=[];
       EV_LAST.forEach(function(x){if(x.thumb)try{URL.revokeObjectURL(x.thumb)}catch(e){}});EV_LAST=[];
       currentCloudEvidenceBytes=0;updateEvidenceTotal();
+      if(QR_IMG){try{URL.revokeObjectURL(QR_IMG)}catch(e){}QR_IMG=null;}
       var o=JSON.parse(JSON.stringify(item.state));o.ui=S.ui;o.libId=item.id;
       Object.keys(S).forEach(function(k){if(!(k in o))delete S[k]});Object.assign(S,o);
-      syncControls();applyLook();save();render();fRefresh();$('#dlgLib').close();toast('تم فتح «'+item.title+'»');
+      loadReportPhotos(S).then(function(){syncControls();applyLook();save();render();fRefresh();toast('تم فتح «'+item.title+'»')});
+      $('#dlgLib').close();
     });
     var bd=el('button','','نسخ');bd.type='button';
     bd.addEventListener('click',function(){

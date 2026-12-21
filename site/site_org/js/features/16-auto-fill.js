@@ -14,7 +14,7 @@ var EXTRA={'جلسات مجتمعات التعلم':[['plcg','الأهداف','l
 var aiBusy=false;
 function fillTargets(){var t=T[S.type],a=xsecs(t).slice();(EXTRA[S.type]||[]).forEach(function(e){if(!a.some(function(s){return s[0]===e[0]})&&e[0])a.push(e)});return a;}
 function resetTypeData(type){
-  S.v={};S.l={};S.cnt={};S.rec={};S.at=null;S.vi=null;S.tb={};S.cf={};S.fo={};S.ht={};S.autoDataDone=false;
+  S.v={};S.l={};S.cnt={};S.rec={};S.at=null;S.vi=null;S.tb={};S.cf={};S.fo={};S.ht={};S.autoDataDone=false;S.x={intro:false,rec:false,chal:false};delete S.libId;
   S.school=S.teacher=S.principal=S.url='';
 }
 function fillTypeDefaults(){

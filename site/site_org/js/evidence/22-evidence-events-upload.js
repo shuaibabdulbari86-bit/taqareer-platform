@@ -52,18 +52,30 @@ function insertInlineFiles(items){
     return Promise.all(writes).then(function(){toast('أُضيف '+bs.length+' من الشواهد داخل التقرير')}).catch(function(){toast('أُضيفت الشواهد للعرض، لكن تعذّر حفظها في تخزين المتصفح المحلي')});
   });
 }
+function evidenceUploadError(kind,message,status){var err=new Error(message);err.uploadFailure=kind;if(status)err.status=status;return err}
+function evidenceUploadMessage(err){
+  var message=err&&err.message||'خطأ غير معروف';
+  if(err&&err.uploadFailure==='network')return 'تعذّر الوصول إلى الخادم أثناء الرفع. قد يكون الاتصال منقطعاً أو أن إعداد CORS يمنع المتصفح من قراءة الرد.';
+  if(err&&err.uploadFailure==='timeout')return 'انتهت مهلة رفع الملفات قبل استلام الرد. تحقق من الاتصال أو ارفع دفعة أصغر.';
+  if(err&&err.uploadFailure==='server')return 'رفض الخادم طلب الرفع'+(err.status?' (HTTP '+err.status+')':'')+': '+message;
+  if(err&&err.uploadFailure==='response')return 'وصل رد غير صالح من الخادم: '+message;
+  if(err&&err.uploadFailure==='abort')return 'أُلغي اتصال رفع الملفات قبل اكتماله.';
+  return 'تعذّر إكمال رفع الشواهد: '+message;
+}
 function postEvidenceForm(ep,form,progressText,progressBar,totalFiles){
   return new Promise(function(resolve,reject){
     var xhr=new XMLHttpRequest();xhr.open('POST',ep+'/api/upload',true);xhr.timeout=180000;
     xhr.upload.onprogress=function(ev){if(!ev.lengthComputable)return;var pct=Math.min(100,Math.round(ev.loaded/ev.total*100));progressBar.style.width=(48+pct*.40)+'%';progressText.textContent='جارٍ إرسال الملفات إلى التخزين السحابي… '+pct+'%';};
     xhr.upload.onload=function(){progressBar.style.width='90%';progressText.textContent='اكتمل إرسال الملفات، جارٍ حفظها والتحقق من الشواهد…';};
-    xhr.onerror=function(){reject(new Error('انقطع الاتصال أثناء إرسال الملفات. تحقق من الشبكة ثم حاول مرة أخرى.'));};
-    xhr.ontimeout=function(){reject(new Error('استغرق الاتصال وقتاً أطول من المسموح. جرّب رفع الملفات على دفعات أصغر.'));};
-    xhr.onload=function(){var data={};try{data=JSON.parse(xhr.responseText||'{}')}catch(e){}
-      if(xhr.status<200||xhr.status>=300)reject(new Error(data.error||('فشل الخادم برمز '+xhr.status)));
+    xhr.onerror=function(){reject(evidenceUploadError('network','تعذّر الوصول إلى الخادم أثناء الرفع.'));};
+    xhr.ontimeout=function(){reject(evidenceUploadError('timeout','انتهت مهلة الاتصال بالخادم.'));};
+    xhr.onabort=function(){reject(evidenceUploadError('abort','أُلغي اتصال رفع الملفات.'));};
+    xhr.onload=function(){var data=null;try{data=JSON.parse(xhr.responseText||'')}catch(e){}
+      if(xhr.status<200||xhr.status>=300)reject(evidenceUploadError('server',data&&data.error||('رد الخادم بحالة HTTP '+xhr.status),xhr.status));
+      else if(!data||typeof data!=='object')reject(evidenceUploadError('response','تعذّر قراءة JSON من استجابة الخادم.'));
       else resolve(data);
     };
-    xhr.send(form);
+    try{xhr.send(form)}catch(e){reject(evidenceUploadError('network',e&&e.message||'تعذّر إرسال الطلب.'));}
   });
 }
 function uploadCloudFiles(items,uploadMode){
@@ -82,7 +94,7 @@ function uploadCloudFiles(items,uploadMode){
     if(shareToken){fd.append('shareToken',shareToken);fd.append('ownerToken',ownerToken);fd.append('uploadMode',uploadMode||'append')}
     prepped.forEach(function(x){fd.append('files',x.blob,x.name||'file')});
     return postEvidenceForm(ep,fd,ptxt,pbar,prepped.length).then(function(data){
-      if(!data||!data.url||!data.shareToken)throw new Error('استجابة غير صالحة من الخادم');
+      if(!data||data.ok!==true||!data.url||!data.shareToken||Number(data.added)!==prepped.length)throw evidenceUploadError('response','لم يؤكد الخادم حفظ جميع الملفات المرسلة.');
       // Never switch an existing report to a newly-created link after an update.
       // This keeps every appended batch attached to the original QR/report.
       if(shareToken&&data.shareToken!==shareToken)throw new Error('لم يؤكد الخادم حفظ الشواهد داخل التقرير نفسه؛ احتفظنا بالرابط السابق ولم نغيّره.');
@@ -99,7 +111,7 @@ function uploadCloudFiles(items,uploadMode){
       setTimeout(function(){prog.hidden=true;$('#dlgQr').close();toast('تم رفع '+prepped.length+' شواهد وتوليد باركود QR السحابي التفاعلي')},250);
     });
   }).catch(function(ex){
-    prog.hidden=true;err.textContent='تعذّر الاتصال بالخادم السحابي ('+(ex&&ex.message||'خطأ شبكة')+'). تحقق من إعدادات Appwrite واتصال الإنترنت ثم حاول مرة أخرى.';err.hidden=false;
+    prog.hidden=true;err.textContent=evidenceUploadMessage(ex);err.hidden=false;
   });
 }
 $('#dqOk').addEventListener('click',function(){

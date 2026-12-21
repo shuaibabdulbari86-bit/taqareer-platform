@@ -10,11 +10,15 @@ function appendEvidenceBlocks(ct,nf){
   if(!nf){
     var w=el('div','ev-inline blk');w.id='pg-ev';
     var hpE=el('div','hp');hpE.appendChild(hed('ev','الشواهد'));w.appendChild(hpE);
-    var q=el('div','qrbox');q.id='qr';w.appendChild(q);
+    appendEvidenceQr(w);
     ct.appendChild(w);
   }
-  ct.appendChild(el('div','blk anc'));
+  if(evidenceShowsPhotos()&&P.length&&!ct.querySelector('.anc'))ct.appendChild(el('div','blk anc'));
   if(tplOpt('sign',S.sign)){var sg=el('div','sg blk');[gl('اسم {doer}'),'التوقيع','الجهة المساندة','التوقيع'].forEach(function(h){sg.appendChild(el('div','h',h))});for(var i=0;i<4;i++)sg.appendChild(el('div'));ct.appendChild(sg)}
+}
+function appendEvidenceQr(parent){
+  if(!evidenceShowsQr()||!hasQrEvidence())return null;
+  var q=el('div','qrbox');q.id='qr';parent.appendChild(q);return q;
 }
 function evid(nf){
   var b=el('div','ct');appendEvidenceBlocks(b,nf);return b;

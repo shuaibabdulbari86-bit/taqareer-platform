@@ -8,13 +8,13 @@
 
 function render(){keepView(renderNow)}
 function renderNow(){
-  syncTypeControls();var hintType=$('#customHintType');if(hintType)hintType.textContent=S.type;applyLook();document.body.dataset.t=T[S.type].custom||'';var one=!!T[S.type].custom;var st=$('#stack'),t=T[S.type];st.innerHTML='';
+  syncTypeControls();var hintType=$('#customHintType');if(hintType)hintType.textContent=S.type;applyLook();document.body.dataset.t=T[S.type].custom||'';document.body.dataset.evidenceMode=evidenceModeValue();var one=!!T[S.type].custom;var st=$('#stack'),t=T[S.type];st.innerHTML='';
   if(!one&&tplOpt('cvp',S.cvp)===true)st.appendChild(frame('pg-cover',cover(t),1));
   if(tplOpt('bsm',S.bsm)&&!one)st.appendChild(frame('pg-bsm',bsm()));
   var ctNode=content(t);
   if(!one&&tplOpt('evp',S.evp)!==false){
     if(S.type!=='نافس')appendEvidenceBlocks(ctNode,false);
-    else if(P.length||tplOpt('sign',S.sign))appendEvidenceBlocks(ctNode,true);
+    else if(tplOpt('sign',S.sign))appendEvidenceBlocks(ctNode,true);
   }
   st.appendChild(frame('pg-content',ctNode,1,'c'));
   if(tplOpt('endp',S.endp)===true&&!one)st.appendChild(frame('pg-end',end()));
@@ -26,6 +26,10 @@ function safe(v){
   if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;
   try{var x=new URL(v);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}
 }
+function evidenceModeValue(){return ['photos','qr','both'].indexOf(S.evidenceMode)>-1?S.evidenceMode:'both'}
+function evidenceShowsPhotos(){var mode=evidenceModeValue();return mode==='photos'||mode==='both'}
+function evidenceShowsQr(){var mode=evidenceModeValue();return mode==='qr'||mode==='both'}
+function hasQrEvidence(){return !!QR_IMG||!!safe(S.url)}
 var QR_STYLE_COUNT=4;
 function qrStyleValue(){
   var style=Number(S.qrStyle);
@@ -55,8 +59,9 @@ function qrCanvas(model,style){
   return canvas;
 }
 function qr(){
-  var q=$('#qr');if(!q)return;q.innerHTML='';q.classList.remove('on');
+  var q=$('#qr');if(!q)return;if(!evidenceShowsQr()){q.remove();return}q.innerHTML='';q.classList.remove('on');
   var u=safe(S.url),style=qrStyleValue(),wrap=el('div','qr-wrap'),design=el('div','qr-design qr-style-'+style),core=el('div','qr-core'),switcher=el('button','qr-switch');
+  if(!hasQrEvidence()){q.remove();return}
   S.qrStyle=style;
   var qs=$('#qrStyle');if(qs)qs.value=String(style);
   q.setAttribute('role','group');q.setAttribute('aria-label','رمز QR للشواهد');
@@ -67,13 +72,15 @@ function qr(){
   switcher.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();S.qrStyle=style%QR_STYLE_COUNT+1;save();qr()});
   design.insertAdjacentHTML('beforeend',qrDecoration(style));design.appendChild(core);
   wrap.appendChild(design);wrap.appendChild(switcher);q.appendChild(wrap);q.classList.add('on');
-  if(QR_IMG){var im=new Image();im.alt='رمز QR';im.src=QR_IMG;
-    im.onerror=function(){fetch(QR_IMG).then(function(r){return r.blob()}).then(function(b){return createImageBitmap(b)}).then(function(bm){var c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);c.style.cssText='width:100%;height:100%;object-fit:contain';if(im.parentNode)im.parentNode.replaceChild(c,im)}).catch(function(){})};
-    var wr=u?el('a'):el('span');if(u){wr.href=u;wr.target='_blank';wr.rel='noopener noreferrer'}else makeQrCoreActionable();wr.appendChild(im);core.appendChild(wr);return}
-  if(u){
+  function renderUrlQr(){
     var a=el('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.title='افتح رابط الشواهد';a.setAttribute('aria-label','افتح رابط الشواهد');
     core.appendChild(a);
     var mk=function(){try{if(!window.QRCode)throw new Error('QR library unavailable');var instance=new QRCode(a,{text:u,width:168,height:168,correctLevel:QRCode.CorrectLevel.H}),matrix=instance._oQRCode;if(matrix&&typeof matrix.isDark==='function'&&typeof matrix.getModuleCount==='function'){var styled=qrCanvas(matrix,style);if(styled){a.innerHTML='';a.appendChild(styled)}}}catch(e){if(!a.querySelector('canvas,img'))a.textContent='افتح رابط الشواهد'}};
     if(window.QRCode)mk();else loadQR(mk,function(){a.textContent='افتح رابط الشواهد'});
-  }else{makeQrCoreActionable();core.textContent='رمز QR للشواهد';core.classList.add('qr-empty')}
+  }
+  if(QR_IMG){var im=new Image();im.alt='رمز QR';
+    im.onerror=function(){if(!u){q.remove();return}fetch(QR_IMG).then(function(r){if(!r.ok)throw new Error('QR image unavailable');return r.blob()}).then(function(b){return createImageBitmap(b)}).then(function(bm){var c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);c.style.cssText='width:100%;height:100%;object-fit:contain';if(im.parentNode)im.parentNode.replaceChild(c,im)}).catch(function(){core.innerHTML='';renderUrlQr()})};
+    im.src=QR_IMG;
+    var wr=u?el('a'):el('span');if(u){wr.href=u;wr.target='_blank';wr.rel='noopener noreferrer'}else makeQrCoreActionable();wr.appendChild(im);core.appendChild(wr);return}
+  if(u)renderUrlQr();
 }

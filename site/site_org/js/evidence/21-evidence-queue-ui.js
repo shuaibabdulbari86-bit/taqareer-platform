@@ -9,13 +9,12 @@
 function resetEvidenceForNewReport(){
   clearTimeout(cloudMetaTimer);
   // A type switch starts a new report identity. Old cloud files remain stored and are not deleted.
-  S.url='';delete S.qrImg;S.fi={};
+  S.url='';delete S.qrImg;S.fi={};S.fiManual=false;S.zh=null;
   $('#urlIn')&&($('#urlIn').value='');
-  PK.forEach(function(k){dbDel(k)});P.forEach(function(u){try{URL.revokeObjectURL(u)}catch(e){}});
-  PK=[];PB=[];P=[];
+  clearLoadedPhotos();
   EV_Q.forEach(function(x){if(x.thumb)try{URL.revokeObjectURL(x.thumb)}catch(e){}});EV_Q=[];
   EV_LAST.forEach(function(x){if(x.thumb)try{URL.revokeObjectURL(x.thumb)}catch(e){}});EV_LAST=[];
-  dbDel('qrimg');if(QR_IMG){try{URL.revokeObjectURL(QR_IMG)}catch(e){}QR_IMG=null;}
+  if(QR_IMG){try{URL.revokeObjectURL(QR_IMG)}catch(e){}QR_IMG=null;}
   dqBlob=null;dqHas=false;currentCloudEvidenceBytes=0;updateEvidenceTotal();lastCloudMetaSignature='';
 }
 function chooseEvidenceMode(count){

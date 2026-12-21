@@ -57,9 +57,16 @@ function contentNafs(t){
   row(['التاريخ / ','date'],['الفئة المستهدفة / ','target']);
   b.appendChild(inf);
   ['intro','goals'].forEach(function(k){if(by[k])b.appendChild(nsec(by[k][1],body(by[k])))});
-  var rw=el('div','nrow blk'),q=el('div','qrbox');q.id='qr';
-  var ev=nsec('الشواهد',q,1);ev.id='pg-ev';
-  rw.appendChild(nsec(by.impact[1],body(by.impact),1));rw.appendChild(ev);b.appendChild(rw);
+  var rw=el('div','nrow blk');
+  rw.appendChild(nsec(by.impact[1],body(by.impact),1));
+  if(tplOpt('evp',S.evp)!==false){
+    var evidenceContent=el('div'),q=appendEvidenceQr(evidenceContent);
+    if(evidenceShowsPhotos()&&P.length)evidenceContent.appendChild(el('div','anc'));
+    if(q||evidenceContent.querySelector('.anc')){
+      var ev=nsec('الشواهد',evidenceContent,1);ev.id='pg-ev';rw.appendChild(ev);
+    }
+  }
+  b.appendChild(rw);
   xs.forEach(function(s){if(['intro','goals','impact'].indexOf(s[0])<0)b.appendChild(nsec(s[1],body(s)))});
   if(tplOpt('appr',S.appr))b.appendChild(appr());
   return b;

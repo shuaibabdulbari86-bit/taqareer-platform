@@ -45,9 +45,9 @@ function hed(id,defText){
 }
 
 function list(n){
-  var ul=el('ul','items');
+  var ul=el('ul','items');ul.dataset.paginationKind='list';ul.style.counterReset='n 0';
   L(n).forEach(function(v,i){
-    var li=el('li'),t=el('span');t.setAttribute('contenteditable','plaintext-only');t.spellcheck=false;t.dataset.ph='اكتب بندًا';t.textContent=v;
+    var li=el('li'),t=el('span');li.dataset.paginationIndex=String(i);t.setAttribute('contenteditable','plaintext-only');t.spellcheck=false;t.dataset.ph='اكتب بندًا';t.textContent=v;
     t.addEventListener('input',function(){L(n)[i]=t.textContent;save();prog();schedule()});
     t.addEventListener('keydown',function(e){
       if(e.key==='Enter'){e.preventDefault();L(n).splice(i+1,0,'');redo(n,ul,i+1)}
@@ -58,9 +58,9 @@ function list(n){
     li.appendChild(b);
     li.appendChild(t);
     if(pool(n).length){var w=el('button','rm sw','↻');w.type='button';w.title='اقتراح آخر لهذا البند';w.setAttribute('aria-label','اقتراح آخر لهذا البند');
-      w.addEventListener('click',function(){var cur=L(n)[i];okRepAsync(n,cur,function(){var nt=pick(n,L(n).map(function(x){return x.trim()}),cur.trim());if(!nt){toast('لا توجد اقتراحات أخرى');return}L(n)[i]=nt;redo(n,ul,i,1);prog()})});li.appendChild(w)}
+      w.addEventListener('click',function(){var cur=L(n)[i],nt=pick(n,L(n).map(function(x){return x.trim()}),cur.trim());if(!nt){toast('لا توجد اقتراحات أخرى');return}L(n)[i]=nt;redo(n,ul,i,1);prog()});li.appendChild(w)}
     ul.appendChild(li);
   });
   return ul;
 }
-function redo(n,ul,focus,nofocus){var nu=list(n);ul.replaceWith(nu);save();schedule();if(!nofocus){var s=nu.children[focus];s&&s.firstChild.focus({preventScroll:true})}}
+function redo(n,ul,focus,nofocus){var key=ul.dataset.paginationKey;if(key)discardPaginationContinuations(key);var nu=list(n);if(key)nu.dataset.paginationKey=key;ul.replaceWith(nu);save();schedule();if(!nofocus){var s=nu.children[focus];s&&s.firstChild.focus({preventScroll:true})}}
