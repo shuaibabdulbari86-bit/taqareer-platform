@@ -35,6 +35,7 @@ function libRender(){
       currentCloudEvidenceBytes=0;updateEvidenceTotal();
       if(QR_IMG){try{URL.revokeObjectURL(QR_IMG)}catch(e){}QR_IMG=null;}
       var o=JSON.parse(JSON.stringify(item.state));o.ui=S.ui;o.libId=item.id;
+      advanceAiReportEpoch();
       Object.keys(S).forEach(function(k){if(!(k in o))delete S[k]});Object.assign(S,o);
       loadReportPhotos(S).then(function(){syncControls();applyLook();save();render();fRefresh();toast('تم فتح «'+item.title+'»')});
       $('#dlgLib').close();

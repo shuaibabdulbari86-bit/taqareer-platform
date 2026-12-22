@@ -29,7 +29,7 @@ function syncControls(){
   if(S.acc&&S.acc!=='auto'&&$('#accc'))$('#accc').value=S.acc;
   document.querySelectorAll('#fonts button').forEach(function(b,idx){if(FONTS[idx])b.setAttribute('aria-pressed',FONTS[idx][0]===S.font)});
 }
-function hGo(d){clearTimeout(svT);if(!noSave){try{localStorage.setItem(KEY,JSON.stringify(S));hPush()}catch(e){}}var n=H.i+d;if(n<0||n>=H.l.length)return;var o=JSON.parse(H.l[n]);o.ui=S.ui;Object.keys(S).forEach(function(k){if(!(k in o))delete S[k]});Object.assign(S,o);H.i=n;
+function hGo(d){clearTimeout(svT);if(!noSave){try{localStorage.setItem(KEY,JSON.stringify(S));hPush()}catch(e){}}var n=H.i+d;if(n<0||n>=H.l.length)return;var o=JSON.parse(H.l[n]);o.ui=S.ui;advanceAiReportEpoch();Object.keys(S).forEach(function(k){if(!(k in o))delete S[k]});Object.assign(S,o);H.i=n;
   try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(HK,JSON.stringify(H))}catch(e){}
   syncControls();applyLook();render();fRefresh();hBtn();toast(d<0?'تم التراجع':'تمت الإعادة')}
 document.addEventListener('keydown',function(e){if(!(e.ctrlKey||e.metaKey)||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName))return;

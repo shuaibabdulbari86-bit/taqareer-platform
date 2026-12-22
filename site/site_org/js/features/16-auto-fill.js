@@ -6,14 +6,16 @@
    مع بقية ملفات js/ — ترتيب التحميل في index.html مهم.
    ============================================================ */
 
-/* ---- تعبئة ذكية: تملأ كل الأقسام دفعة واحدة ----
-   الوضع الحالي: مكتبة عبارات جاهزة تعمل بلا إنترنت (نفس مكتبة أزرار ✦ اقترح).
-   لربط نموذج ذكاء اصطناعي: عرّف window.REPORTS_AI_URL برابط الوسيط الذي يحمل المفتاح (وأضف رابطه إلى connect-src في الصفحة).
-   يُرسل له نوع التقرير والعنوان والفئة فقط، بلا أسماء ولا مدرسة، ويرجع {sections:{المفتاح: نص أو قائمة}}. */
+/* توليد الأقسام يمر عبر Cloudflare Worker فقط؛ لا يوجد رجوع محلي عند الفشل. */
 var EXTRA={'جلسات مجتمعات التعلم':[['plcg','الأهداف','l'],['plcr','النتائج','l']],'تبادل زيارات صفية':[['vgoal','أهداف الزيارة','l'],['vpos','الإيجابيات','l'],['vrec','التوصيات','l']]};
 var aiBusy=false;
+var aiReportEpoch=0;
+function advanceAiReportEpoch(){aiReportEpoch++}
 function fillTargets(){var t=T[S.type],a=xsecs(t).slice();(EXTRA[S.type]||[]).forEach(function(e){if(!a.some(function(s){return s[0]===e[0]})&&e[0])a.push(e)});return a;}
+function captureAiReportIdentity(){return {epoch:aiReportEpoch,type:S.type,sections:S.l,values:S.v}}
+function isCurrentAiReport(identity){return !!identity&&identity.epoch===aiReportEpoch&&identity.type===S.type&&identity.sections===S.l&&identity.values===S.v}
 function resetTypeData(type){
+  advanceAiReportEpoch();
   S.v={};S.l={};S.cnt={};S.rec={};S.at=null;S.vi=null;S.tb={};S.cf={};S.fo={};S.ht={};S.autoDataDone=false;S.x={intro:false,rec:false,chal:false};delete S.libId;
   S.school=S.teacher=S.principal=S.url='';
 }
@@ -45,24 +47,6 @@ function fillTypeDefaults(){
       else if(/subj|rsubj|lsub|stsub/.test(k))set(k,'المادة الدراسية');
     }
   });
-  var all=xsecs(t).slice();
-  (EXTRA[S.type]||[]).forEach(function(e){if(!all.some(function(s){return s[0]===e[0]})&&e[0])all.push(e)});
-  all.forEach(function(s){
-    var cur=s[2]==='p'?get('s_'+s[0]):L(s[0]).join('\n').trim();
-    var hasContent=!!cur;
-    if(hasContent)return;
-    if(s[2]==='p'){
-      var v=pick(s[0],[],cur);
-      if(!v)v='تم إعداد هذا القسم ضمن خطة التقرير وفق أهداف المدرسة ونواتج التعلم المستهدفة، مع مراعاة احتياجات الطلاب ومتابعة تنفيذ الأعمال وتقويم أثرها بصورة مستمرة.';
-      if(v)set('s_'+s[0],v);
-    }else{
-      var out=[];for(var i=0;i<4;i++){var v2=pick(s[0],out);if(!v2)break;out.push(v2)}
-      if(!out.length){
-        out=['تنفيذ الإجراءات المخططة وفق آلية واضحة ومتابعة مستمرة.','تحقيق نواتج التعلم المستهدفة وقياس أثر التنفيذ على الطلاب.','توثيق الأعمال والنتائج والاستفادة منها في التحسين والتطوير.'];
-      }
-      if(out.length)S.l[s[0]]=out;
-    }
-  });
   S.autoDataDone=true;
 }
 function fillOk(s){
@@ -70,37 +54,47 @@ function fillOk(s){
   var values=L(s[0]).map(function(x){return x.trim()}).filter(Boolean);
   return !values.length;
 }
-function remoteFill(todo){
-  var url=window.REPORTS_AI_URL;if(!url||!window.fetch)return Promise.resolve(null);
-  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},20000);
-  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',referrerPolicy:'no-referrer',signal:ctl&&ctl.signal,
-    body:JSON.stringify({type:S.type,gender:S.g,title:get('name')||get('ttl')||get('ptopic')||get('vtopic')||get('cname')||'',target:get('target')||'',
-      sections:todo.map(function(s){return {key:s[0],kind:s[2]==='p'?'p':'list',label:s[1]}})})})
-   .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return j&&typeof j.sections==='object'?j.sections:null})
-   .catch(function(){return null}).then(function(v){clearTimeout(to);return v});
+function aiNormalizeText(value){return String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[^\p{L}\p{N}]+/gu,' ').trim().toLowerCase()}
+function aiTextsSimilar(a,b){var x=aiNormalizeText(a),y=aiNormalizeText(b);if(!x||!y)return false;if(x===y)return true;var ax=x.split(/\s+/),by=y.split(/\s+/),as=new Set(ax),bs=new Set(by),union=new Set([].concat(ax,by)).size,overlap=Array.from(as).filter(function(w){return bs.has(w)}).length;return Math.min(as.size,bs.size)>=4&&union>0&&overlap/union>=0.84}
+function remoteFill(todo,options){
+  options=options||{};var url=window.REPORTS_AI_URL;if(!url) return Promise.reject(new Error('خدمة Gemini غير مهيأة في هذه الصفحة.'));
+  if(!window.fetch)return Promise.reject(new Error('المتصفح لا يدعم الاتصال بخدمة Gemini.'));
+  if(!Array.isArray(todo)||!todo.length)return Promise.reject(new Error('لم تُحدّد أقسام للتوليد.'));
+  var controller=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(controller)controller.abort()},30000);
+  var titleKeys=['name','ttl','ptopic','vtopic','cname','rtest','stname','ltitle','mtopic'];
+  var title='';for(var ti=0;ti<titleKeys.length&&!title;ti++)title=get(titleKeys[ti])||'';
+  var payload={type:S.type,gender:S.g,title:title,target:get('target')||'',sections:todo.map(function(s){
+    var kind=s[2]==='p'?'p':'list',avoid=(options.avoid&&options.avoid[s[0]])||[];
+    return {key:s[0],kind:kind,label:s[1],count:kind==='p'?1:Math.max(1,Math.min(8,Number(options.count)||4)),avoid:Array.isArray(avoid)?avoid.filter(function(x){return typeof x==='string'&&x.trim()}).slice(0,30):[]};
+  })};
+  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',referrerPolicy:'no-referrer',signal:controller&&controller.signal,body:JSON.stringify(payload)})
+    .then(function(response){return response.json().catch(function(){return null}).then(function(body){if(!response.ok)throw new Error(body&&body.error||'تعذّر اتصال Gemini (HTTP '+response.status+').');return body})})
+    .then(function(body){if(!body||!body.sections||typeof body.sections!=='object'||Array.isArray(body.sections))throw new Error('أعاد Gemini استجابة لا تطابق بنية الأقسام. أعد المحاولة.');
+      var result={};todo.forEach(function(s){var value=body.sections[s[0]],kind=s[2]==='p'?'p':'list',values=kind==='p'?[value]:value,avoid=(payload.sections.find(function(item){return item.key===s[0]}).avoid||[]);
+        if(kind==='p'&&(typeof value!=='string'||!value.trim()))throw new Error('لم يُرجع Gemini فقرة صالحة لقسم «'+s[1]+'». أعد المحاولة.');
+        if(kind==='list'&&(!Array.isArray(value)||!value.length||value.length>8))throw new Error('لم يُرجع Gemini قائمة صالحة لقسم «'+s[1]+'». أعد المحاولة.');
+        values.forEach(function(text,index){if(typeof text!=='string'||!text.trim())throw new Error('تحتوي استجابة Gemini على نص فارغ. أعد المحاولة.');if(values.slice(0,index).some(function(old){return aiTextsSimilar(text,old)})||avoid.some(function(old){return aiTextsSimilar(text,old)}))throw new Error('أعاد Gemini نصاً مكرراً أو قريباً من المحتوى الموجود. أعد المحاولة.');});
+        result[s[0]]=kind==='p'?value.trim().slice(0,5000):value.map(function(text){return text.trim().slice(0,1200)});
+      });return result;
+    }).catch(function(error){if(error&&error.name==='AbortError')throw new Error('انتهت مهلة الاتصال بخدمة Gemini. لم يتغير التقرير؛ أعد المحاولة.');if(error instanceof TypeError)throw new Error('تعذّر الاتصال بخدمة Gemini؛ تحقق من الاتصال وإعداد CORS. لم يتغير التقرير؛ أعد المحاولة.');throw error instanceof Error?error:new Error('تعذّر الاتصال بخدمة Gemini. لم يتغير التقرير؛ أعد المحاولة.');})
+    .finally(function(){clearTimeout(timer)});
 }
+function generateAISection(section,avoid,count){var identity=captureAiReportIdentity(),opts={count:count||1,avoid:{}};opts.avoid[section[0]]=avoid||[];return remoteFill([section],opts).then(function(result){if(!isCurrentAiReport(identity))throw new Error('تغيّر نوع التقرير أو هوية المسودة أثناء التوليد؛ تم تجاهل الرد دون تعديل المحتوى. أعد المحاولة.');return result[section[0]]})}
 function fillAll(btn){
   if(aiBusy)return;
   var all=fillTargets();
   if(!all.length){toast('لا توجد أقسام قابلة للتعبئة في هذا النوع');return}
-  var todo=all.filter(fillOk),kept=all.length-todo.length;
+  var todo=all.filter(fillOk),prefilled=all.length-todo.length;
   if(!todo.length){toast('كل الأقسام فيها نصوص مكتوبة، فلم أغيّر شيئًا');return}
   aiBusy=true;var old=btn&&btn.innerHTML;if(btn){btn.disabled=true;btn.textContent='جارٍ التعبئة…'}
-  remoteFill(todo).then(function(res){
-    todo.forEach(function(s){
-      var k=s[0],v=res&&res[k],out=null;
-      if(s[2]==='p'&&typeof v==='string'&&v.trim())out=v.trim().slice(0,900);
-      if(s[2]!=='p'&&Array.isArray(v)){v=v.filter(function(x){return typeof x==='string'&&x.trim()}).slice(0,8).map(function(x){return x.trim().slice(0,300)});if(v.length)out=v}
-      if(out===null){
-        if(s[2]==='p'){var c=(get('s_'+k)||'').trim();out=pick(k,[c],c)||c}
-        else{out=[];for(var i=0;i<4;i++){var t=pick(k,out);if(!t)break;out.push(t)}if(!out.length)out=null}
-      }
-      if(out===null&&s[2]==='p')out='تم إعداد هذا القسم ضمن خطة التقرير وفق أهداف المدرسة ونواتج التعلم المستهدفة، مع مراعاة احتياجات الطلاب ومتابعة التنفيذ وتقويم أثره بصورة مستمرة.';
-      if(out===null&&s[2]!=='p')out=['تنفيذ الإجراءات المخططة وفق آلية واضحة ومتابعة مستمرة.','تحقيق نواتج التعلم المستهدفة وقياس أثر التنفيذ على الطلاب.','توثيق الأعمال والنتائج والاستفادة منها في التحسين والتطوير.'];
-      if(out===null)return;
-      if(s[2]==='p')set('s_'+k,out);else S.l[k]=out;
-    });
+  var identity=captureAiReportIdentity(),changedDuringWait=0,applied=0;
+  var snapshots={};todo.forEach(function(s){snapshots[s[0]]=s[2]==='p'?(get('s_'+s[0])||''):L(s[0]).join('\n')});
+  remoteFill(todo,{count:4}).then(function(res){
+    if(!isCurrentAiReport(identity))throw new Error('تغيّر نوع التقرير أو هوية المسودة أثناء التوليد؛ تم تجاهل الرد دون تعديل المحتوى. أعد المحاولة.');
+    todo.forEach(function(s){var k=s[0],current=s[2]==='p'?(get('s_'+k)||''):L(k).join('\n');if(current!==snapshots[k]||!fillOk(s)){changedDuringWait++;return}if(s[2]==='p')set('s_'+k,res[k]);else S.l[k]=res[k];applied++});
     save();render();
-    toast('تمت تعبئة '+todo.length+(todo.length>2?' أقسام':todo.length===2?' قسمين':' قسم')+(kept?' وتُرك ما فيه نص مكتوب':''));
-  }).then(function(){aiBusy=false;if(btn){btn.disabled=false;if(btn.isConnected)btn.innerHTML=old}},function(){aiBusy=false;if(btn)btn.disabled=false});
+    if(applied)toast('تمت تعبئة Gemini '+applied+(applied>2?' أقسام':applied===2?' قسمين':' قسم')+(prefilled?'، وتُرك '+prefilled+' قسم معبأ مسبقاً':'')+(changedDuringWait?'، وحُفظ '+changedDuringWait+' قسم تغيّر أثناء الانتظار':''));
+    else if(changedDuringWait)toast('وصل رد Gemini، لكن كل الأقسام تغيّر محتواها أثناء الانتظار؛ لم أستبدل ما كتبته.');
+    else toast('لم تُطبّق نتائج Gemini؛ لا توجد أقسام فارغة حالياً.');
+  }).catch(function(error){toast(error.message||'تعذّر التوليد عبر Gemini. لم يتغير التقرير؛ أعد المحاولة.')}).finally(function(){aiBusy=false;if(btn){btn.disabled=false;if(btn.isConnected)btn.innerHTML=old}});
 }

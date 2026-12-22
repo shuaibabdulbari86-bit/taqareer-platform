@@ -57,8 +57,8 @@ function list(n){
     b.addEventListener('click',function(){L(n).splice(i,1);redo(n,ul,0,1);prog()});
     li.appendChild(b);
     li.appendChild(t);
-    if(pool(n).length){var w=el('button','rm sw','↻');w.type='button';w.title='اقتراح آخر لهذا البند';w.setAttribute('aria-label','اقتراح آخر لهذا البند');
-      w.addEventListener('click',function(){var cur=L(n)[i],nt=pick(n,L(n).map(function(x){return x.trim()}),cur.trim());if(!nt){toast('لا توجد اقتراحات أخرى');return}L(n)[i]=nt;redo(n,ul,i,1);prog()});li.appendChild(w)}
+    var w=el('button','rm sw','↻');w.type='button';w.title='اقتراح آخر لهذا البند عبر Gemini';w.setAttribute('aria-label','اقتراح آخر لهذا البند');
+    w.addEventListener('click',function(){var cur=L(n)[i];okRepAsync(n,cur,function(){var original=L(n)[i],spec=fillTargets().filter(function(x){return x[0]===n})[0]||[n,n,'l'];w.disabled=true;generateAISection(spec,L(n).map(function(x){return x.trim()}).filter(Boolean),1).then(function(text){if(!L(n)||L(n)[i]!==original){toast('تغيّر البند أثناء التوليد؛ لم أستبدل محتواك.');return}L(n)[i]=text;redo(n,ul,i,1);prog()}).catch(function(error){toast(error.message||'تعذّر التوليد عبر Gemini. لم يتغير التقرير؛ أعد المحاولة.')}).finally(function(){w.disabled=false})})});li.appendChild(w)
     ul.appendChild(li);
   });
   return ul;

@@ -24,19 +24,18 @@ function xsecs(t){
   return a;
 }
 function body(s){
-  var c=el('div'),k=s[0],can=pool(k).length>0;
+  var c=el('div'),k=s[0];
   if(s[2]==='p'){
     c.appendChild(ed('s_'+k,'اكتب '+s[1],'para'));
-    if(can){var tl=el('div','tools'),ai=el('button','add ai',get('s_'+k).trim()?'↻ اقتراح نص آخر':'✦ اقترح فقرة');ai.type='button';
-      ai.addEventListener('click',function(){var cur=get('s_'+k);okRepAsync(k,cur,function(){var t=pick(k,[cur.trim()],cur.trim());if(!t){toast('لا توجد اقتراحات أخرى');return}set('s_'+k,t);c.querySelector('.para').textContent=t;save();prog();schedule();ai.textContent='↻ اقتراح نص آخر'})});
-      tl.appendChild(ai);c.appendChild(tl)}
+    var tl=el('div','tools'),ai=el('button','add ai',get('s_'+k).trim()?'↻ اقتراح نص آخر':'✦ اقترح فقرة');ai.type='button';
+    ai.addEventListener('click',function(){var cur=get('s_'+k);okRepAsync(k,cur,function(){var original=get('s_'+k),label=ai.textContent;ai.disabled=true;ai.textContent='جارٍ التوليد…';generateAISection(s,original?[original]:[],1).then(function(text){if(get('s_'+k)!==original){toast('تغيّر القسم أثناء التوليد؛ لم أستبدل محتواك.');return}set('s_'+k,text);c.querySelector('.para').textContent=text;save();prog();schedule();ai.textContent='↻ اقتراح نص آخر'}).catch(function(error){toast(error.message||'تعذّر التوليد عبر Gemini. لم يتغير التقرير؛ أعد المحاولة.')}).finally(function(){ai.disabled=false;if(ai.textContent==='جارٍ التوليد…')ai.textContent=label})})});
+    tl.appendChild(ai);c.appendChild(tl)
   }else{
     c.appendChild(list(k));var tl2=el('div','tools'),a=el('button','add','+ إضافة بند');a.type='button';
     a.addEventListener('click',function(){L(k).push('');var ul=c.querySelector('.items');redo(k,ul,L(k).length-1)});tl2.appendChild(a);
-    if(can){var ai2=el('button','add ai','✦ اقترح بندًا');ai2.type='button';
-      ai2.addEventListener('click',function(){var arr=L(k),t=pick(k,arr.map(function(x){return x.trim()}));if(!t){toast('لا توجد اقتراحات أخرى');return}
-        if(arr.length===1&&!arr[0].trim())arr[0]=t;else arr.push(t);redo(k,c.querySelector('.items'),arr.length-1,1);prog();toast('أُضيف بند مقترح، يمكنك تعديله أو تغييره بزر ↻')});
-      tl2.appendChild(ai2)}
+    var ai2=el('button','add ai','✦ اقترح بندًا');ai2.type='button';
+    ai2.addEventListener('click',function(){var arr=L(k),existing=arr.map(function(x){return x.trim()}).filter(Boolean);ai2.disabled=true;ai2.textContent='جارٍ التوليد…';generateAISection(s,existing,1).then(function(text){var current=L(k).map(function(x){return x.trim()}).filter(Boolean);if(current.some(function(old){return aiTextsSimilar(text,old)})){throw new Error('تغيّر محتوى القائمة أثناء التوليد، لذا لم أضف بنداً مكرراً. أعد المحاولة.')}var now=L(k);if(now.length===1&&!now[0].trim())now[0]=text;else now.push(text);redo(k,c.querySelector('.items'),now.length-1,1);prog();toast('أُضيف بند من Gemini، ويمكنك تعديله.')}).catch(function(error){toast(error.message||'تعذّر التوليد عبر Gemini. لم يتغير التقرير؛ أعد المحاولة.')}).finally(function(){ai2.disabled=false;ai2.textContent='✦ اقترح بندًا'})});
+    tl2.appendChild(ai2)
     c.appendChild(tl2);
   }
   return c;

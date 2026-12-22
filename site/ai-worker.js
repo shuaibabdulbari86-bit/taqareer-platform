@@ -90,7 +90,9 @@ function buildPrompt(reportType, sectionLabel, title, target, gender) {
 function buildSectionsPrompt(sections, reportType, title, target, gender) {
   const prompts = sections.map((s, i) => {
     const prompt = buildPrompt(reportType, s.label, title, target, gender);
-    return `القسم ${i + 1} (المفتاح: ${s.key}): ${prompt}`;
+    const kind = s.kind === 'p' ? 'فقرة مترابطة' : 'قائمة بنود مستقلة';
+    const avoid = Array.isArray(s.avoid) ? s.avoid.filter(x => typeof x === 'string' && x.trim()).slice(0, 30) : [];
+    return `القسم ${i + 1}:\nالمفتاح: ${s.key}\nالنوع: ${kind}\nالعدد المطلوب: ${s.kind === 'p' ? 1 : Math.max(1, Math.min(8, Number(s.count) || 4))}\nالتعليمات الخاصة بالقسم: ${prompt}\nنصوص يجب تجنب تكرارها أو إعادة صياغتها بشكل قريب: ${JSON.stringify(avoid)}`;
   }).join('\n\n');
 
   return `أنت مساعد تربوي متخصص في كتابة التقارير المدرسية باللغة العربية.
@@ -101,20 +103,42 @@ function buildSectionsPrompt(sections, reportType, title, target, gender) {
 
 ${prompts}
 
-المطلوب: أعد كتابة كل قسم على حدة بلغة عربية تربوية احترافية ومناسبة للمعلمين في المدارس السعودية.
-لكل قسم، اكتب نصًا موجزًا ومفيدًا لا يتجاوز 900 كلمة.
-إذا كان القسم من نوع "قائمة" (list)، اكتب بنودًا منفصلة كل بند في سطر.
+المطلوب: أنشئ محتوى أصليًا لكل قسم على حدة بلغة عربية تربوية احترافية ومناسبة للمعلمين في المدارس السعودية، مع التقيد بنوع التقرير والقسم وغرضه.
+لا تكرر النصوص المذكورة ضمن نصوص التجنب، ولا تكرر فكرة داخل القائمة بصياغة قريبة. اجعل كل بند في القائمة فكرة عملية مستقلة؛ لا تحذف أفكارًا مختلفة لمجرد تقارب موضوعها.
+اكتب فقرة موجزة للقسم من نوع p، أو مصفوفة من البنود للقسم من نوع list. لا تضع عبارات تمهيدية أو Markdown أو نصًا خارج JSON.
 لا تضم أي معلومات شخصية حقيقية (لا أسماء طلابية ولا أسماء مدارس).
 
 أعد الرد بصيغة JSON فقط بالصيغة التالية:
 {
   "sections": {
-    "المفتاح_الأول": "نص القسم الأول",
-    "المفتاح_الثاني": ["بند 1", "بند 2", "بند 3"]
+    "المفتاح_الأول": "نص فقرة صالح",
+    "المفتاح_الثاني": ["بند مستقل أول", "بند مستقل ثانٍ"]
   }
 }
 
-تأكد أن المفاتيح تتطابق تمامًا مع مفاتيح الأقسام المرسلة.`;
+يجب أن يحتوي sections على كل مفتاح مطلوب مرة واحدة فقط، وأن يطابق نوع القيمة نوع القسم المرسل. أعد عدد البنود المطلوب أو أقل عند عدم وجود أفكار مستقلة كافية.`;
+}
+
+function normalizeAiText(value) {
+  return String(value || '').normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase();
+}
+
+function validDistinctTexts(values, avoid) {
+  const seen = (avoid || []).map(normalizeAiText).filter(Boolean);
+  for (const value of values) {
+    if (typeof value !== 'string' || !value.trim()) return false;
+    const normalized = normalizeAiText(value);
+    if (!normalized || seen.some(old => {
+      if (old === normalized) return true;
+      const a = new Set(old.split(/\s+/));
+      const b = new Set(normalized.split(/\s+/));
+      const union = new Set([...a, ...b]).size;
+      const overlap = [...a].filter(word => b.has(word)).length;
+      return Math.min(a.size, b.size) >= 4 && union > 0 && overlap / union >= 0.84;
+    })) return false;
+    seen.push(normalized);
+  }
+  return true;
 }
 
 export default {
@@ -158,7 +182,7 @@ export default {
       const body = await request.json();
       const { type, gender, title, target, sections } = body;
 
-      if (!type || !sections || !Array.isArray(sections) || sections.length === 0) {
+      if (!type || !sections || !Array.isArray(sections) || sections.length === 0 || sections.length > 40 || sections.some(s => !s || typeof s.key !== 'string' || !s.key || !['p', 'list'].includes(s.kind)) || new Set(sections.map(s => s.key)).size !== sections.length) {
         return new Response(JSON.stringify({ error: 'بيانات ناقصة' }), {
           status: 400,
           headers: { 'Content-Type': 'application/json', ...corsHeaders }
@@ -184,7 +208,7 @@ export default {
             'Content-Type': 'application/json',
             'x-goog-api-key': apiKey
           },
-          signal: AbortSignal.timeout(30000),
+          signal: AbortSignal.timeout(27000),
           body: JSON.stringify({
             contents: [{
               parts: [{ text: prompt }]
@@ -192,7 +216,8 @@ export default {
             generationConfig: {
               temperature: 0.7,
               topP: 0.95,
-              maxOutputTokens: 4000
+              maxOutputTokens: 4000,
+              responseMimeType: 'application/json'
             }
           })
         }
@@ -207,31 +232,39 @@ export default {
       }
 
       const geminiData = await geminiResponse.json();
-      const aiText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || '';
-
-      let sectionsResult = {};
-      try {
-        const jsonMatch = aiText.match(/\{[\s\S]*\}/);
-        if (jsonMatch) {
-          const parsed = JSON.parse(jsonMatch[0]);
-          if (parsed.sections && typeof parsed.sections === 'object') {
-            sectionsResult = parsed.sections;
-          }
+      const candidate = geminiData.candidates?.[0];
+      const aiText = candidate?.content?.parts?.map(part => part.text || '').join('') || '';
+      if (!candidate || candidate.finishReason === 'SAFETY' || candidate.finishReason === 'RECITATION') {
+        return new Response(JSON.stringify({ error: 'حجب Gemini المحتوى المطلوب. عدّل المدخلات ثم أعد المحاولة.', code: 'BLOCKED' }), { status: 502, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
+      }
+      if (candidate.finishReason === 'MAX_TOKENS') {
+        return new Response(JSON.stringify({ error: 'رد Gemini اقتُطع قبل اكتماله. قلّل عدد الأقسام ثم أعد المحاولة.', code: 'TRUNCATED' }), { status: 502, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
+      }
+      let parsed;
+      try { parsed = JSON.parse(aiText); }
+      catch (_) {
+        return new Response(JSON.stringify({ error: 'أعاد Gemini رداً غير صالح. أعد المحاولة.', code: 'INVALID_JSON' }), { status: 502, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
+      }
+      if (!parsed || !parsed.sections || typeof parsed.sections !== 'object' || Array.isArray(parsed.sections)) {
+        return new Response(JSON.stringify({ error: 'بنية رد Gemini لا تطابق الأقسام المطلوبة. أعد المحاولة.', code: 'INVALID_SHAPE' }), { status: 502, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
+      }
+      const sectionsResult = {};
+      for (const section of sections) {
+        const value = parsed.sections[section.key];
+        const values = section.kind === 'p' ? [value] : value;
+        if (section.kind === 'p' && typeof value !== 'string') {
+          return new Response(JSON.stringify({ error: 'رد Gemini لا يحتوي فقرة صالحة لكل قسم. أعد المحاولة.', code: 'INVALID_SECTION' }), { status: 502, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
         }
-      } catch (e) {
-        console.error('فشل في تحليل JSON من رد Gemini:', e);
-        sections.forEach(s => {
-          sectionsResult[s.key] = null;
-        });
+        if (section.kind === 'list' && (!Array.isArray(value) || value.length === 0 || value.length > 8)) {
+          return new Response(JSON.stringify({ error: 'رد Gemini لا يحتوي قائمة صالحة لكل قسم. أعد المحاولة.', code: 'INVALID_SECTION' }), { status: 502, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
+        }
+        if (!validDistinctTexts(values, Array.isArray(section.avoid) ? section.avoid : [])) {
+          return new Response(JSON.stringify({ error: 'رد Gemini فارغ أو يحتوي تكراراً. أعد المحاولة.', code: 'DUPLICATE_CONTENT' }), { status: 502, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
+        }
+        sectionsResult[section.key] = section.kind === 'p' ? value.trim().slice(0, 5000) : value.map(x => x.trim().slice(0, 1200));
       }
 
-      sections.forEach(s => {
-        if (!(s.key in sectionsResult)) {
-          sectionsResult[s.key] = null;
-        }
-      });
-
-      return new Response(JSON.stringify({ sections: sectionsResult }), {
+      return new Response(JSON.stringify({ sections: sectionsResult, modelVersion: geminiData.modelVersion || null }), {
         status: 200,
         headers: { 'Content-Type': 'application/json', ...corsHeaders }
       });
