@@ -228,7 +228,7 @@ button,select{font:inherit;color:inherit}
 .tools{position:absolute;top:-17px;left:12px;z-index:4;display:flex;gap:16px;background:#fff;border:1px solid #D5DEE2;border-radius:999px;padding:5px 16px;box-shadow:0 1px 3px rgba(0,0,0,.14);font-size:17px;white-space:nowrap}.tools .add{margin:0;font-size:17px}
 .add.ai{color:#A8730A}
 .rm.sw{font-size:20px;color:#A8730A}
-body.pv .add,body.pv .rm,body.pv .emb:not(.has),body.pv .qr-switch{display:none!important}
+body.pv .add,body.pv .rm,body.pv .tools,body.pv .emb:not(.has),body.pv .qr-switch{display:none!important}
 body.pv [contenteditable]:empty::before{content:""}body.pv [contenteditable]:hover{background:none}
 .opt input[type=color]{width:42px;height:28px;padding:0;border:0;background:none}
 .opt label select{margin-inline-start:auto;max-width:140px}

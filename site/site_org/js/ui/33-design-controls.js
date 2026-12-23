@@ -6,7 +6,7 @@
    مع بقية ملفات js/ — ترتيب التحميل في index.html مهم.
    ============================================================ */
 
-var ui=$('#urlIn');ui.value=S.url;ui.addEventListener('input',function(){S.url=ui.value;save();qr();prog()});
+var ui=$('#urlIn');ui.value=S.url;ui.addEventListener('input',function(){var next=ui.value;if(next!==S.url)invalidateQrImageForUrlChange();S.url=next;save();qr();prog()});
 var qs=$('#qrStyle');if(qs){qs.value=String(S.qrStyle||1);qs.addEventListener('change',function(){S.qrStyle=qs.value;save();qr();})}
 function bindChk(id,key,sub){var c=$('#'+id);c.checked=sub?S.x[key]:(TYPE_PAGE_OPTIONS[key]?tplOpt(key,S[key]):S[key]);c.addEventListener('change',function(){if(sub)S.x[key]=c.checked;else if(TYPE_PAGE_OPTIONS[key])tplSet(key,c.checked);else S[key]=c.checked;save();render()})}
 bindChk('cvp','cvp');bindChk('evp','evp');bindChk('pn','pn');bindChk('endp','endp');bindChk('apprv','appr');bindChk('xi','intro',1);bindChk('xr','rec',1);bindChk('xc','chal',1);
@@ -38,7 +38,14 @@ fill('ts',[['0.8','صغيرة جدًا'],['0.9','صغيرة'],['1','متوسطة
 fill('endsty',[['classic','كلاسيكي زخرفي'],['modern','حديث'],['minimal','بسيط']],tplOpt('endStyle',S.endStyle)).addEventListener('change',function(e){tplSet('endStyle',e.target.value);save();render()});
 bindChk('grad','grad');
 $('#pv').addEventListener('click',function(){var on=document.body.classList.toggle('pv');schedule();toast(on?'وضع المعاينة: كما سيُطبع':'عودة إلى وضع التحرير')});
-window.addEventListener('beforeprint',function(){clearTimeout(tm);paginate('c');paginate('e');renumber()});
+window.addEventListener('beforeprint',function(){
+  clearTimeout(tm);
+  if(!paginationPending){renumber();return}
+  var wasPv=document.body.classList.contains('pv');
+  if(!wasPv)document.body.classList.add('pv');
+  try{paginate('c');paginate('e');renumber();paginationPending=false}
+  finally{if(!wasPv)document.body.classList.remove('pv')}
+});
 $('#exp').addEventListener('click',function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='report-'+Date.now()+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)});
 $('#imp').addEventListener('click',function(){$('#impf').click()});
 $('#impf').addEventListener('change',function(e){var f=e.target.files[0];e.target.value='';if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||typeof d!=='object'||Array.isArray(d)||!T[d.type])throw 0;var allowedF=FONTS.map(function(x){return x[0]}),safeCol=/^(auto|#[0-9a-f]{3,8})$/i;advanceAiReportEpoch();S.type=d.type;S.g=d.g==='m'?'m':'f';S.school=String(d.school||'').slice(0,200);S.teacher=String(d.teacher||'').slice(0,200);S.principal=String(d.principal||'').slice(0,200);S.url=safe(d.url||'');S.qrStyle=String(d.qrStyle||1);S.cvp=!!d.cvp;S.evp=d.evp!==false;S.evidenceMode=['photos','qr','both'].indexOf(d.evidenceMode)>-1?d.evidenceMode:'both';S.bsm=!!d.bsm;S.sign=!!d.sign;S.pn=!!d.pn;S.endp=!!d.endp;S.grad=d.grad!==false;S.slogo=!!d.slogo;S.vmv=d.vmv!==false;S.appr=!!d.appr;S.frame=(typeof d.frame==='string'&&(d.frame==='auto'||PAL[d.frame]))?d.frame:'auto';S.acc=safeCol.test(String(d.acc||''))?d.acc:'auto';S.font=allowedF.indexOf(d.font)>-1?d.font:DEFAULT_FONT;S.rad=String(Math.max(0,Math.min(80,Number(d.rad)||52)));S.fs=String(Math.max(12,Math.min(28,Number(d.fs)||17)));S.ts=String(Math.max(0.7,Math.min(1.5,Number(d.ts)||1)));S.endStyle=['classic','modern','minimal'].indexOf(d.endStyle)>-1?d.endStyle:'classic';S.v=(d.v&&typeof d.v==='object'&&!Array.isArray(d.v))?d.v:{};S.l=(d.l&&typeof d.l==='object'&&!Array.isArray(d.l))?d.l:{};S.x=Object.assign({intro:false,rec:false,chal:false},(d.x&&typeof d.x==='object'&&!Array.isArray(d.x))?d.x:{});S.at=Array.isArray(d.at)?d.at:null;S.vi=Array.isArray(d.vi)?d.vi:null;S.tb=(d.tb&&typeof d.tb==='object'&&!Array.isArray(d.tb))?d.tb:{};S.cf=(d.cf&&typeof d.cf==='object'&&!Array.isArray(d.cf))?d.cf:{};S.fo=(d.fo&&typeof d.fo==='object'&&!Array.isArray(d.fo))?d.fo:{};S.tplopts=(d.tplopts&&typeof d.tplopts==='object'&&!Array.isArray(d.tplopts))?d.tplopts:{};S.ht=(d.ht&&typeof d.ht==='object'&&!Array.isArray(d.ht))?d.ht:{};syncControls();applyLook();save();render();toast('تم استيراد النسخة بنجاح')}catch(err){toast('الملف غير صالح')}};r.readAsText(f)});

@@ -17,8 +17,8 @@ function appendEvidenceBlocks(ct,nf){
   if(tplOpt('sign',S.sign)){var sg=el('div','sg blk');[gl('اسم {doer}'),'التوقيع','الجهة المساندة','التوقيع'].forEach(function(h){sg.appendChild(el('div','h',h))});for(var i=0;i<4;i++)sg.appendChild(el('div'));ct.appendChild(sg)}
 }
 function appendEvidenceQr(parent){
-  if(!evidenceShowsQr()||!hasQrEvidence())return null;
-  var q=el('div','qrbox');q.id='qr';parent.appendChild(q);return q;
+  if(!evidenceShowsQr())return null;
+  var q=el('div','qrbox');q.id='qr';q.hidden=!hasQrEvidence();if(q.hidden)q.style.display='none';parent.appendChild(q);return q;
 }
 function evid(nf){
   var b=el('div','ct');appendEvidenceBlocks(b,nf);return b;

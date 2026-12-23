@@ -19,15 +19,32 @@ document.addEventListener('error',function(e){
 function gl(s){return s.replace(/\{(\w+)\}/g,function(_,k){return G[S.g][k]})}
 function get(k){return TOP.indexOf(k)>-1?S[k]:(S.v[k]||'')}
 function set(k,v){if(TOP.indexOf(k)>-1)S[k]=v;else S.v[k]=v}
+document.addEventListener('input',function(event){
+  var field=event.target;if(!field||!field.matches||!field.matches('[data-pagination-text-key][data-k]'))return;
+  var key=field.dataset.paginationTextKey,parts=[].slice.call(document.querySelectorAll('[data-pagination-text-key="'+key+'"][data-k="'+field.dataset.k+'"]'));
+  set(field.dataset.k,parts.map(function(part){return part.textContent||''}).join(''));
+  save();prog();schedule();if(field.dataset.k==='url')qr();
+});
 function L(n){if(!S.l[n]||!S.l[n].length)S.l[n]=[''];return S.l[n]}
 
 function ed(k,ph,cls){
   var e=el('span',cls||'');e.setAttribute('contenteditable','plaintext-only');e.spellcheck=false;e.dataset.k=k;e.dataset.ph=ph;e.textContent=get(k);
   e.addEventListener('input',function(){
-    set(k,e.textContent);
-    document.querySelectorAll('[data-k="'+k+'"]').forEach(function(o){if(o!==e)o.textContent=e.textContent});
+    if(e.dataset.paginationTextKey){
+      var parts=[].slice.call(document.querySelectorAll('[data-pagination-text-key="'+e.dataset.paginationTextKey+'"][data-k="'+k+'"]'));
+      set(k,parts.map(function(part){return part.textContent||''}).join(''));
+      save();prog();schedule();if(k==='url')qr();return;
+    }
+    var previousValue=get(k);set(k,e.textContent);
+    if(k==='url'&&previousValue!==get(k))invalidateQrImageForUrlChange();
+    document.querySelectorAll('[data-k="'+k+'"]').forEach(function(o){
+      if(o===e)return;
+      if(k==='school'&&e.closest('.ct')&&e.textContent.length>80&&o.closest('.pg .gov')){o.replaceWith(schoolHeaderReference());return}
+      o.textContent=e.textContent;
+    });
     save();prog();schedule();if(k==='url')qr();
   });
+  if(k==='school')e.addEventListener('blur',function(){if(e.textContent.length>80&&typeof compactLongSchoolHeader==='function')compactLongSchoolHeader()});
   return e;
 }
 

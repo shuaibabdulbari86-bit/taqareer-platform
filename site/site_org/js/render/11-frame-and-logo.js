@@ -14,9 +14,18 @@ var DECO={
  geo:'<svg class="dec" viewBox="0 0 210 297" preserveAspectRatio="none" aria-hidden="true"><polygon points="30,14 96,14 70,54 12,54" fill="#B8D8CE" opacity=".5"/><polygon points="12,12 58,12 46,32 12,32" style="fill:var(--hdr)"/><polygon points="12,38 36,38 28,54 12,54" style="fill:var(--hdr)"/><polygon points="198,246 150,285 198,285" fill="#B8D8CE" opacity=".55"/><polygon points="198,236 198,285 168,285" style="fill:var(--hdr)"/><polygon points="198,198 198,232 182,232" style="fill:var(--hdr)"/></svg>'};
 function scaleImg(f,mx){return new Promise(function(res){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var r=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){URL.revokeObjectURL(u);res(b||f)},f.type==='image/png'?'image/png':'image/jpeg',.9)};im.onerror=function(){URL.revokeObjectURL(u);res(f)};im.src=u})}
 function slg(){if(!S.slogo||!SL)return null;var d=el('div','slg'),i=new Image();i.src=SL;i.alt='شعار المدرسة';d.appendChild(i);return d}
+function schoolHeaderReference(){var ref=el('span','school-long-reference','اسم المدرسة في بيانات التقرير');ref.setAttribute('aria-label','اسم المدرسة مدرج كاملاً في بيانات التقرير');return ref}
+function compactLongSchoolHeader(){
+  if(String(S.school||'').length<=80||!document.querySelector('#stack .ct [data-k="school"]'))return;
+  [].slice.call(document.querySelectorAll('#stack .pg .gov [data-k="school"]')).forEach(function(field){field.replaceWith(schoolHeaderReference())});
+}
 function frame(id,inner,pill,g){
   var f=FR(),p=el('section','pg f-'+f),ft=el('div','ft'),h,L1=slg();p.id=id;if(g)p.dataset.g=g;
-  var se=function(){return ed('school','اسم المدرسة')},ee=function(){return ed('edu','الإدارة العامة للتعليم')};
+  var reportType=T[S.type],schoolIsInReport=!!(reportType&&reportType.f&&reportType.f.some(function(field){return field[0]==='school'}));
+  var se=function(){
+    if(schoolIsInReport&&String(S.school||'').length>80)return schoolHeaderReference();
+    return ed('school','اسم المدرسة')
+  },ee=function(){return ed('edu','الإدارة العامة للتعليم')};
   if(f==='slate'||f==='teal'||f==='card'){
     p.appendChild(el('div','tl'));
     h=el('div',f==='slate'?'hd':'th');h.appendChild(img('white'));h.appendChild(el('i','dv'));h.appendChild(gov(ee()));if(L1)h.appendChild(L1);p.appendChild(h);
