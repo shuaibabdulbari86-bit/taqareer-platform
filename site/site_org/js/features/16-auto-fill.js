@@ -14,10 +14,11 @@ function advanceAiReportEpoch(){aiReportEpoch++}
 function fillTargets(){var t=T[S.type],a=xsecs(t).slice();(EXTRA[S.type]||[]).forEach(function(e){if(!a.some(function(s){return s[0]===e[0]})&&e[0])a.push(e)});return a;}
 function captureAiReportIdentity(){return {epoch:aiReportEpoch,type:S.type,sections:S.l,values:S.v}}
 function isCurrentAiReport(identity){return !!identity&&identity.epoch===aiReportEpoch&&identity.type===S.type&&identity.sections===S.l&&identity.values===S.v}
-function resetTypeData(type){
+function resetTypeData(type,preserveShared){
+  var shared=preserveShared?{school:S.school||'',teacher:S.teacher||'',principal:S.principal||''}:null;
   advanceAiReportEpoch();
   S.v={};S.l={};S.cnt={};S.rec={};S.at=null;S.vi=null;S.tb={};S.cf={};S.fo={};S.ht={};S.autoDataDone=false;S.x={intro:false,rec:false,chal:false};delete S.libId;
-  S.school=S.teacher=S.principal=S.url='';
+  S.school=shared?shared.school:'';S.teacher=shared?shared.teacher:'';S.principal=shared?shared.principal:'';S.url='';
 }
 function fillTypeDefaults(){
   var t=T[S.type];if(!t)return;

@@ -70,7 +70,7 @@ function applyTemplateImmediately(k){
 }
 function confirmTemplateSelection(){
   var k=pendingTemplate||S.type,changed=S.type!==k,oldFrame=frameForTemplate(k),ready=pendingReadyDesign;
-  if(changed){resetEvidenceForNewReport();S.type=k;resetTypeData(k);fillTypeDefaults();$('#type').value=k;if($('#ftype'))$('#ftype').value=k;addRecent(k)}
+  if(changed){resetEvidenceForNewReport();S.type=k;resetTypeData(k,true);fillTypeDefaults();$('#type').value=k;if($('#ftype'))$('#ftype').value=k;addRecent(k)}
   if(pendingDesign&&(ready||pendingDesign!==(oldFrame||'auto')))tplSet('frame',pendingDesign);
   if(pendingAccent&&tplColor(pendingAccent))tplSet('accent',pendingAccent);
   save();render();syncTypeLabels();fRefresh();

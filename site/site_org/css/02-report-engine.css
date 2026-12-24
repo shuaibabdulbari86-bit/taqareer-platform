@@ -176,7 +176,7 @@ button,select{font:inherit;color:inherit}
 .qr-style-2 .qr-core{width:125px;height:125px}
 .qr-style-3 .qr-core{width:110px;height:110px}
 .qr-style-4 .qr-core{width:130px;height:130px}
-.qr-style-5{display:none!important}
+.qr-style-5 .qr-core{width:136px;height:136px}
 .qr-empty{padding:10px;font-size:12px;line-height:1.6;color:#7B8794;text-align:center}
 .qr-switch{position:absolute;top:-3px;left:50%;transform:translateX(-50%);z-index:4;width:34px;height:34px;border:1px solid #D5DEE2;border-radius:50%;background:#fff;color:#40505C;box-shadow:0 2px 6px rgba(0,0,0,.16);display:grid;place-items:center;padding:0;cursor:pointer;transition:background .15s,color .15s,transform .15s}
 .qr-switch svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -340,7 +340,11 @@ body:not([data-t=""]) .mp{display:none!important}
 .evh{position:absolute;left:0;right:0;bottom:-9px;height:9px;cursor:ns-resize;border-radius:4px}.evh:hover{background:#1F8FD0;opacity:.4}
 body.pv .evt,body.pv .evh,body.pv .fb,body.pv .rzh{display:none!important}
 body.pv .evph{color:transparent;pointer-events:none;border-style:solid}
-body.pv[data-evidence-mode="qr"] .photos,body.pv[data-evidence-mode="qr"] .evz{display:none!important}
+/* Evidence placeholders are editor affordances, never report evidence. */
+.evph{display:none!important}
+body[data-evidence-mode="qr"] .photos,body[data-evidence-mode="qr"] .evz{display:none!important}
+body[data-evidence-mode="photos"] .qrbox{display:none!important}
+body[data-evidence-mode="photos"] .evz[data-empty="true"]{display:none!important}
 /* fixed-size A4 viewport (WYSIWYG) */
 html,body,.vpw,.vp,.stack,.pg{overflow-anchor:none}
 .vpw{min-width:0;display:flex;justify-content:center}
@@ -426,7 +430,6 @@ html,body,.vpw,.vp,.stack,.pg{overflow-anchor:none}
 @media print{
   .vpw{display:block}.vp{width:auto!important;height:auto!important;position:static}.stack{position:static;transform:none!important;width:auto}
   .evt,.evh,.fb,.rzh{display:none!important}.evph{color:transparent;border-style:solid}.fi{outline:none!important;cursor:default}
-  body[data-evidence-mode="qr"] .photos,body[data-evidence-mode="qr"] .evz{display:none!important}
   .emb:not(.has){visibility:hidden}
   @page{size:A4;margin:0}
   html,body{margin:0;padding:0;background:#fff;height:auto;min-height:0}

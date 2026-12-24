@@ -200,6 +200,14 @@ function savePdfDirect(fromDialog){
       return value;
     }
     function preparePdfClone(doc){
+      var colorProperties=['color','backgroundColor','borderTopColor','borderRightColor','borderBottomColor','borderLeftColor','outlineColor','textDecorationColor','columnRuleColor','caretColor'];
+      [].slice.call(doc.querySelectorAll('#stack .pg *')).forEach(function(el){
+        var computed=doc.defaultView.getComputedStyle(el);
+        colorProperties.forEach(function(property){
+          var value=computed[property];
+          if(/color\(/i.test(value))el.style[property]=pdfColorFallback(doc,value);
+        });
+      });
       [].slice.call(doc.querySelectorAll('#stack .pg .pbar.lite')).forEach(function(bar){
         var color=doc.defaultView.getComputedStyle(bar).backgroundColor;
         if(/^color\(/i.test(color))bar.style.backgroundColor=pdfColorFallback(doc,color);
