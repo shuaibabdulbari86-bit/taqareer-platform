@@ -36,16 +36,16 @@ function invalidateQrImageForUrlChange(){
   if(QR_IMG){try{URL.revokeObjectURL(QR_IMG)}catch(e){}QR_IMG=null}
   if(S.qrImg){delete S.qrImg;if(typeof dbDel==='function')dbDel('qrimg')}
 }
-var QR_STYLE_COUNT=4;
+var QR_STYLE_COUNT=5;
 function qrStyleValue(){
   var style=Number(S.qrStyle);
   return style>=1&&style<=QR_STYLE_COUNT&&Math.floor(style)===style?style:1;
 }
 function qrDecoration(style){
-  return '<img class="qr-art" src="./assets/qr-design-'+style+'.png" alt="">';
+  return style===1?'':'<img class="qr-art" src="./assets/qr-design-'+(style-1)+'.png" alt="">';
 }
 function qrCanvas(model,style){
-  var n=model.getModuleCount(),pad=4,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),size=512,cell=size/(n+pad*2),colors=['#103d32','#5c9fa0','#91a0bd','#57a997'],eyeColors=['#103d32','#5c9fa0','#91a0bd','#0b9474'];
+  var n=model.getModuleCount(),pad=4,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),size=512,cell=size/(n+pad*2),colors=['#111111','#103d32','#5c9fa0','#91a0bd','#57a997'],eyeColors=['#111111','#103d32','#5c9fa0','#91a0bd','#0b9474'];
   canvas.width=size;canvas.height=size;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','رمز QR لرابط الشواهد');
   ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.fillStyle=colors[style-1];
   function draw(x,y,w,h,r){
@@ -53,14 +53,14 @@ function qrCanvas(model,style){
     ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fill();
   }
   var finder=function(r,c){return(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7)};
-  var inset=style===2?.09:style===4?.04:style===1?.025:0,radius=style===2?.44:style===4?.34:.2;
+  var inset=style===3?.09:style===5?.04:style===1?0:style===2?.025:0,radius=style===3?.44:style===5?.34:style===1?0:.2;
   for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(model.isDark(r,c)&&!finder(r,c)){
     var gap=cell*inset;draw((c+pad)*cell+gap,(r+pad)*cell+gap,cell-gap*2,cell-gap*2,cell*radius);
   }
   [[0,0],[n-7,0],[0,n-7]].forEach(function(p){
-    var x=(p[0]+pad)*cell,y=(p[1]+pad)*cell,eyeRadius=style===3?0:cell*.8;
-    draw(x,y,7*cell,7*cell,eyeRadius);ctx.fillStyle='#fff';draw(x+cell,y+cell,5*cell,5*cell,style===3?0:cell*.6);
-    ctx.fillStyle=eyeColors[style-1];draw(x+2*cell,y+2*cell,3*cell,3*cell,style===3?0:cell*.45);
+    var x=(p[0]+pad)*cell,y=(p[1]+pad)*cell,eyeRadius=(style===1||style===4)?0:cell*.8;
+    draw(x,y,7*cell,7*cell,eyeRadius);ctx.fillStyle='#fff';draw(x+cell,y+cell,5*cell,5*cell,(style===1||style===4)?0:cell*.6);
+    ctx.fillStyle=eyeColors[style-1];draw(x+2*cell,y+2*cell,3*cell,3*cell,(style===1||style===4)?0:cell*.45);
   });
   return canvas;
 }
@@ -69,7 +69,7 @@ function qr(){
   var u=safe(S.url),style=qrStyleValue(),wrap=el('div','qr-wrap'),design=el('div','qr-design qr-style-'+style),core=el('div','qr-core'),switcher=el('button','qr-switch');
   if(!hasQrEvidence()){q.hidden=true;q.style.display='none';return}
   S.qrStyle=style;
-  var qs=$('#qrStyle');if(qs)qs.value=String(style);
+  var qs=$('#qrStyle'),dqs=$('#dqQrStyle');if(qs)qs.value=String(style);if(dqs)dqs.value=String(style);
   q.setAttribute('role','group');q.setAttribute('aria-label','رمز QR للشواهد');
   q.onclick=function(e){if(e.target.closest&&e.target.closest('.qr-switch'))return;if(document.body.classList.contains('pv')){var u0=safe(S.url);if(u0&&u0.indexOf('https://taqareer-cloud.example/')===0&&EV_LAST.length){e.preventDefault();openEvGallery(EV_LAST);return}if(u0)return}e.preventDefault();qrOpen()};
   function makeQrCoreActionable(){core.setAttribute('role','button');core.setAttribute('tabindex','0');core.setAttribute('aria-label','اضغط لإضافة رابط أو صورة QR');core.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();qrOpen()}}}

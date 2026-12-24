@@ -51,6 +51,7 @@ function fiEl(k,i,box,size){
 }
 function evCanvas(){
   var wrap=el('div','evz'),bar=el('div','evt'),box=el('div','evbox');
+  wrap.dataset.empty=PK.length?'false':'true';
   var ad=el('button','add','+ إضافة شواهد');ad.type='button';ad.addEventListener('click',function(){qrOpen('inline')});
   var rs=el('button','add','↺ ترتيب تلقائي');rs.type='button';rs.addEventListener('click',function(){S.fiManual=false;autoLay();S.zh=null;save();render()});
   bar.appendChild(ad);bar.appendChild(rs);bar.appendChild(el('small','','اسحب الصورة لنقلها، واسحب النقطة الزرقاء لتغيير حجمها'));wrap.appendChild(bar);

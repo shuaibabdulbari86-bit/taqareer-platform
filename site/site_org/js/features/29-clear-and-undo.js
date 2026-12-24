@@ -6,16 +6,16 @@
    مع بقية ملفات js/ — ترتيب التحميل في index.html مهم.
    ============================================================ */
 
-var CF=['school','teacher','principal','url','qrStyle','v','l','cnt','at','vi','ht','autoDataDone'],lastSnap=null,lastPhotos=null;
-function snapState(){var o={};CF.forEach(function(k){o[k]=JSON.parse(JSON.stringify(S[k]))});return o}
-function applySnap(o){advanceAiReportEpoch();CF.forEach(function(k){S[k]=o[k]});$('#urlIn').value=S.url||'';save()}
+var CF=['school','teacher','principal','url','qrStyle','v','l','cnt','at','vi','ht','autoDataDone','fi','fiManual','zh'],lastSnap=null,lastPhotos=null;
+function snapState(){var o={};CF.forEach(function(k){if(typeof S[k]!=='undefined')o[k]=JSON.parse(JSON.stringify(S[k]))});return o}
+function applySnap(o){advanceAiReportEpoch();CF.forEach(function(k){if(Object.prototype.hasOwnProperty.call(o,k))S[k]=o[k];else delete S[k]});$('#urlIn').value=S.url||'';save()}
 $('#clear').addEventListener('click',function(){$('#dcPh').checked=false;$('#dlgClear').showModal()});
 $('#dcNo').addEventListener('click',function(){$('#dlgClear').close()});
 $('#dcOk').addEventListener('click',function(){
-  advanceAiReportEpoch();
+  hPush();advanceAiReportEpoch();
   lastSnap=snapState();S.autoDataDone=false;try{localStorage.setItem(KEY+'-undo',JSON.stringify({t:Date.now(),s:lastSnap}))}catch(e){}
   S.school=S.teacher=S.principal=S.url='';S.v={edu:'الإدارة العامة للتعليم',endmsg:'نسأل الله لنا ولكم التوفيق والسداد'};S.l={};S.cnt={};S.at=null;S.vi=null;lastPhotos=null;
-  if($('#dcPh').checked&&PK.length){lastPhotos={k:PK.slice(),b:PB.slice()};PK.forEach(function(k){dbDel(k)});P.forEach(function(u){URL.revokeObjectURL(u)});PK=[];PB=[];P=[]}
+  if($('#dcPh').checked&&PK.length){lastPhotos={k:PK.slice(),b:PB.slice()};/* Keep blobs so history and clear-undo can restore the image data. */P.forEach(function(u){URL.revokeObjectURL(u)});PK=[];PB=[];P=[];S.fi={};S.fiManual=false;S.zh=null}
   $('#urlIn').value='';$('#dlgClear').close();save();render();
   toastAct('تم مسح بيانات التقرير.','تراجع',undoClear,10000);
 });

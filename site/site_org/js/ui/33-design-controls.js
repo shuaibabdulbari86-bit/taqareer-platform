@@ -7,7 +7,8 @@
    ============================================================ */
 
 var ui=$('#urlIn');ui.value=S.url;ui.addEventListener('input',function(){var next=ui.value;if(next!==S.url)invalidateQrImageForUrlChange();S.url=next;save();qr();prog()});
-var qs=$('#qrStyle');if(qs){qs.value=String(S.qrStyle||1);qs.addEventListener('change',function(){S.qrStyle=qs.value;save();qr();})}
+var qs=$('#qrStyle');if(qs){qs.value=String(S.qrStyle||1);qs.addEventListener('change',function(){S.qrStyle=qs.value;if(dqs)dqs.value=qs.value;save();qr();})}
+var dqs=$('#dqQrStyle');if(dqs){dqs.value=String(S.qrStyle||1);dqs.addEventListener('change',function(){var n=Number(this.value);S.qrStyle=(n>=1&&n<=5&&Math.floor(n)===n)?String(n):'1';if(qs)qs.value=S.qrStyle;save();qr()})}
 function bindChk(id,key,sub){var c=$('#'+id);c.checked=sub?S.x[key]:(TYPE_PAGE_OPTIONS[key]?tplOpt(key,S[key]):S[key]);c.addEventListener('change',function(){if(sub)S.x[key]=c.checked;else if(TYPE_PAGE_OPTIONS[key])tplSet(key,c.checked);else S[key]=c.checked;save();render()})}
 bindChk('cvp','cvp');bindChk('evp','evp');bindChk('pn','pn');bindChk('endp','endp');bindChk('apprv','appr');bindChk('xi','intro',1);bindChk('xr','rec',1);bindChk('xc','chal',1);
 var evidenceModeControl=$('#evidenceMode');evidenceModeControl.value=S.evidenceMode;evidenceModeControl.addEventListener('change',function(){S.evidenceMode=['photos','qr','both'].indexOf(this.value)>-1?this.value:'both';save();render()});
