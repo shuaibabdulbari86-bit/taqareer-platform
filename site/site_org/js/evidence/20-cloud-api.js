@@ -6,7 +6,7 @@
    مع بقية ملفات js/ — ترتيب التحميل في index.html مهم.
    ============================================================ */
 
-var CLOUD_KEY=KEY+'-cloud',CLOUD_DEFAULT='https://starter-function-bv2x.fra.appwrite.run',CLOUD_OWNER_PREFIX=KEY+'-cloud-owner-',dqBlob=null,dqHas=false,dqModeVal='qr',EV_Q=[],EV_LAST=[],cloudMetaTimer=null,lastCloudMetaSignature='',evChoiceResolve=null,currentCloudEvidenceBytes=0,evUploadBusy=false,pendingCloudMetaSync=false;
+var CLOUD_KEY=KEY+'-cloud',CLOUD_DEFAULT='https://starter-function-bv2x.fra.appwrite.run',CLOUD_OWNER_PREFIX=KEY+'-cloud-owner-',dqBlob=null,dqHas=false,dqModeVal='qr',EV_Q=[],EV_LAST=[],cloudMetaTimer=null,lastCloudMetaSignature='',evChoiceResolve=null,currentCloudEvidenceBytes=0,currentCloudEvidenceCount=0,evUploadBusy=false,pendingCloudMetaSync=false;
 function getCloudUrl(){try{var v=localStorage.getItem(CLOUD_KEY);if(v&&/(workers\.dev|cloudflareworkers\.com)/i.test(v))v=CLOUD_DEFAULT;return (v===null?CLOUD_DEFAULT:v).trim().replace(/\/+$/,'')}catch(e){return CLOUD_DEFAULT}}
 function setCloudUrl(u){try{if(u)localStorage.setItem(CLOUD_KEY,u);else localStorage.removeItem(CLOUD_KEY)}catch(e){}}
 function normalizeCloudReportUrl(reportUrl,endpoint){

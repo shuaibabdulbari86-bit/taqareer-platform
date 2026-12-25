@@ -11,14 +11,17 @@ $('#evAppendChoice').addEventListener('click',function(){finishEvidenceChoice('a
 $('#evReplaceChoice').addEventListener('click',function(){finishEvidenceChoice('replace')});
 $('#evChoiceCancel').addEventListener('click',function(){finishEvidenceChoice('cancel')});
 $('#dqDeleteCurrent').addEventListener('click',function(){
-  var ep=getCloudUrl(),token=getCloudShareToken(S.url,ep),owner=token?getCloudOwnerToken(token):'';if(!token||!owner)return;
-  if(!confirm('سيتم حذف جميع الشواهد السابقة من هذا التقرير في التخزين السحابي. هل أنت متأكد؟'))return;
+  if(evUploadBusy)return;
+  var ep=getCloudUrl(),token=getCloudShareToken(S.url,ep),owner=token?getCloudOwnerToken(token):'';
+  if(!token){if(!PK.length)return;if(!confirm('سيتم حذف جميع الشواهد المحفوظة على هذا الجهاز من التقرير. هل تريد المتابعة؟'))return;clearLocalEvidence();render();loadCurrentCloudEvidence();toast('تم حذف مجموعة الشواهد المحلية');return;}
+  if(!owner)return;
+  if(!confirm('سيتم حذف جميع شواهد التقرير من Appwrite. لن تختفي من القائمة إلا بعد تأكيد حذف الملفات. هل تريد المتابعة؟'))return;
+  evUploadBusy=true;var btn=$('#dqDeleteCurrent');btn.disabled=true;$('#dqErr').hidden=true;
   fetch(ep+'/api/report/'+encodeURIComponent(token),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ownerToken:owner,action:'delete_all'})})
-    .then(function(r){return r.json().then(function(data){if(!r.ok)throw Error(data.error||'تعذّر الحذف');return data})})
-    .then(function(){
-      EV_LAST.forEach(function(x){if(x.thumb)try{URL.revokeObjectURL(x.thumb)}catch(e){}});EV_LAST=[];renderEvQueue();
-      loadCurrentCloudEvidence();toast('تم حذف الشواهد السابقة من التخزين السحابي');
-    }).catch(function(ex){toast(ex.message||'تعذّر حذف الشواهد')});
+    .then(function(r){return r.text().then(function(raw){var data={};try{data=JSON.parse(raw)}catch(e){}if(!r.ok)throw Error(data.error||'تعذّر الحذف من Appwrite.');return data})})
+    .then(function(d){if(!d||d.storageDeleted!==true||Number(d.cleanupPending)!==0||Number(d.files)!==0)throw Error('لم يؤكد الخادم حذف جميع الملفات من Appwrite؛ بقيت الشواهد ظاهرة.');clearLocalEvidence();EV_LAST.forEach(function(x){if(x.thumb)try{URL.revokeObjectURL(x.thumb)}catch(e){}});EV_LAST=[];renderEvQueue();render();loadCurrentCloudEvidence();toast('تم حذف مجموعة الشواهد بعد تأكيد Appwrite')})
+    .catch(function(ex){evidenceMutationError(ex.message||'تعذّر حذف المجموعة؛ بقيت الشواهد ظاهرة.')})
+    .finally(function(){evUploadBusy=false;btn.disabled=false});
 });
 $('#egClose').addEventListener('click',function(){$('#dlgEvGal').close()});
 $('#dqExpandBtn').addEventListener('click',function(){
@@ -43,13 +46,16 @@ $('#dqPreviewBtn').addEventListener('click',function(){openEvGallery()});
 $('#dqFile').addEventListener('change',function(){var f=this.files[0];if(!f)return;
   createImageBitmap(f).then(function(bm){var k=Math.min(1,360/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);c.toBlob(function(b){dqBlob=b||f;qrPrev()},'image/png')})
   .catch(function(){var e=$('#dqErr');e.textContent='تعذّرت قراءة الصورة. جرّب JPG أو PNG.';e.hidden=false})});
-function insertInlineFiles(items){
+function clearLocalEvidence(){hPush();var count=PK.length;/* Keep local blobs for undo history and saved reports that may reference their keys. */P.forEach(function(u){try{URL.revokeObjectURL(u)}catch(e){}});PK=[];PB=[];P=[];S.fi={};S.fiManual=false;S.zh=null;return count}
+function insertInlineFiles(items,replaceExisting){
   var fl=items.map(function(x){return x.file});
   return Promise.all(fl.map(shrink)).then(function(bs){
-    var writes=[];
-    bs.forEach(function(b,i){var k='p'+Date.now()+'-'+i;PK.push(k);PB.push(b);P.push(URL.createObjectURL(b));S.fi[k]=fiDef(PK.length-1);writes.push(dbSet(k,b))});
-    if(!S.fiManual)autoLay();save();render();
-    return Promise.all(writes).then(function(){toast('أُضيف '+bs.length+' من الشواهد داخل التقرير')}).catch(function(){toast('أُضيفت الشواهد للعرض، لكن تعذّر حفظها في تخزين المتصفح المحلي')});
+    var additions=bs.map(function(blob,i){return {key:'p'+Date.now()+'-'+i,blob:blob,url:URL.createObjectURL(blob),layout:fiDef(i,bs.length)}});
+    return Promise.all(additions.map(function(item){return dbSet(item.key,item.blob)})).then(function(){
+      if(replaceExisting)clearLocalEvidence();
+      additions.forEach(function(item){PK.push(item.key);PB.push(item.blob);P.push(item.url);S.fi[item.key]=item.layout});
+      if(!S.fiManual)autoLay();save();render();toast((replaceExisting?'تم استبدال الشواهد بـ ':'أُضيف ')+bs.length+' من الشواهد داخل التقرير');return true;
+    });
   });
 }
 function evidenceUploadError(kind,message,status){var err=new Error(message);err.uploadFailure=kind;if(status)err.status=status;return err}
@@ -78,7 +84,7 @@ function postEvidenceForm(ep,form,progressText,progressBar,totalFiles){
     try{xhr.send(form)}catch(e){reject(evidenceUploadError('network',e&&e.message||'تعذّر إرسال الطلب.'));}
   });
 }
-function uploadCloudFiles(items,uploadMode){
+function uploadCloudFiles(items,uploadMode,replaceFileId,expectedRemoved,keepOpen){
   var ep=getCloudUrl(),prog=$('#dqProg'),ptxt=$('#dqProgTxt'),pbar=$('#dqPbar'),err=$('#dqErr');
   clearTimeout(cloudMetaTimer);
   err.hidden=true;prog.hidden=false;pbar.style.width='18%';ptxt.textContent='جارٍ ضغط الصور وتجهيز الملفات…';
@@ -91,13 +97,15 @@ function uploadCloudFiles(items,uploadMode){
     fd.append('title',libTitle());fd.append('school',S.school||'');fd.append('type',S.type||'');fd.append('date',get('date')||'');
     var shareToken=getCloudShareToken(S.url,ep),ownerToken=shareToken?getCloudOwnerToken(shareToken):'';
     if(shareToken&&!ownerToken)throw new Error('تعذّر العثور على صلاحية تعديل هذا التقرير في هذا المتصفح. لا يمكن إضافة الشواهد القديمة من هذا الجهاز.');
-    if(shareToken){fd.append('shareToken',shareToken);fd.append('ownerToken',ownerToken);fd.append('uploadMode',uploadMode||'append')}
+    if(shareToken){fd.append('shareToken',shareToken);fd.append('ownerToken',ownerToken);fd.append('uploadMode',uploadMode||'append');if(replaceFileId)fd.append('replaceFileId',replaceFileId)}
     prepped.forEach(function(x){fd.append('files',x.blob,x.name||'file')});
     return postEvidenceForm(ep,fd,ptxt,pbar,prepped.length).then(function(data){
       if(!data||data.ok!==true||!data.url||!data.shareToken||Number(data.added)!==prepped.length)throw evidenceUploadError('response','لم يؤكد الخادم حفظ جميع الملفات المرسلة.');
       // Never switch an existing report to a newly-created link after an update.
       // This keeps every appended batch attached to the original QR/report.
       if(shareToken&&data.shareToken!==shareToken)throw new Error('لم يؤكد الخادم حفظ الشواهد داخل التقرير نفسه؛ احتفظنا بالرابط السابق ولم نغيّره.');
+      if(shareToken&&uploadMode==='replace_one'&&(!data.replacedOne||Number(data.deletedOld)!==1))throw evidenceUploadError('response','لم يؤكد الخادم حذف الشاهد القديم من Appwrite بعد استبداله.');
+      if(shareToken&&uploadMode==='replace'&&Number(data.deletedOld)!==Number(expectedRemoved))throw evidenceUploadError('response','لم يؤكد الخادم حذف جميع الشواهد السابقة من Appwrite.');
       if(data.shareToken&&data.ownerToken)saveCloudOwnerToken(data.shareToken,data.ownerToken);
       var uploadedBytes=prepped.reduce(function(sum,item){return sum+(Number(item.blob&&item.blob.size)||0)},0);
       currentCloudEvidenceBytes=(shareToken&&uploadMode==='append')?currentCloudEvidenceBytes+uploadedBytes:uploadedBytes;updateEvidenceTotal();
@@ -108,10 +116,12 @@ function uploadCloudFiles(items,uploadMode){
       var cleanShareUrl=normalizeCloudReportUrl(data.url,ep);
       S.url=cleanShareUrl;$('#urlIn').value=cleanShareUrl;delete S.qrImg;dbDel('qrimg');if(QR_IMG){URL.revokeObjectURL(QR_IMG);QR_IMG=null}
       save();render();
-      setTimeout(function(){prog.hidden=true;$('#dlgQr').close();toast('تم رفع '+prepped.length+' شواهد وتوليد باركود QR السحابي التفاعلي')},250);
+      setTimeout(function(){prog.hidden=true;if(!keepOpen)$('#dlgQr').close();toast('تم رفع '+prepped.length+' شواهد وتوليد باركود QR السحابي التفاعلي')},250);
+      return data;
     });
   }).catch(function(ex){
-    prog.hidden=true;err.textContent=evidenceUploadMessage(ex);err.hidden=false;
+    prog.hidden=true;
+    throw ex;
   });
 }
 $('#dqOk').addEventListener('click',function(){
@@ -122,11 +132,12 @@ $('#dqOk').addEventListener('click',function(){
     var finishUpload=function(){evUploadBusy=false;if(okBtn)okBtn.disabled=false;if(pendingCloudMetaSync){pendingCloudMetaSync=false;scheduleCloudMetadataSync()}};
     var batch=EV_Q.slice();
     if(dqModeVal==='inline'){
-      insertInlineFiles(batch).then(function(){EV_Q=[];renderEvQueue();$('#dlgQr').close()}).finally(finishUpload);
+      var localChoice=PK.length?chooseEvidenceMode(PK.length):Promise.resolve('append');
+      localChoice.then(function(mode){if(!mode||mode==='cancel')return false;return insertInlineFiles(batch,mode==='replace')}).then(function(done){if(done){EV_Q=[];renderEvQueue();$('#dlgQr').close()}}).catch(function(ex){e.textContent=ex.message||'تعذّر إدراج الشواهد';e.hidden=false}).finally(finishUpload);
     }else{
-      var shareToken=getCloudShareToken(S.url,getCloudUrl()),ownerToken=shareToken?getCloudOwnerToken(shareToken):'';
-      var choose=shareToken&&ownerToken?fetch(getCloudUrl()+'/api/report/'+encodeURIComponent(shareToken),{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('تعذّر قراءة الشواهد السابقة');return r.json()}).then(function(data){currentCloudEvidenceBytes=(data.files||[]).reduce(function(sum,file){return sum+(Number(file.size)||0)},0);updateEvidenceTotal();return data.files&&data.files.length?chooseEvidenceMode(data.files.length):'append'}):Promise.resolve('append');
-      choose.then(function(mode){if(!mode||mode==='cancel')return;return uploadCloudFiles(batch,mode).then(function(){if($('#dqErr').hidden){EV_Q=[];renderEvQueue()}})}).catch(function(ex){e.textContent=ex.message||'تعذّر قراءة الشواهد السابقة';e.hidden=false}).finally(finishUpload);
+      var shareToken=getCloudShareToken(S.url,getCloudUrl()),remoteCount=0;
+      var choose=shareToken?fetch(getCloudUrl()+'/api/report/'+encodeURIComponent(shareToken),{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('تعذّر قراءة الشواهد السابقة');return r.json()}).then(function(data){remoteCount=(data.files||[]).length;currentCloudEvidenceBytes=(data.files||[]).reduce(function(sum,file){return sum+(Number(file.size)||0)},0);updateEvidenceTotal();var priorCount=remoteCount+PK.length;return priorCount?chooseEvidenceMode(priorCount):'append'}):Promise.resolve(PK.length?chooseEvidenceMode(PK.length):'append');
+      choose.then(function(mode){if(!mode||mode==='cancel')return;var operation=shareToken&&mode==='replace'?'replace':'append';return uploadCloudFiles(batch,operation,null,remoteCount).then(function(data){if(!data)return;if(mode==='replace'&&PK.length)clearLocalEvidence();EV_Q=[];renderEvQueue();loadCurrentCloudEvidence()})}).catch(function(ex){e.textContent=ex.message||'تعذّر قراءة الشواهد السابقة';e.hidden=false}).finally(finishUpload);
     }
     return;
   }
@@ -158,15 +169,15 @@ $('#dqRm').addEventListener('click',function(){
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({ownerToken:owner,action:'delete_report'})
     }).then(function(r){
-      if(r.status===404)return {ok:true};
       return r.text().then(function(raw){
         var d={};try{d=JSON.parse(raw)}catch(e){d={error:raw||'تعذّر الحذف من التخزين السحابي'}};
         if(!r.ok)throw Error(d.error||('تعذّر الحذف ('+r.status+')'));
+        if(d.deletedReport!==true)throw Error('لم يؤكد الخادم حذف سجل التقرير من Appwrite؛ بقيت الشواهد ظاهرة.');
         return d;
       });
-    }).then(function(){
+    }).then(function(d){
       finishLocalClear();
-      toast('تمت إزالة الشواهد وحذفها من التخزين السحابي بالكامل');
+      toast(Number(d.cleanupPending)===0?'تمت إزالة الشواهد وحذفها من التخزين السحابي بالكامل':'حُذف سجل التقرير؛ بقيت '+Number(d.cleanupPending)+' ملفات يتعذّر تنظيفها الآن');
     }).catch(function(ex){
       err.textContent=(ex&&ex.message)||'تعذّر حذف الشواهد من التخزين السحابي.';
       err.hidden=false;
@@ -180,6 +191,7 @@ $('#dqRm').addEventListener('click',function(){
 });
 function photos(){
   document.querySelectorAll('.photos').forEach(function(x){x.remove()});
+  if(!evidenceShowsPhotos())return;
   var prev=$('.anc');if(!prev)return;
   for(var i=0;i<P.length;i+=6){var w=el('div','photos blk');P.slice(i,i+6).forEach(function(u,j){var idx=i+j,d=el('div','ph');d.appendChild(mediaNode(idx));var x=el('button','rm','×');x.type='button';x.setAttribute('aria-label','حذف الصورة');x.addEventListener('click',function(){rmPhoto(idx)});d.appendChild(x);w.appendChild(d)});prev.after(w);prev=w}
   schedule();

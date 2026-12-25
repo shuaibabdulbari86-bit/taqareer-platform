@@ -3,6 +3,6 @@
   "version": "1.2.0",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node src/main.js" },
+  "scripts": { "start": "node src/main.js", "test": "node --test" },
   "dependencies": { "node-appwrite": "32.5.0" }
 }

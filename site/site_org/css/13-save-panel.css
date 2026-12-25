@@ -4,7 +4,7 @@
    ملاحظة: ترتيب ملفات CSS مهم (الأحدث يتغلّب على الأقدم) — راجع index.html
    ============================================================ */
 /* ===== Save Panel UI for #dlgQr ===== */
-dialog.evdlg{width:min(640px,95vw)!important;max-height:88vh!important;padding:0!important;overflow:hidden!important;flex-direction:column;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+dialog.evdlg{width:min(640px,95vw)!important;height:min(88vh,760px)!important;height:min(88dvh,760px)!important;max-height:88vh!important;max-height:88dvh!important;padding:0!important;overflow:hidden!important;flex-direction:column;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
 dialog.evdlg[open]{display:flex}
 .sp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--panel);flex:none}
 .sp-head-l{display:flex;align-items:center;gap:10px;min-width:0}
@@ -24,7 +24,7 @@ dialog.evdlg.expanded .sp-expbtn .ms{transform:rotate(180deg)}
 .sp-drop .ev-drop-ic .i{width:20px;height:20px}
 .sp-drop b{font-size:13.5px;font-weight:600}
 .sp-drop small{font-size:11.5px}
-.sp-browser{display:none;grid-template-columns:156px minmax(0,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);min-height:220px}
+.sp-browser{display:none;grid-template-columns:156px minmax(0,1fr);grid-template-rows:minmax(0,1fr);flex:1 1 auto;min-height:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
 dialog.evdlg.expanded .sp-browser{display:grid}
 .sp-side{display:flex;flex-direction:column;gap:3px;padding:8px;border-inline-end:1px solid var(--line);background:color-mix(in srgb,var(--panel) 55%,var(--bg))}
 .sp-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--soft);font:500 12.5px var(--ui);text-align:right;cursor:pointer;transition:background .15s,color .15s}
@@ -32,7 +32,7 @@ dialog.evdlg.expanded .sp-browser{display:grid}
 .sp-nav.on{background:var(--teal);color:var(--btn-ink);font-weight:600}
 .sp-nav b{font-size:11px;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);color:inherit;font-weight:600}
 .sp-nav.on b{background:rgba(255,255,255,.2)}
-.sp-pane{padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;max-height:min(42vh,300px);overflow-y:auto;overscroll-behavior:contain}
+.sp-pane{padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .sp-pane[hidden]{display:none!important}
 .sp-list{display:flex;flex-direction:column;gap:5px}
 .sp-list .ev-item{padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
@@ -52,7 +52,7 @@ dialog.evdlg.expanded .sp-browser{display:grid}
 .sp-foot .dact .primary{background:var(--teal);color:var(--btn-ink);border-color:var(--teal)}
 @media (max-width:560px){
   .sp-row{grid-template-columns:1fr;gap:5px}
-  .sp-browser{grid-template-columns:1fr}
+  .sp-browser{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
   .sp-side{flex-direction:row;overflow-x:auto;border-inline-end:0;border-bottom:1px solid var(--line)}
   .sp-nav{width:auto;white-space:nowrap}
 }

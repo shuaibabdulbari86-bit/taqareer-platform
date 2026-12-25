@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { Client, ID, Storage } from 'node-appwrite';
 import { InputFile } from 'node-appwrite/file';
+import { deleteReportFromStorageSafely } from './report-delete.js';
 
 const PROJECT_ID = process.env.APPWRITE_PROJECT_ID || process.env.APPWRITE_FUNCTION_PROJECT_ID;
 const ENDPOINT = process.env.APPWRITE_ENDPOINT || process.env.APPWRITE_FUNCTION_API_ENDPOINT;
@@ -278,6 +279,40 @@ async function saveManifest(storage, token, manifest, previousBytes = null) {
   }
 }
 
+async function deleteEvidenceFilesWithRollback(storage, key, files, commit) {
+  const backups = await Promise.all(files.map(async (file) => ({ file, bytes: await downloadStoredFile(file.id, key) })));
+  if (backups.some((item) => !item.bytes)) throw new HttpError(502, 'تعذّر التحقق من نسخة إحدى الشواهد قبل حذفها.');
+  const deleted = [];
+  try {
+    for (const item of backups) {
+      try {
+        await storage.deleteFile({ bucketId: BUCKET_ID, fileId: item.file.id });
+        deleted.push(item);
+      } catch (error) {
+        // A connection can fail after Appwrite has completed the deletion.
+        // Check the file before deciding whether it needs rollback.
+        let stillStored;
+        try {
+          stillStored = await downloadStoredFile(item.file.id, key);
+        } catch {
+          deleted.push(item);
+          throw new Error('Could not verify a file after an uncertain Appwrite deletion.');
+        }
+        if (!stillStored) deleted.push(item);
+        throw error;
+      }
+    }
+    await commit();
+  } catch (error) {
+    const restored = await Promise.allSettled(deleted.map((item) =>
+      storage.createFile({ bucketId: BUCKET_ID, fileId: item.file.id, file: InputFile.fromBuffer(item.bytes, cleanName(item.file.name || 'evidence-file')) })
+    ));
+    if (restored.some((result) => result.status === 'rejected')) {
+      throw new HttpError(502, 'تعذّر تأكيد الحذف أو استعادة كل الشواهد؛ لم يُؤكَّد الحذف في المحرر. راجع التقرير قبل إعادة المحاولة.');
+    }
+    throw error;
+  }
+}
 async function handleReportUpdate(req, token) {
   const body = await readJsonBody(req);
   const { storage, key } = makeClient(req);
@@ -290,24 +325,51 @@ async function handleReportUpdate(req, token) {
   let removed = [];
   if (body.action === 'delete_report') {
     removed = manifest.files.slice();
-    const deleted = await Promise.allSettled(removed.map((file) => storage.deleteFile({ bucketId: BUCKET_ID, fileId: file.id })));
-    await storage.deleteFile({ bucketId: BUCKET_ID, fileId: manifestIdFor(token) });
-    return json({ ok: true, deletedReport: true, removed: removed.length, cleanupPending: deleted.filter((r) => r.status === 'rejected').length }, 200, req);
+    let cleanupPending;
+    try {
+      const manifestId = manifestIdFor(token);
+      const result = await deleteReportFromStorageSafely({
+        storage,
+        bucketId: BUCKET_ID,
+        manifestId,
+        key,
+        files: removed,
+        downloadStoredFile,
+      });
+      cleanupPending = result.cleanupPending;
+    } catch (error) {
+      return json({ error: error.message || 'تعذّر حذف التقرير من Appwrite.' }, error instanceof HttpError ? error.status : 502, req);
+    }
+    return json({ ok: true, deletedReport: true, removed: removed.length, cleanupPending, storageDeleted: cleanupPending === 0 }, 200, req);
   }
-  if (body.action === 'delete_all') {
-    removed = manifest.files.slice();
-    manifest.files = [];
-  } else {
-    manifest.title = cleanText(body.title, 140) || 'شواهد التقرير';
-    manifest.school = cleanText(body.school, 140);
-    manifest.type = cleanText(body.type, 100);
-    manifest.date = cleanText(body.date, 40);
+  if (body.action === 'delete_file' || body.action === 'delete_all') {
+    if (body.action === 'delete_file') {
+      const fileId = cleanText(body.fileId, 64);
+      const file = manifest.files.find((item) => item.id === fileId);
+      if (!file) return json({ error: 'الشاهد غير موجود.' }, 404, req);
+      removed = [file];
+      manifest.files = manifest.files.filter((item) => item.id !== fileId);
+    } else {
+      removed = manifest.files.slice();
+      manifest.files = [];
+    }
+    manifest.shareToken = token;
+    manifest.updatedAt = new Date().toISOString();
+    try {
+      await deleteEvidenceFilesWithRollback(storage, key, removed, () => saveManifest(storage, token, manifest, previousBytes));
+    } catch (error) {
+      return json({ error: error.message || 'تعذّر حذف الشواهد من التخزين السحابي.' }, error instanceof HttpError ? error.status : 502, req);
+    }
+    return json({ ok: true, files: manifest.files.length, removed: removed.length, cleanupPending: 0, storageDeleted: true, deletedFileId: removed.length === 1 ? removed[0].id : undefined, updatedAt: manifest.updatedAt }, 200, req);
   }
+  manifest.title = cleanText(body.title, 140) || 'شواهد التقرير';
+  manifest.school = cleanText(body.school, 140);
+  manifest.type = cleanText(body.type, 100);
+  manifest.date = cleanText(body.date, 40);
   manifest.shareToken = token;
   manifest.updatedAt = new Date().toISOString();
   await saveManifest(storage, token, manifest, previousBytes);
-  const deleted = await Promise.allSettled(removed.map((file) => storage.deleteFile({ bucketId: BUCKET_ID, fileId: file.id })));
-  return json({ ok: true, title: manifest.title, files: manifest.files.length, removed: removed.length, cleanupPending: deleted.filter((r) => r.status === 'rejected').length, updatedAt: manifest.updatedAt });
+  return json({ ok: true, title: manifest.title, files: manifest.files.length, removed: 0, cleanupPending: 0, updatedAt: manifest.updatedAt }, 200, req);
 }
 
 async function listBucketFiles(key, cursor = '') {
@@ -386,9 +448,19 @@ async function handleAdminMutation(req, manifestId, token = '') {
   let removed = [];
   if (action === 'delete_report') {
     removed = manifest.files.slice();
-    const deleted = await Promise.allSettled(removed.map((file) => storage.deleteFile({ bucketId: BUCKET_ID, fileId: file.id })));
-    await storage.deleteFile({ bucketId: BUCKET_ID, fileId: manifestId });
-    return json({ ok: true, deletedReport: true, removed: removed.length, cleanupPending: deleted.filter((r) => r.status === 'rejected').length });
+    try {
+      const result = await deleteReportFromStorageSafely({
+        storage,
+        bucketId: BUCKET_ID,
+        manifestId,
+        key,
+        files: removed,
+        downloadStoredFile,
+      });
+      return json({ ok: true, deletedReport: true, removed: removed.length, cleanupPending: result.cleanupPending });
+    } catch (error) {
+      return json({ error: error.message || 'تعذّر حذف التقرير الإداري من Appwrite.' }, error instanceof HttpError ? error.status : 502, req);
+    }
   }
 
   if (action === 'metadata') {
@@ -632,11 +704,12 @@ async function handleUpload(req, url, context) {
     manifest.updatedAt = new Date().toISOString();
     const firstOwnerToken = manifest.__newOwnerToken;
     delete manifest.__newOwnerToken;
-    await saveManifestById(storage, manifestId, manifest, previousManifestBytes);
     if (filesToDeleteAfterCommit.length) {
-      await Promise.allSettled(filesToDeleteAfterCommit.map((oldFile) =>
-        storage.deleteFile({ bucketId: BUCKET_ID, fileId: oldFile.id })
-      ));
+      await deleteEvidenceFilesWithRollback(storage, key, filesToDeleteAfterCommit, () =>
+        saveManifestById(storage, manifestId, manifest, previousManifestBytes)
+      );
+    } else {
+      await saveManifestById(storage, manifestId, manifest, previousManifestBytes);
     }
 
     const result = {
@@ -645,6 +718,8 @@ async function handleUpload(req, url, context) {
       added: incoming.length,
       appended: isUpdate && uploadMode === 'append',
       replaced: isUpdate && uploadMode === 'replace',
+      replacedOne: isUpdate && uploadMode === 'replace_one',
+      deletedOld: filesToDeleteAfterCommit.length,
     };
     if (shareToken) {
       result.url = `${publicOrigin(req, url)}/s/${shareToken}`;
