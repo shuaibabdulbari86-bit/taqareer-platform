@@ -55,7 +55,7 @@
   window.addEventListener('popstate',function(){if(editorActive)showHome()});
   var intent=window.REPORT_HOME_INTENT;
   if(intent){
-    try{history.replaceState(Object.assign({},history.state||{},{reportBuilderScreen:'home'}),'',location.pathname+location.hash)}catch(e){}
+    try{history.replaceState(Object.assign({},history.state||{},{reportBuilderScreen:'home'}),'',location.pathname+location.search+location.hash)}catch(e){}
     enterEditor();
     if(intent.plan)setTimeout(function(){window.openPlanTypeDialog(['خطة علاجية','خطة إثرائية','خطة علاجية وإثرائية'].filter(function(k){return !!window.REPORTS_EDITOR.T[k]}))},0);
   }
