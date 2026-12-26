@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
-import { Client, ID, Storage } from 'node-appwrite';
+import { Client, Storage } from 'node-appwrite';
 import { InputFile } from 'node-appwrite/file';
 import { deleteReportFromStorageSafely } from './report-delete.js';
+import { createTrackedFile, createUploadTracker } from './upload-rollback.js';
 
 const PROJECT_ID = process.env.APPWRITE_PROJECT_ID || process.env.APPWRITE_FUNCTION_PROJECT_ID;
 const ENDPOINT = process.env.APPWRITE_ENDPOINT || process.env.APPWRITE_FUNCTION_API_ENDPOINT;
@@ -148,6 +149,13 @@ function matchesMagicBytes(buf, ext) {
 
 function manifestIdFor(token) {
   return crypto.createHash('sha256').update(`reports-evidence:${token}`).digest('hex').slice(0, 32);
+}
+
+function evidenceFileId() {
+  // node-appwrite@32.5.0's ID.unique() is the `unique()` server sentinel; it
+  // does not give this function the final ID needed for an ambiguous rollback.
+  // A 32-character hexadecimal custom UID is within Appwrite's UID constraints.
+  return crypto.randomBytes(16).toString('hex');
 }
 
 function newSecret() {
@@ -621,7 +629,7 @@ async function handleUpload(req, url, context) {
     manifestId = manifestIdFor(shareToken);
   }
 
-  const createdFileIds = [];
+  const uploadTracker = createUploadTracker();
   try {
     const addedFiles = new Array(incoming.length);
     let nextIndex = 0;
@@ -643,13 +651,14 @@ async function handleUpload(req, url, context) {
             uploadFailure = new HttpError(400, `محتوى الملف ${name} لا يتطابق مع امتداده (.${ext}).`);
             return;
           }
-          const fileId = ID.unique();
-          await storage.createFile({
+          const fileId = evidenceFileId();
+          await createTrackedFile({
+            storage,
             bucketId: BUCKET_ID,
             fileId,
             file: InputFile.fromBuffer(buffer, name),
+            tracker: uploadTracker,
           });
-          createdFileIds.push(fileId);
           const detectedImgMime = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].includes(ext) ? detectRasterImageMime(buffer) : '';
           addedFiles[index] = {
             id: fileId,
@@ -728,15 +737,16 @@ async function handleUpload(req, url, context) {
     if (firstOwnerToken) result.ownerToken = firstOwnerToken;
     return json(result, 201, req);
   } catch (error) {
-    for (const fileId of createdFileIds) {
-      try { await storage.deleteFile({ bucketId: BUCKET_ID, fileId }); } catch { /* cleanup best effort */ }
-    }
-    context.error(`Evidence upload failed: ${error?.message || error}`);
+    const cleanup = await uploadTracker.cleanup(storage, BUCKET_ID);
+    const cleanupSummary = cleanup.outcomes.map(({ fileId, status }) => `${fileId}:${status}`).join(',');
+    context.error(`Evidence upload failed: ${error?.message || error}; cleanup=${cleanupSummary || 'none'}; cleanupPending=${cleanup.cleanupPending}`);
+    const cleanupPending = cleanup.cleanupPending;
+    const errorStatus = cleanupPending ? 502 : (error instanceof HttpError ? error.status : 500);
     if (error instanceof HttpError) {
-      return json({ error: error.message }, error.status, req);
+      return json({ error: error.message, cleanupPending }, errorStatus, req);
     }
     const message = String(error?.message || 'تعذّر رفع الملفات.');
-    return json({ error: message.includes('امتداد') || message.includes('حجم الملف') ? message : 'تعذّر رفع الشواهد إلى التخزين السحابي. راجع إعدادات التخزين وحاول مرة أخرى.' }, 500, req);
+    return json({ error: message.includes('امتداد') || message.includes('حجم الملف') ? message : 'تعذّر رفع الشواهد إلى التخزين السحابي. راجع إعدادات التخزين وحاول مرة أخرى.', cleanupPending }, errorStatus, req);
   }
 }
 
