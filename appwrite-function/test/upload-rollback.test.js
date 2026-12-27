@@ -4,13 +4,51 @@ import { createTrackedFile, createUploadTracker } from '../src/upload-rollback.j
 
 const bucketId = 'mock-bucket';
 
+test('missing cleanupJobStore prevents any direct rollback delete', async () => {
+  const calls = [];
+  const tracker = createUploadTracker();
+  tracker.trackAttempt('untracked-durable-delete');
+  await assert.rejects(() => tracker.cleanup({
+    async deleteFile(args) { calls.push(args); },
+  }, bucketId), /durable cleanup job/);
+  assert.deepEqual(calls, []);
+});
+
+function makeDurableTracker() {
+  let tracker;
+  const statuses = new Map();
+  const state = { jobId: 'upload-job', status: 'pending', targets: [] };
+  const jobStore = {
+    async loadJob() {
+      for (const fileId of tracker.attemptedFileIds()) {
+        if (!statuses.has(fileId)) statuses.set(fileId, 'pending');
+      }
+      state.targets = [...statuses].map(([id, status]) => ({ id, role: 'evidence', status }));
+      return state;
+    },
+    async record(_jobId, status, details = {}) {
+      state.status = status;
+      for (const result of details.results || []) {
+        if (statuses.has(result.fileId)) statuses.set(result.fileId, result.status);
+      }
+    },
+  };
+  tracker = createUploadTracker({
+    jobStore,
+    jobId: state.jobId,
+    ownershipVerifier: async () => ({ owned: true }),
+    absenceVerifier: async () => false,
+  });
+  return tracker;
+}
+
 function notFound() {
   return Object.assign(new Error('File not found'), { code: 404, type: 'storage_file_not_found' });
 }
 
 test('createFile failure before creation is classified as not-created', async () => {
   const calls = [];
-  const tracker = createUploadTracker();
+  const tracker = makeDurableTracker();
   const storage = {
     async createFile() { throw new Error('connection failed before create'); },
     async deleteFile(args) { calls.push(args); throw notFound(); },
@@ -26,7 +64,7 @@ test('createFile failure before creation is classified as not-created', async ()
 
 test('a file created before the response is lost is identified and cleaned', async () => {
   const files = new Set();
-  const tracker = createUploadTracker();
+  const tracker = makeDurableTracker();
   const storage = {
     async createFile({ fileId }) { files.add(fileId); throw new Error('connection reset after create'); },
     async deleteFile({ fileId }) { files.delete(fileId); },
@@ -42,7 +80,7 @@ test('a file created before the response is lost is identified and cleaned', asy
 
 test('rollback success after a lost response does not report pending cleanup', async () => {
   const deleted = [];
-  const tracker = createUploadTracker();
+  const tracker = makeDurableTracker();
   const storage = {
     async createFile() { throw new Error('lost response'); },
     async deleteFile({ fileId }) { deleted.push(fileId); },
@@ -56,7 +94,7 @@ test('rollback success after a lost response does not report pending cleanup', a
 });
 
 test('rollback failure is exposed as cleanupPending', async () => {
-  const tracker = createUploadTracker();
+  const tracker = makeDurableTracker();
   const storage = {
     async createFile({ fileId }) { throw Object.assign(new Error(`lost response for ${fileId}`), { code: 500 }); },
     async deleteFile() { throw Object.assign(new Error('delete unavailable'), { code: 503 }); },
@@ -71,7 +109,7 @@ test('rollback failure is exposed as cleanupPending', async () => {
 });
 
 test('SDK 404 means the file needs no cleanup', async () => {
-  const tracker = createUploadTracker();
+  const tracker = makeDurableTracker();
   const storage = {
     async deleteFile() { throw notFound(); },
   };
@@ -85,7 +123,7 @@ test('SDK 404 means the file needs no cleanup', async () => {
 
 test('a 409 existing-file failure never deletes the colliding outside file', async () => {
   const deleteCalls = [];
-  const tracker = createUploadTracker();
+  const tracker = makeDurableTracker();
   const storage = {
     async createFile() { throw Object.assign(new Error('File already exists'), { code: 409 }); },
     async deleteFile({ fileId }) { deleteCalls.push(fileId); },
@@ -102,7 +140,7 @@ test('a 409 existing-file failure never deletes the colliding outside file', asy
 test('a second file failure rolls back the first successful file and the second attempt', async () => {
   const files = new Set();
   const deleteCalls = [];
-  const tracker = createUploadTracker();
+  const tracker = makeDurableTracker();
   const storage = {
     async createFile({ fileId }) {
       if (fileId === 'second') {
@@ -130,7 +168,7 @@ test('a second file failure rolls back the first successful file and the second 
 
 test('cleanup only addresses IDs owned by the current upload operation', async () => {
   const deleteCalls = [];
-  const tracker = createUploadTracker();
+  const tracker = makeDurableTracker();
   const storage = {
     async deleteFile({ fileId }) { deleteCalls.push(fileId); },
   };
@@ -145,7 +183,7 @@ test('cleanup only addresses IDs owned by the current upload operation', async (
 
 test('a failed create cannot add an incomplete file reference to the manifest', async () => {
   const manifestFiles = [];
-  const tracker = createUploadTracker();
+  const tracker = makeDurableTracker();
   const storage = {
     async createFile() { throw new Error('create failed'); },
     async deleteFile() { throw notFound(); },

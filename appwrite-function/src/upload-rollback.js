@@ -2,16 +2,21 @@
 // file. Keep the operation-local ownership ledger outside the SDK call so the
 // cleanup decision does not depend on receiving that response.
 
-export function isAppwriteNotFoundError(error) {
-  return Number(error?.code) === 404 || Number(error?.response?.code) === 404;
-}
+import {
+  CleanupJobRequiredError,
+  executeCleanupJob,
+  isAppwriteConflictError,
+  isAppwriteNotFoundError,
+} from './cleanup-jobs.js';
 
-function isAppwriteAlreadyExistsError(error) {
-  return Number(error?.code) === 409 || Number(error?.response?.code) === 409;
-}
+export { isAppwriteNotFoundError } from './cleanup-jobs.js';
 
-export function createUploadTracker() {
+export function createUploadTracker({ jobStore = null, jobId = '', fileIds = [], ownershipVerifier = null, absenceVerifier = null } = {}) {
   const attempts = new Map();
+  for (const fileId of fileIds) {
+    if (!fileId || typeof fileId !== 'string') throw new TypeError('A concrete file ID is required');
+    attempts.set(fileId, { state: 'pending' });
+  }
 
   return {
     trackAttempt(fileId) {
@@ -36,37 +41,50 @@ export function createUploadTracker() {
     },
 
     async cleanup(storage, bucketId) {
-      const outcomes = [];
-      const pendingFileIds = [];
-
-      for (const [fileId, attempt] of attempts) {
-        if (attempt.state === 'not-owned') {
-          outcomes.push({ fileId, status: 'not-created' });
-          continue;
-        }
-        try {
-          await storage.deleteFile({ bucketId, fileId });
-          outcomes.push({
-            fileId,
-            status: attempt.state === 'created' ? 'deleted' : 'created-response-lost',
-          });
-        } catch (error) {
-          if (isAppwriteNotFoundError(error)) {
-            outcomes.push({
-              fileId,
-              status: attempt.state === 'created' ? 'already-absent' : 'not-created',
-            });
-            continue;
+      if (!jobStore || !jobId) throw new CleanupJobRequiredError();
+      const targets = [...attempts.keys()].map((fileId) => ({ id: fileId, role: 'evidence' }));
+      const durable = await executeCleanupJob({
+        jobStore,
+        jobId,
+        targets,
+        verifyOwnership: async (target) => {
+          const attempt = attempts.get(target.id);
+          if (!attempt || attempt.state === 'not-owned') return { owned: false, notOwned: true };
+          if (typeof ownershipVerifier === 'function') return ownershipVerifier(target, attempt);
+          try {
+            await storage.getFile({ bucketId, fileId: target.id });
+            return { owned: true };
+          } catch (error) {
+            if (isAppwriteNotFoundError(error)) return { owned: false, absent: true };
+            throw error;
           }
-          pendingFileIds.push(fileId);
-          outcomes.push({ fileId, status: 'cleanup-failed' });
-        }
-      }
-
+        },
+        deleteTarget: (target) => storage.deleteFile({ bucketId, fileId: target.id }),
+        verifyAbsent: async (target) => {
+          if (typeof absenceVerifier === 'function') return absenceVerifier(target);
+          try {
+            await storage.getFile({ bucketId, fileId: target.id });
+            return false;
+          } catch (error) {
+            if (isAppwriteNotFoundError(error)) return true;
+            throw error;
+          }
+        },
+      });
+      const outcomes = durable.results.map((result) => ({
+        fileId: result.fileId,
+        status: result.status === 'absent'
+          ? (attempts.get(result.fileId)?.state === 'pending' ? 'not-created' : 'already-absent')
+          : result.status === 'notOwned' ? 'not-created'
+            : result.status === 'deleted' && attempts.get(result.fileId)?.state === 'pending' ? 'created-response-lost'
+              : result.status === 'failed' ? 'cleanup-failed' : result.status,
+      }));
       return {
         outcomes,
-        pendingFileIds,
-        cleanupPending: pendingFileIds.length,
+        pendingFileIds: durable.results.filter((result) => result.status === 'failed' || result.status === 'blocked' || result.status === 'notOwned').map((result) => result.fileId),
+        cleanupPending: durable.cleanupPending,
+        jobId,
+        status: durable.status,
       };
     },
   };
@@ -83,7 +101,7 @@ export async function createTrackedFile({ storage, bucketId, fileId, file, track
   } catch (error) {
     // A 409 proves this concrete ID was already owned before this attempt;
     // deleting it would violate the operation-local ownership boundary.
-    if (isAppwriteAlreadyExistsError(error)) tracker.markNotOwned(fileId);
+    if (isAppwriteConflictError(error)) tracker.markNotOwned(fileId);
     throw error;
   }
 }

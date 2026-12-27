@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { Client, Storage } from 'node-appwrite';
 import { InputFile } from 'node-appwrite/file';
+import { createCleanupJobStore, executeCleanupJob, isAppwriteNotFoundError } from './cleanup-jobs.js';
 import { deleteReportFromStorageSafely } from './report-delete.js';
 import { createTrackedFile, createUploadTracker } from './upload-rollback.js';
 
@@ -151,6 +152,14 @@ function manifestIdFor(token) {
   return crypto.createHash('sha256').update(`reports-evidence:${token}`).digest('hex').slice(0, 32);
 }
 
+function manifestAuxiliaryId(kind, manifestId) {
+  return crypto.createHash('sha256').update(`reports-evidence:manifest:${kind}:${manifestId}`).digest('hex').slice(0, 32);
+}
+
+function manifestAuxiliaryName(kind, manifestId) {
+  return `report-${manifestId.slice(0, 8)}-manifest.${kind}.json`;
+}
+
 function evidenceFileId() {
   // node-appwrite@32.5.0's ID.unique() is the `unique()` server sentinel; it
   // does not give this function the final ID needed for an ambiguous rollback.
@@ -216,9 +225,339 @@ async function downloadStoredFile(fileId, key) {
   return Buffer.from(await result.arrayBuffer());
 }
 
-async function readManifestWithBytes(token, key) {
+function createDurableCleanupStore(storage, key) {
+  return createCleanupJobStore({
+    storage,
+    bucketId: BUCKET_ID,
+    inputFile: (bytes, name) => InputFile.fromBuffer(bytes, name),
+    readEventFile: (fileId) => downloadStoredFile(fileId, key),
+  });
+}
+
+async function listManifestReferences(storage, key, { strict = false } = {}) {
+  const references = [];
+  let offset = 0;
+  let seenFiles = 0;
+  while (true) {
+    const page = await storage.listFiles({ bucketId: BUCKET_ID, search: 'manifest', limit: 100, offset });
+    const pageFiles = Array.isArray(page) ? page : (page?.files || []);
+    seenFiles += pageFiles.length;
+    for (const file of pageFiles) {
+      if (!/-manifest\.json$/i.test(file.name || '')) continue;
+      const manifestId = file.$id || file.id;
+      await recoverManifestReplacement(storage, manifestId, key);
+      const bytes = await downloadStoredFile(manifestId, key);
+      if (!bytes) {
+        if (strict) {
+          throw new Error(`Could not read manifest ${manifestId} during cleanup ownership verification`);
+        }
+        continue;
+      }
+      try {
+        const manifest = JSON.parse(bytes.toString('utf8'));
+        if (manifest?.version === 1 && Array.isArray(manifest.files)) {
+          references.push({ manifestId, files: manifest.files });
+        }
+      } catch (error) {
+        const readError = new Error(`Could not parse manifest ${manifestId} during cleanup ownership verification`);
+        readError.cause = error;
+        throw readError;
+      }
+    }
+    const total = Number(page?.total);
+    if (!pageFiles.length || (Number.isFinite(total) && seenFiles >= total) || pageFiles.length < 100) break;
+    offset += pageFiles.length;
+  }
+  return references;
+}
+
+async function readLatestCleanupManifest(storage, key, manifestId) {
+  if (!/^[a-f0-9]{32}$/.test(String(manifestId || ''))) {
+    throw new Error('Cleanup Job has no valid original report manifest binding');
+  }
+  await recoverManifestReplacement(storage, manifestId, key);
+  try {
+    await storage.getFile({ bucketId: BUCKET_ID, fileId: manifestId });
+  } catch (error) {
+    if (isAppwriteNotFoundError(error)) return { exists: false, manifest: null };
+    throw error;
+  }
+  const bytes = await downloadStoredFile(manifestId, key);
+  if (!bytes) throw new Error(`Could not read original report manifest ${manifestId}`);
+  let manifest;
+  try {
+    manifest = JSON.parse(bytes.toString('utf8'));
+  } catch (error) {
+    const readError = new Error(`Could not parse original report manifest ${manifestId}`);
+    readError.cause = error;
+    throw readError;
+  }
+  if (!manifest || manifest.version !== 1 || !Array.isArray(manifest.files)) {
+    throw new Error(`Original report manifest ${manifestId} is invalid`);
+  }
+  return { exists: true, manifest };
+}
+
+function reportCleanupOwnership({ storage, key, manifestId, files }) {
+  const expectedEvidenceIds = new Set(files.map((file) => file.id));
+  return async (target, jobState = null) => {
+    if (jobState) {
+      const jobTarget = jobState.targets?.find((item) => item.id === target.id);
+      if (!jobTarget || jobTarget.ownership?.reportId !== manifestId) return { owned: false, notOwned: true };
+    }
+    try {
+      await storage.getFile({ bucketId: BUCKET_ID, fileId: target.id });
+    } catch (error) {
+      if (isAppwriteNotFoundError(error)) return { owned: false, absent: true };
+      throw error;
+    }
+    if (target.role === 'manifest') return { owned: target.id === manifestId };
+    if (!expectedEvidenceIds.has(target.id)) return { owned: false, notOwned: true };
+    // Re-read all manifests for the final ownership decision. A scan from an
+    // earlier preflight is not evidence for a destructive operation.
+    const references = await listManifestReferences(storage, key);
+    const shared = references.some((reference) => reference.manifestId !== manifestId
+      && reference.files.some((file) => file.id === target.id));
+    return shared ? { owned: false, notOwned: true } : { owned: true };
+  };
+}
+
+function savedCleanupOwnership({ storage, key }) {
+  return async (target, jobState) => {
+    const jobTarget = jobState?.targets?.find((item) => item.id === target.id);
+    if (!jobTarget || !jobTarget.ownership || jobTarget.ownership.reportId !== jobState.reportId
+      || jobTarget.cleanupJobId !== jobState.jobId
+      || jobTarget.originalReportId !== jobState.reportId
+      || jobTarget.originalManifestId !== jobState.manifestId) {
+      return { owned: false, notOwned: true };
+    }
+    try {
+      await storage.getFile({ bucketId: BUCKET_ID, fileId: target.id });
+    } catch (error) {
+      if (isAppwriteNotFoundError(error)) return { owned: false, absent: true };
+      throw error;
+    }
+    if (target.role === 'manifest') {
+      return { owned: target.id === jobState.manifestId && jobTarget.ownership.ownerType === 'report-manifest' };
+    }
+    if (jobState.operation === 'upload-rollback') {
+      if (jobTarget.cleanupOperation !== 'upload-rollback'
+        || jobTarget.ownership.ownerType !== 'upload-operation') {
+        return { owned: false, blocked: true, error: new Error('Upload rollback target binding is invalid') };
+      }
+      try {
+        const latest = await readLatestCleanupManifest(storage, key, jobState.manifestId);
+        const references = await listManifestReferences(storage, key, { strict: true });
+        const referencedByLatest = latest.manifest?.files.some((file) => file.id === target.id) || false;
+        const referencedByAnyReport = references.some((reference) =>
+          reference.files.some((file) => file.id === target.id));
+        if (referencedByLatest || referencedByAnyReport) {
+          return {
+            owned: false,
+            preserved: true,
+            result: { reason: 'manifest-reference', reportId: jobState.reportId },
+          };
+        }
+        return { owned: true };
+      } catch (error) {
+        return { owned: false, blocked: true, error };
+      }
+    }
+    if (!jobState.operation?.includes('report') && jobState.operation !== 'replace-old-files-cleanup') {
+      return { owned: false, notOwned: true };
+    }
+    // The deleted report's manifest may be gone. Only other currently stored
+    // manifests are consulted for sharing; the target list comes from the Job.
+    const references = await listManifestReferences(storage, key);
+    const shared = references.some((reference) => reference.manifestId !== jobState.manifestId
+      && reference.files.some((file) => file.id === target.id));
+    return shared ? { owned: false, notOwned: true } : { owned: true };
+  };
+}
+
+function cleanupAuthorizationAllowed(job, credential) {
+  if (isOwnerAdmin(credential)) return true;
+  const authorization = job?.authorization;
+  return authorization?.type === 'owner'
+    && typeof authorization.ownerHash === 'string'
+    && safeEqual(authorization.ownerHash, hashSecret(credential));
+}
+
+async function verifyCleanupTargetAbsent(storage, target) {
+  try {
+    await storage.getFile({ bucketId: BUCKET_ID, fileId: target.id });
+    return false;
+  } catch (error) {
+    if (isAppwriteNotFoundError(error)) return true;
+    throw error;
+  }
+}
+
+async function handleCleanupJobRetry(req, jobId) {
+  const body = await readJsonBody(req);
+  if (Object.prototype.hasOwnProperty.call(body, 'fileIds') || Object.prototype.hasOwnProperty.call(body, 'targets')) {
+    return json({ error: 'لا يمكن تحديد ملفات أو أهداف الاستعادة من الطلب.' }, 400, req);
+  }
+  const credential = cleanText(body.ownerToken || body.adminToken, 120);
+  const { storage, key } = makeClient(req);
+  const cleanupStore = createDurableCleanupStore(storage, key);
+  let job;
+  try {
+    job = await cleanupStore.loadJob(jobId);
+  } catch (error) {
+    return json({ error: error.message || 'تعذّر قراءة سجل عملية التنظيف.', cleanupJobId: jobId }, 502, req);
+  }
+  if (!job) return json({ error: 'cleanup_job_not_found' }, 404, req);
+  if (!cleanupAuthorizationAllowed(job, credential)) {
+    return json({ error: 'غير مخول لاستعادة عملية التنظيف.' }, 403, req);
+  }
+  try {
+    const result = await executeCleanupJob({
+      jobStore: cleanupStore,
+      jobId,
+      // Targets are deliberately omitted: executeCleanupJob uses only the
+      // immutable target snapshot restored from this Job.
+      blockOnUnowned: true,
+      reconcileBeforeDelete: true,
+      verifyOwnership: savedCleanupOwnership({ storage, key }),
+      deleteTarget: (target) => storage.deleteFile({ bucketId: BUCKET_ID, fileId: target.id }),
+      verifyAbsent: (target) => verifyCleanupTargetAbsent(storage, target),
+    });
+    return json({ ok: true, cleanupJobId: jobId, ...cleanupResultSummary(result), status: result.status }, 200, req);
+  } catch (error) {
+    return json({
+      error: error.message || 'تعذّرت استعادة عملية التنظيف.',
+      cleanupJobId: jobId,
+      retryable: true,
+    }, error instanceof HttpError ? error.status : 502, req);
+  }
+}
+
+async function readStorageBytes(storage, fileId, key) {
+  if (key) return downloadStoredFile(fileId, key);
+  if (typeof storage?.getFileDownload !== 'function') return null;
+  try {
+    return Buffer.from(await storage.getFileDownload({ bucketId: BUCKET_ID, fileId }));
+  } catch (error) {
+    if (isAppwriteNotFoundError(error)) return null;
+    throw error;
+  }
+}
+
+function equalBytes(left, right) {
+  return Buffer.isBuffer(left) && Buffer.isBuffer(right) && left.equals(right);
+}
+
+function manifestSha(bytes) {
+  return crypto.createHash('sha256').update(bytes).digest('hex');
+}
+
+function validManifestBytes(bytes) {
+  if (!bytes) return false;
+  try {
+    const parsed = JSON.parse(bytes.toString('utf8'));
+    return parsed?.version === 1 && Array.isArray(parsed.files);
+  } catch {
+    return false;
+  }
+}
+
+async function deleteManifestAuxiliary(storage, fileId) {
+  try {
+    await storage.deleteFile({ bucketId: BUCKET_ID, fileId });
+  } catch (error) {
+    if (!isAppwriteNotFoundError(error)) return;
+  }
+}
+
+async function putVerifiedManifestFile(storage, fileId, bytes, name, key) {
+  const existing = await readStorageBytes(storage, fileId, key);
+  if (existing) {
+    if (equalBytes(existing, bytes)) return;
+    throw new Error(`Manifest protocol file ${fileId} contains unexpected content`);
+  }
+  let createError = null;
+  try {
+    await storage.createFile({ bucketId: BUCKET_ID, fileId, file: InputFile.fromBuffer(bytes, name) });
+  } catch (error) {
+    createError = error;
+  }
+  const stored = await readStorageBytes(storage, fileId, key);
+  if (equalBytes(stored, bytes)) return;
+  throw createError || new Error(`Manifest protocol file ${fileId} could not be verified`);
+}
+
+async function recoverManifestReplacement(storage, manifestId, key) {
+  if (!storage) return null;
+  const backupId = manifestAuxiliaryId('backup', manifestId);
+  const candidateId = manifestAuxiliaryId('candidate', manifestId);
+  const markerId = manifestAuxiliaryId('marker', manifestId);
+  const canonical = await readStorageBytes(storage, manifestId, key);
+  const backup = await readStorageBytes(storage, backupId, key);
+  const candidate = await readStorageBytes(storage, candidateId, key);
+  const markerBytes = await readStorageBytes(storage, markerId, key);
+
+  if (!markerBytes) {
+    if (canonical) {
+      // An orphaned candidate/backup means the process stopped before the
+      // protocol marker was durable. The canonical manifest is still the
+      // authoritative version, so remove only the protocol artifacts.
+      await deleteManifestAuxiliary(storage, backupId);
+      await deleteManifestAuxiliary(storage, candidateId);
+      return canonical;
+    }
+    if (validManifestBytes(candidate)) {
+      await putVerifiedManifestFile(storage, manifestId, candidate, `report-${manifestId.slice(0, 8)}-manifest.json`, key);
+      await deleteManifestAuxiliary(storage, backupId);
+      await deleteManifestAuxiliary(storage, candidateId);
+      return candidate;
+    }
+    if (validManifestBytes(backup)) {
+      await putVerifiedManifestFile(storage, manifestId, backup, `report-${manifestId.slice(0, 8)}-manifest.json`, key);
+      await deleteManifestAuxiliary(storage, backupId);
+      return backup;
+    }
+    return null;
+  }
+
+  let marker;
+  try { marker = JSON.parse(markerBytes.toString('utf8')); } catch { throw new Error(`Manifest replacement marker ${markerId} is invalid`); }
+  if (marker?.manifestId !== manifestId || !marker.previousSha256 || !marker.nextSha256) {
+    throw new Error(`Manifest replacement marker ${markerId} is invalid`);
+  }
+  const previousValid = validManifestBytes(backup) && manifestSha(backup) === marker.previousSha256;
+  const nextValid = validManifestBytes(candidate) && manifestSha(candidate) === marker.nextSha256;
+  if (!previousValid && !nextValid) throw new Error(`Manifest replacement ${manifestId} has no recoverable version`);
+
+  if (canonical && manifestSha(canonical) === marker.nextSha256) {
+    await deleteManifestAuxiliary(storage, backupId);
+    await deleteManifestAuxiliary(storage, candidateId);
+    await deleteManifestAuxiliary(storage, markerId);
+    return canonical;
+  }
+  if (nextValid) {
+    if (canonical) await deleteManifestAuxiliary(storage, manifestId);
+    await putVerifiedManifestFile(storage, manifestId, candidate, `report-${manifestId.slice(0, 8)}-manifest.json`, key);
+    const verified = await readStorageBytes(storage, manifestId, key);
+    if (!equalBytes(verified, candidate)) throw new Error(`Manifest replacement ${manifestId} could not verify its new canonical version`);
+    await deleteManifestAuxiliary(storage, backupId);
+    await deleteManifestAuxiliary(storage, candidateId);
+    await deleteManifestAuxiliary(storage, markerId);
+    return verified;
+  }
+  if (!canonical) {
+    await putVerifiedManifestFile(storage, manifestId, backup, `report-${manifestId.slice(0, 8)}-manifest.json`, key);
+    await deleteManifestAuxiliary(storage, markerId);
+    return backup;
+  }
+  throw new Error(`Manifest replacement ${manifestId} is inconsistent and was not changed`);
+}
+
+async function readManifestWithBytes(token, key, storage = null) {
+  const manifestId = manifestIdFor(token);
+  if (storage) await recoverManifestReplacement(storage, manifestId, key);
   if (!/^[A-Za-z0-9_-]{40,50}$/.test(token)) return null;
-  const bytes = await downloadStoredFile(manifestIdFor(token), key);
+  const bytes = await downloadStoredFile(manifestId, key);
   if (!bytes) return null;
   let manifest;
   try { manifest = JSON.parse(bytes.toString('utf8')); } catch { return null; }
@@ -227,15 +566,16 @@ async function readManifestWithBytes(token, key) {
   return { manifest, bytes };
 }
 
-async function readManifest(token, key) {
-  const loaded = await readManifestWithBytes(token, key);
+async function readManifest(token, key, storage = null) {
+  const loaded = await readManifestWithBytes(token, key, storage);
   return loaded ? loaded.manifest : null;
 }
 
 // Admin-only access to legacy manifests whose original share token was not stored in the manifest.
 // The 32-character manifest ID is never exposed by the public routes; every use is guarded by OWNER_ADMIN_TOKEN.
-async function readManifestByIdWithBytes(manifestId, key) {
+async function readManifestByIdWithBytes(manifestId, key, storage = null) {
   if (!/^[a-f0-9]{32}$/.test(String(manifestId || ''))) return null;
+  if (storage) await recoverManifestReplacement(storage, manifestId, key);
   const bytes = await downloadStoredFile(manifestId, key);
   if (!bytes) return null;
   let manifest;
@@ -245,56 +585,66 @@ async function readManifestByIdWithBytes(manifestId, key) {
   return { manifest, bytes };
 }
 
-async function readManifestById(manifestId, key) {
-  const loaded = await readManifestByIdWithBytes(manifestId, key);
+async function readManifestById(manifestId, key, storage = null) {
+  const loaded = await readManifestByIdWithBytes(manifestId, key, storage);
   return loaded ? loaded.manifest : null;
 }
 
-async function saveManifestById(storage, manifestId, manifest, previousBytes = null) {
+async function saveManifestById(storage, manifestId, manifest, previousBytes = null, key = '') {
   if (!/^[a-f0-9]{32}$/.test(String(manifestId || ''))) throw new Error('Invalid manifest identifier');
   const buffer = Buffer.from(JSON.stringify(manifest), 'utf8');
   const name = `report-${manifestId.slice(0, 8)}-manifest.json`;
-  if (previousBytes) {
+  await recoverManifestReplacement(storage, manifestId, key);
+  if (!previousBytes) {
+    await putVerifiedManifestFile(storage, manifestId, buffer, name, key);
+    return;
+  }
+  const current = await readStorageBytes(storage, manifestId, key);
+  if (!equalBytes(current, previousBytes)) throw new Error('Manifest changed before it could be safely replaced');
+  const backupId = manifestAuxiliaryId('backup', manifestId);
+  const candidateId = manifestAuxiliaryId('candidate', manifestId);
+  const markerId = manifestAuxiliaryId('marker', manifestId);
+  const marker = Buffer.from(JSON.stringify({
+    version: 1,
+    manifestId,
+    previousSha256: manifestSha(previousBytes),
+    nextSha256: manifestSha(buffer),
+  }), 'utf8');
+  await putVerifiedManifestFile(storage, backupId, previousBytes, manifestAuxiliaryName('backup', manifestId), key);
+  await putVerifiedManifestFile(storage, candidateId, buffer, manifestAuxiliaryName('candidate', manifestId), key);
+  await putVerifiedManifestFile(storage, markerId, marker, manifestAuxiliaryName('marker', manifestId), key);
+  try {
     await storage.deleteFile({ bucketId: BUCKET_ID, fileId: manifestId });
-    try {
-      await storage.createFile({ bucketId: BUCKET_ID, fileId: manifestId, file: InputFile.fromBuffer(buffer, name) });
-    } catch (error) {
-      try { await storage.createFile({ bucketId: BUCKET_ID, fileId: manifestId, file: InputFile.fromBuffer(previousBytes, name) }); } catch { /* surfaced below */ }
-      throw error;
-    }
-  } else {
-    await storage.createFile({ bucketId: BUCKET_ID, fileId: manifestId, file: InputFile.fromBuffer(buffer, name) });
+  } catch (error) {
+    const recovered = await recoverManifestReplacement(storage, manifestId, key);
+    if (equalBytes(recovered, buffer)) return;
+    throw error;
   }
+  try {
+    await putVerifiedManifestFile(storage, manifestId, buffer, name, key);
+  } catch (error) {
+    await recoverManifestReplacement(storage, manifestId, key);
+    throw error;
+  }
+  const verified = await readStorageBytes(storage, manifestId, key);
+  if (!equalBytes(verified, buffer)) throw new Error('Manifest replacement was not verified after creation');
+  await deleteManifestAuxiliary(storage, backupId);
+  await deleteManifestAuxiliary(storage, candidateId);
+  await deleteManifestAuxiliary(storage, markerId);
 }
 
-async function saveManifest(storage, token, manifest, previousBytes = null) {
-  const fileId = manifestIdFor(token);
-  const buffer = Buffer.from(JSON.stringify(manifest), 'utf8');
-  const name = `report-${token.slice(0, 8)}-manifest.json`;
-  if (previousBytes) {
-    await storage.deleteFile({ bucketId: BUCKET_ID, fileId });
-    try {
-      await storage.createFile({ bucketId: BUCKET_ID, fileId, file: InputFile.fromBuffer(buffer, name) });
-    } catch (error) {
-      // Try to restore the previous manifest if replacement fails.
-      try {
-        await storage.createFile({ bucketId: BUCKET_ID, fileId, file: InputFile.fromBuffer(previousBytes, name) });
-      } catch { /* surfaced below; new evidence remains private in the bucket */ }
-      throw error;
-    }
-  } else {
-    await storage.createFile({ bucketId: BUCKET_ID, fileId, file: InputFile.fromBuffer(buffer, name) });
-  }
+async function saveManifest(storage, token, manifest, previousBytes = null, key = '') {
+  await saveManifestById(storage, manifestIdFor(token), manifest, previousBytes, key);
 }
 
-async function deleteEvidenceFilesWithRollback(storage, key, files, commit) {
+async function legacyRollbackHelperDisabled(storage, key, files, commit) {
   const backups = await Promise.all(files.map(async (file) => ({ file, bytes: await downloadStoredFile(file.id, key) })));
   if (backups.some((item) => !item.bytes)) throw new HttpError(502, 'تعذّر التحقق من نسخة إحدى الشواهد قبل حذفها.');
   const deleted = [];
   try {
     for (const item of backups) {
       try {
-        await storage.deleteFile({ bucketId: BUCKET_ID, fileId: item.file.id });
+        throw new Error('Legacy rollback deletion helper is disabled; use executeCleanupJob.');
         deleted.push(item);
       } catch (error) {
         // A connection can fail after Appwrite has completed the deletion.
@@ -321,10 +671,49 @@ async function deleteEvidenceFilesWithRollback(storage, key, files, commit) {
     throw error;
   }
 }
+
+function cleanupResultSummary(result) {
+  const results = result?.results || [];
+  const remainingFileIds = results
+    .filter((item) => ['failed', 'blocked', 'notOwned'].includes(item.status))
+    .map((item) => item.fileId);
+  return {
+    results,
+    remainingFileIds,
+    cleanupPending: result?.cleanupPending || 0,
+    storageDeleted: result?.status === 'completed' && remainingFileIds.length === 0,
+  };
+}
+
+async function verifyCleanupOwnershipBeforeManifestSave({ cleanupStore, cleanupJobId, files, verifyOwnership }) {
+  const results = [];
+  for (const file of files) {
+    let verification;
+    try {
+      verification = await verifyOwnership(file);
+    } catch (error) {
+      verification = { owned: false, blocked: true, error };
+    }
+    if (verification?.absent) {
+      results.push({ fileId: file.id, status: 'absent' });
+    } else if (!verification?.owned) {
+      results.push({ fileId: file.id, status: verification?.notOwned ? 'notOwned' : 'blocked' });
+    }
+  }
+  if (results.some((result) => result.status !== 'absent')) {
+    await cleanupStore.record(cleanupJobId, 'blocked', { results });
+    throw new HttpError(403, 'لا يحق لك حذف ملف لا يملكه هذا التقرير.');
+  }
+}
+
+async function verifyAbsentFromStorage(fileId, key) {
+  return !(await downloadStoredFile(fileId, key));
+}
+
 async function handleReportUpdate(req, token) {
   const body = await readJsonBody(req);
   const { storage, key } = makeClient(req);
-  const loaded = await readManifestWithBytes(token, key);
+  const loaded = await readManifestWithBytes(token, key, storage);
   const manifest = loaded ? loaded.manifest : null;
   if (!manifest || !body.ownerToken || !safeEqual(manifest.ownerHash, hashSecret(body.ownerToken))) {
     return json({ error: 'غير مصرح بتعديل هذا التقرير.' }, 403, req);
@@ -333,9 +722,22 @@ async function handleReportUpdate(req, token) {
   let removed = [];
   if (body.action === 'delete_report') {
     removed = manifest.files.slice();
-    let cleanupPending;
+    const manifestId = manifestIdFor(token);
+    const cleanupStore = createDurableCleanupStore(storage, key);
+    const cleanupFiles = [
+      { id: manifestId, role: 'manifest', name: `manifest-${manifestId}`, ownership: { ownerType: 'report-manifest', reportId: manifestId } },
+      ...removed.map((file) => ({ ...file, ownership: { ownerType: 'report', reportId: manifestId } })),
+    ];
+    let cleanupJob;
     try {
-      const manifestId = manifestIdFor(token);
+      cleanupJob = await cleanupStore.createJob({
+        operation: 'report-delete',
+        reportId: manifestId,
+        manifestId,
+        files: cleanupFiles,
+        ownership: { ownerType: 'report-manifest', reportId: manifestId },
+        authorization: { type: 'owner', ownerHash: manifest.ownerHash },
+      });
       const result = await deleteReportFromStorageSafely({
         storage,
         bucketId: BUCKET_ID,
@@ -343,12 +745,15 @@ async function handleReportUpdate(req, token) {
         key,
         files: removed,
         downloadStoredFile,
+        cleanupJobStore: cleanupStore,
+        cleanupJobId: cleanupJob.jobId,
+        verifyOwnership: reportCleanupOwnership({ storage, key, manifestId, files: removed }),
       });
-      cleanupPending = result.cleanupPending;
+      const summary = cleanupResultSummary(result);
+      return json({ ok: true, deletedReport: true, removed: removed.length, ...summary, cleanupJobId: cleanupJob.jobId }, 200, req);
     } catch (error) {
       return json({ error: error.message || 'تعذّر حذف التقرير من Appwrite.' }, error instanceof HttpError ? error.status : 502, req);
     }
-    return json({ ok: true, deletedReport: true, removed: removed.length, cleanupPending, storageDeleted: cleanupPending === 0 }, 200, req);
   }
   if (body.action === 'delete_file' || body.action === 'delete_all') {
     if (body.action === 'delete_file') {
@@ -364,11 +769,53 @@ async function handleReportUpdate(req, token) {
     manifest.shareToken = token;
     manifest.updatedAt = new Date().toISOString();
     try {
-      await deleteEvidenceFilesWithRollback(storage, key, removed, () => saveManifest(storage, token, manifest, previousBytes));
+      const manifestId = manifestIdFor(token);
+      const cleanupStore = createDurableCleanupStore(storage, key);
+      const cleanupJob = await cleanupStore.createJob({
+        operation: 'report-delete',
+        reportId: manifestId,
+        manifestId,
+        files: removed.map((file) => ({
+          id: file.id,
+          role: 'evidence',
+          name: file.name || 'evidence-file',
+          size: Number(file.size) || 0,
+          ownership: { ownerType: 'report', reportId: manifestId },
+        })),
+        ownership: { ownerType: 'report', reportId: manifestId },
+        authorization: { type: 'owner', ownerHash: manifest.ownerHash },
+      });
+      const verify = reportCleanupOwnership({ storage, key, manifestId, files: removed });
+      const targetMap = new Map();
+      for (const file of removed) {
+        targetMap.set(file.id, file);
+      }
+      await verifyCleanupOwnershipBeforeManifestSave({
+        cleanupStore,
+        cleanupJobId: cleanupJob.jobId,
+        files: removed.map((file) => ({ id: file.id, role: 'evidence' })),
+        verifyOwnership: verify,
+      });
+      await saveManifest(storage, token, manifest, previousBytes, key);
+      const cleanupResult = await executeCleanupJob({
+        jobStore: cleanupStore,
+        jobId: cleanupJob.jobId,
+        targets: removed.map((file) => ({ id: file.id, role: 'evidence' })),
+        blockOnUnowned: true,
+        verifyOwnership: async (target, state) => {
+          const file = targetMap.get(target.id);
+          if (!file) return { owned: false, notOwned: true };
+          return verify({ id: target.id, role: 'evidence' }, state);
+        },
+        deleteTarget: (target) => storage.deleteFile({ bucketId: BUCKET_ID, fileId: target.id }),
+        verifyAbsent: (target) => verifyAbsentFromStorage(target.id, key),
+      });
+      const summary = cleanupResultSummary(cleanupResult);
+      return json({ ok: true, files: manifest.files.length, removed: removed.length, ...summary, deletedFileId: removed.length === 1 ? removed[0].id : undefined, updatedAt: manifest.updatedAt, cleanupJobId: cleanupJob.jobId }, 200, req);
     } catch (error) {
+      if (error instanceof HttpError) throw error;
       return json({ error: error.message || 'تعذّر حذف الشواهد من التخزين السحابي.' }, error instanceof HttpError ? error.status : 502, req);
     }
-    return json({ ok: true, files: manifest.files.length, removed: removed.length, cleanupPending: 0, storageDeleted: true, deletedFileId: removed.length === 1 ? removed[0].id : undefined, updatedAt: manifest.updatedAt }, 200, req);
   }
   manifest.title = cleanText(body.title, 140) || 'شواهد التقرير';
   manifest.school = cleanText(body.school, 140);
@@ -376,7 +823,7 @@ async function handleReportUpdate(req, token) {
   manifest.date = cleanText(body.date, 40);
   manifest.shareToken = token;
   manifest.updatedAt = new Date().toISOString();
-  await saveManifest(storage, token, manifest, previousBytes);
+  await saveManifest(storage, token, manifest, previousBytes, key);
   return json({ ok: true, title: manifest.title, files: manifest.files.length, removed: 0, cleanupPending: 0, updatedAt: manifest.updatedAt }, 200, req);
 }
 
@@ -448,7 +895,7 @@ async function handleAdminMutation(req, manifestId, token = '') {
   if (!isOwnerAdmin(body.ownerToken)) return json({ error: 'بيانات دخول المالك غير صحيحة.' }, 403);
   if (!/^[a-f0-9]{32}$/.test(manifestId)) return json({ error: 'معرّف سجل التقرير غير صالح.' }, 400);
   const { storage, key } = makeClient(req);
-  const loaded = token ? await readManifestWithBytes(token, key) : await readManifestByIdWithBytes(manifestId, key);
+  const loaded = token ? await readManifestWithBytes(token, key, storage) : await readManifestByIdWithBytes(manifestId, key, storage);
   const manifest = loaded ? loaded.manifest : null;
   if (!manifest) return json({ error: 'التقرير غير موجود.' }, 404, req);
   const previousBytes = loaded.bytes;
@@ -456,7 +903,20 @@ async function handleAdminMutation(req, manifestId, token = '') {
   let removed = [];
   if (action === 'delete_report') {
     removed = manifest.files.slice();
+    const cleanupStore = createDurableCleanupStore(storage, key);
+    let cleanupJob;
     try {
+      cleanupJob = await cleanupStore.createJob({
+        operation: 'admin-report-delete',
+        reportId: manifestId,
+        manifestId,
+        files: [
+          { id: manifestId, role: 'manifest', name: `manifest-${manifestId}`, ownership: { ownerType: 'report-manifest', reportId: manifestId } },
+          ...removed.map((file) => ({ ...file, ownership: { ownerType: 'report', reportId: manifestId } })),
+        ],
+        ownership: { ownerType: 'report-manifest', reportId: manifestId },
+        authorization: { type: 'admin' },
+      });
       const result = await deleteReportFromStorageSafely({
         storage,
         bucketId: BUCKET_ID,
@@ -464,8 +924,12 @@ async function handleAdminMutation(req, manifestId, token = '') {
         key,
         files: removed,
         downloadStoredFile,
+        cleanupJobStore: cleanupStore,
+        cleanupJobId: cleanupJob.jobId,
+        verifyOwnership: reportCleanupOwnership({ storage, key, manifestId, files: removed }),
       });
-      return json({ ok: true, deletedReport: true, removed: removed.length, cleanupPending: result.cleanupPending });
+      const summary = cleanupResultSummary(result);
+      return json({ ok: true, deletedReport: true, removed: removed.length, ...summary, cleanupJobId: cleanupJob.jobId });
     } catch (error) {
       return json({ error: error.message || 'تعذّر حذف التقرير الإداري من Appwrite.' }, error instanceof HttpError ? error.status : 502, req);
     }
@@ -499,9 +963,56 @@ async function handleAdminMutation(req, manifestId, token = '') {
 
   if (token) manifest.shareToken = token;
   manifest.updatedAt = new Date().toISOString();
-  await saveManifestById(storage, manifestId, manifest, previousBytes);
-  const deleted = await Promise.allSettled(removed.map((file) => storage.deleteFile({ bucketId: BUCKET_ID, fileId: file.id })));
-  return json({ ok: true, files: manifest.files.length, removed: removed.length, cleanupPending: deleted.filter((r) => r.status === 'rejected').length, updatedAt: manifest.updatedAt });
+  if (action === 'metadata' || action === 'rename') {
+    await saveManifestById(storage, manifestId, manifest, previousBytes, key);
+    return json({ ok: true, files: manifest.files.length, removed: 0, cleanupPending: 0, updatedAt: manifest.updatedAt });
+  }
+  try {
+    const adminManifestId = manifestId;
+    const cleanupStore = createDurableCleanupStore(storage, key);
+    const cleanupJob = await cleanupStore.createJob({
+      operation: 'admin-report-delete-file',
+      reportId: adminManifestId,
+      manifestId: adminManifestId,
+      files: removed.map((file) => ({
+        id: file.id,
+        role: 'evidence',
+        name: file.name || 'evidence-file',
+        size: Number(file.size) || 0,
+        ownership: { ownerType: 'admin-report', reportId: adminManifestId },
+      })),
+      ownership: { ownerType: 'admin-report', reportId: adminManifestId },
+      authorization: { type: 'admin' },
+    });
+    const verify = reportCleanupOwnership({ storage, key, manifestId: adminManifestId, files: removed });
+    const targetMap = new Map();
+    for (const file of removed) targetMap.set(file.id, file);
+    await verifyCleanupOwnershipBeforeManifestSave({
+      cleanupStore,
+      cleanupJobId: cleanupJob.jobId,
+      files: removed.map((file) => ({ id: file.id, role: 'evidence' })),
+      verifyOwnership: verify,
+    });
+    await saveManifestById(storage, manifestId, manifest, previousBytes, key);
+    const cleanupResult = await executeCleanupJob({
+      jobStore: cleanupStore,
+      jobId: cleanupJob.jobId,
+      targets: removed.map((file) => ({ id: file.id, role: 'evidence' })),
+      blockOnUnowned: true,
+      verifyOwnership: async (target, state) => {
+        const file = targetMap.get(target.id);
+        if (!file) return { owned: false, notOwned: true };
+        return verify({ id: target.id, role: 'evidence' }, state);
+      },
+      deleteTarget: (target) => storage.deleteFile({ bucketId: BUCKET_ID, fileId: target.id }),
+      verifyAbsent: (target) => verifyAbsentFromStorage(target.id, key),
+    });
+    const summary = cleanupResultSummary(cleanupResult);
+    return json({ ok: true, files: manifest.files.length, removed: removed.length, ...summary, updatedAt: manifest.updatedAt, cleanupJobId: cleanupJob.jobId });
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    return json({ error: error.message || 'تعذّر حذف الشواهد من التخزين السحابي.' }, error instanceof HttpError ? error.status : 502, req);
+  }
 }
 
 async function handleAdminReport(req, token) {
@@ -584,7 +1095,7 @@ async function handleUpload(req, url, context) {
   if (adminManifestUpdate) {
     if (!/^[a-f0-9]{32}$/.test(manifestIdInput)) return json({ error: 'معرّف سجل التقرير غير صالح.' }, 400, req);
     manifestId = manifestIdInput;
-    const loaded = await readManifestByIdWithBytes(manifestId, key);
+    const loaded = await readManifestByIdWithBytes(manifestId, key, storage);
     if (!loaded) return json({ error: 'التقرير غير موجود.' }, 404, req);
     manifest = loaded.manifest;
     previousManifestBytes = loaded.bytes;
@@ -596,7 +1107,7 @@ async function handleUpload(req, url, context) {
   } else if (isUpdate) {
     if (!/^[A-Za-z0-9_-]{40,50}$/.test(shareToken)) return json({ error: 'رابط التقرير غير صالح.' }, 400, req);
     manifestId = manifestIdFor(shareToken);
-    const loaded = await readManifestWithBytes(shareToken, key);
+    const loaded = await readManifestWithBytes(shareToken, key, storage);
     manifest = loaded ? loaded.manifest : null;
     const ownerAllowed = manifest && ownerToken && safeEqual(manifest.ownerHash, hashSecret(ownerToken));
     if (!manifest || (!ownerAllowed && !adminUpdate)) {
@@ -629,7 +1140,44 @@ async function handleUpload(req, url, context) {
     manifestId = manifestIdFor(shareToken);
   }
 
-  const uploadTracker = createUploadTracker();
+  const rollbackFileIds = incoming.map(() => evidenceFileId());
+  const cleanupStore = createDurableCleanupStore(storage, key);
+  let uploadJob;
+  try {
+    uploadJob = await cleanupStore.createJob({
+      operation: 'upload-rollback',
+      reportId: manifestId,
+      manifestId,
+      files: rollbackFileIds.map((id, index) => ({
+        id,
+        role: 'evidence',
+        name: cleanName(incoming[index].name || 'evidence-file'),
+        size: Number(incoming[index].size) || 0,
+        ownership: { ownerType: 'upload-operation', reportId: manifestId },
+      })),
+      ownership: { ownerType: 'upload-operation', reportId: manifestId },
+      authorization: adminUpdate || adminManifestUpdate
+        ? { type: 'admin' }
+        : { type: 'owner', ownerHash: manifest.ownerHash },
+    });
+  } catch (error) {
+    return json({ error: error.message || 'تعذّر حفظ سجل عملية الرفع قبل البدء.' }, 502, req);
+  }
+  const uploadOwnershipState = {
+    ...uploadJob,
+    jobId: uploadJob.jobId,
+    operation: 'upload-rollback',
+    reportId: manifestId,
+    manifestId,
+    targets: uploadJob.targets,
+  };
+  const uploadTracker = createUploadTracker({
+    jobStore: cleanupStore,
+    jobId: uploadJob.jobId,
+    fileIds: rollbackFileIds,
+    ownershipVerifier: (target) => savedCleanupOwnership({ storage, key })(target, uploadOwnershipState),
+  });
+  let uploadCommitted = false;
   try {
     const addedFiles = new Array(incoming.length);
     let nextIndex = 0;
@@ -651,7 +1199,7 @@ async function handleUpload(req, url, context) {
             uploadFailure = new HttpError(400, `محتوى الملف ${name} لا يتطابق مع امتداده (.${ext}).`);
             return;
           }
-          const fileId = evidenceFileId();
+          const fileId = rollbackFileIds[index];
           await createTrackedFile({
             storage,
             bucketId: BUCKET_ID,
@@ -682,8 +1230,8 @@ async function handleUpload(req, url, context) {
     // is still not strictly atomic under exact-millisecond concurrent commits.)
     if (isUpdate) {
       const latestLoaded = adminManifestUpdate
-        ? await readManifestByIdWithBytes(manifestId, key)
-        : await readManifestWithBytes(shareToken, key);
+        ? await readManifestByIdWithBytes(manifestId, key, storage)
+        : await readManifestWithBytes(shareToken, key, storage);
       if (!latestLoaded) throw new HttpError(404, 'تعذّر العثور على سجل التقرير عند الحفظ.');
       manifest = latestLoaded.manifest;
       previousManifestBytes = latestLoaded.bytes;
@@ -713,13 +1261,53 @@ async function handleUpload(req, url, context) {
     manifest.updatedAt = new Date().toISOString();
     const firstOwnerToken = manifest.__newOwnerToken;
     delete manifest.__newOwnerToken;
+    let oldCleanupSummary = { cleanupPending: 0, results: [], remainingFileIds: [], storageDeleted: true };
     if (filesToDeleteAfterCommit.length) {
-      await deleteEvidenceFilesWithRollback(storage, key, filesToDeleteAfterCommit, () =>
-        saveManifestById(storage, manifestId, manifest, previousManifestBytes)
-      );
+      const oldCleanupStore = createDurableCleanupStore(storage, key);
+      const oldCleanupJob = await oldCleanupStore.createJob({
+        operation: 'replace-old-files-cleanup',
+        reportId: manifestId,
+        manifestId,
+        files: filesToDeleteAfterCommit.map((file) => ({
+          id: file.id,
+          role: 'evidence',
+          name: file.name || 'evidence-file',
+          size: Number(file.size) || 0,
+          ownership: { ownerType: 'report', reportId: manifestId },
+        })),
+        ownership: { ownerType: 'report', reportId: manifestId },
+        authorization: adminUpdate || adminManifestUpdate
+          ? { type: 'admin' }
+          : { type: 'owner', ownerHash: manifest.ownerHash },
+      });
+      const oldVerify = reportCleanupOwnership({ storage, key, manifestId, files: filesToDeleteAfterCommit });
+      const oldTargetMap = new Map();
+      for (const file of filesToDeleteAfterCommit) oldTargetMap.set(file.id, file);
+      await verifyCleanupOwnershipBeforeManifestSave({
+        cleanupStore: oldCleanupStore,
+        cleanupJobId: oldCleanupJob.jobId,
+        files: filesToDeleteAfterCommit.map((file) => ({ id: file.id, role: 'evidence' })),
+        verifyOwnership: oldVerify,
+      });
+      await saveManifestById(storage, manifestId, manifest, previousManifestBytes, key);
+      const oldCleanupResult = await executeCleanupJob({
+        jobStore: oldCleanupStore,
+        jobId: oldCleanupJob.jobId,
+        targets: filesToDeleteAfterCommit.map((file) => ({ id: file.id, role: 'evidence' })),
+        verifyOwnership: async (target, state) => {
+          const file = oldTargetMap.get(target.id);
+          if (!file) return { owned: false, notOwned: true };
+          return oldVerify({ id: target.id, role: 'evidence' }, state);
+        },
+        deleteTarget: (target) => storage.deleteFile({ bucketId: BUCKET_ID, fileId: target.id }),
+        blockOnUnowned: true,
+        verifyAbsent: (target) => verifyAbsentFromStorage(target.id, key),
+      });
+      oldCleanupSummary = cleanupResultSummary(oldCleanupResult);
     } else {
-      await saveManifestById(storage, manifestId, manifest, previousManifestBytes);
+      await saveManifestById(storage, manifestId, manifest, previousManifestBytes, key);
     }
+    uploadCommitted = true;
 
     const result = {
       ok: true,
@@ -729,14 +1317,25 @@ async function handleUpload(req, url, context) {
       replaced: isUpdate && uploadMode === 'replace',
       replacedOne: isUpdate && uploadMode === 'replace_one',
       deletedOld: filesToDeleteAfterCommit.length,
+      deletedOldCleanupPending: oldCleanupSummary.cleanupPending,
+      deletedOldCleanupResults: oldCleanupSummary.results,
+      remainingOldFileIds: oldCleanupSummary.remainingFileIds,
+      oldFilesStorageDeleted: oldCleanupSummary.storageDeleted,
     };
     if (shareToken) {
       result.url = `${publicOrigin(req, url)}/s/${shareToken}`;
       result.shareToken = shareToken;
     }
     if (firstOwnerToken) result.ownerToken = firstOwnerToken;
+    await cleanupStore.record(uploadJob.jobId, 'completed', {
+      results: rollbackFileIds.map((fileId) => ({ fileId, status: 'completed' })),
+    });
     return json(result, 201, req);
   } catch (error) {
+    if (uploadCommitted) {
+      context.error(`Evidence upload committed but cleanup job completion could not be recorded: ${error?.message || error}`);
+      return json({ error: 'تم حفظ التقرير، لكن تعذّر تثبيت حالة سجل العملية. لا تُعد المحاولة تلقائيًا.', cleanupJobId: uploadJob.jobId }, 502, req);
+    }
     const cleanup = await uploadTracker.cleanup(storage, BUCKET_ID);
     const cleanupSummary = cleanup.outcomes.map(({ fileId, status }) => `${fileId}:${status}`).join(',');
     context.error(`Evidence upload failed: ${error?.message || error}; cleanup=${cleanupSummary || 'none'}; cleanupPending=${cleanup.cleanupPending}`);
@@ -751,8 +1350,8 @@ async function handleUpload(req, url, context) {
 }
 
 async function handleReport(req, token) {
-  const { key } = makeClient(req);
-  const manifest = await readManifest(token, key);
+  const { key, storage } = makeClient(req);
+  const manifest = await readManifest(token, key, storage);
   if (!manifest) return json({ error: 'report_not_found' }, 404);
   return json({
     title: manifest.title,
@@ -795,8 +1394,8 @@ async function streamEvidenceFile(req, file, key, forceDownload = false) {
 }
 
 async function handleFile(req, token, fileId, forceDownload = false) {
-  const { key } = makeClient(req);
-  const manifest = await readManifest(token, key);
+  const { key, storage } = makeClient(req);
+  const manifest = await readManifest(token, key, storage);
   if (!manifest) return response('Not found', 404, { 'Content-Type': 'text/plain; charset=utf-8' });
   const file = manifest.files.find((item) => item.id === fileId);
   if (!file) return response('Not found', 404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -819,8 +1418,8 @@ export default async ({ req, res, log, error }) => {
     }
     const shareMatch = path.match(/^\/s\/([A-Za-z0-9_-]{40,50})$/);
     if (raw.method === 'GET' && shareMatch) {
-      const { key } = makeClient(raw);
-      const manifest = await readManifest(shareMatch[1], key);
+      const { key, storage } = makeClient(raw);
+      const manifest = await readManifest(shareMatch[1], key, storage);
       if (!manifest) return response('الرابط غير صحيح أو لم يعد التقرير متاحاً.', 404, { 'Content-Type': 'text/plain; charset=utf-8' });
       return response(viewerPage(shareMatch[1]), 200, {
         'Content-Type': 'text/html; charset=utf-8',
@@ -829,6 +1428,8 @@ export default async ({ req, res, log, error }) => {
       });
     }
     if (raw.method === 'POST' && path === '/api/admin/reports') return await handleAdminReports(raw);
+    const cleanupRetryMatch = path.match(/^\/api\/cleanup-job\/([A-Za-z0-9_-]{1,64})\/retry$/);
+    if (raw.method === 'POST' && cleanupRetryMatch) return await handleCleanupJobRetry(raw, cleanupRetryMatch[1]);
     const adminReportMatch = path.match(/^\/api\/admin\/report\/([A-Za-z0-9_-]{40,50})$/);
     if (raw.method === 'POST' && adminReportMatch) return await handleAdminReport(raw, adminReportMatch[1]);
     const adminManifestMatch = path.match(/^\/api\/admin\/manifest\/([a-f0-9]{32})$/);
