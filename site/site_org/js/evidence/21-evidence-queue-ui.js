@@ -138,6 +138,42 @@ function syncDqOk(){
     btn.textContent=dqModeVal==='qr'?'رفع وتوليد باركود QR ('+EV_Q.length+')':'إدراج الشواهد في التقرير ('+EV_Q.length+')';
   }else{btn.textContent='حفظ'}
 }
+function evidenceFileIdentity(file){
+  if(!file)return '';
+  return [file.name||'',Number(file.size)||0,file.type||'',Number(file.lastModified)||0].join('|');
+}
+function localEvidenceItems(){
+  var seenKeys={},items=[];
+  PK.forEach(function(key,index){
+    var file=PB[index];if(!file)return;
+    if(seenKeys[key])return;
+    seenKeys[key]=true;
+    // Do not reuse the local object URL: a successful upload clears local
+    // evidence and revokes those URLs. uploadCloudFiles creates fresh gallery
+    // URLs for the cloud-backed items instead.
+    items.push({file:file,kind:evKind(file),thumb:'',localKey:key});
+  });
+  return items;
+}
+function mergeEvidenceItems(queue,locals){
+  var seenLocalKeys={},seenFiles={},merged=[];
+  (locals||[]).forEach(function(item){
+    if(!item||!item.file)return;
+    if(item.localKey&&seenLocalKeys[item.localKey])return;
+    if(item.localKey)seenLocalKeys[item.localKey]=true;
+    var identity=evidenceFileIdentity(item.file);
+    if(identity)seenFiles[identity]=true;
+    merged.push(item);
+  });
+  (queue||[]).forEach(function(item){
+    if(!item||!item.file)return;
+    var identity=evidenceFileIdentity(item.file);
+    if(identity&&seenFiles[identity])return;
+    if(identity)seenFiles[identity]=true;
+    merged.push(item);
+  });
+  return merged;
+}
 function evKind(f){
   var t=(f.type||'').toLowerCase(),n=(f.name||'').toLowerCase();
   if((/^image\//.test(t)&&t!=='image/svg+xml')||/\.(png|jpe?g|webp|gif|bmp)$/.test(n))return 'img';
@@ -174,6 +210,9 @@ function renderEvQueue(){
 function addEvFiles(fileList){
   var arr=[].slice.call(fileList||[]);if(!arr.length)return;
   arr.forEach(function(f){
+    var identity=evidenceFileIdentity(f);
+    if(identity&&((EV_Q.some(function(item){return evidenceFileIdentity(item.file)===identity}))||
+      (PB.some(function(file){return evidenceFileIdentity(file)===identity}))))return;
     var k=evKind(f);
     var thumb=(k==='img')?URL.createObjectURL(f):'';
     EV_Q.push({file:f,kind:k,thumb:thumb});
