@@ -44,6 +44,70 @@ T['محضر اجتماع']={title:'محضر اجتماع',noEv:1,
   tbls:[{id:'matt',title:'توقيع الحاضرين',cols:['الاسم','الصفة / التخصص','التوقيع'],rows:5}]};
 DEF_FRAME['محضر اجتماع']='plc';
 
+/* Professional bag template: virtual lab activation. Keep inputs blank until the user fills them. */
+T['تفعيل المختبرات الافتراضية']={id:'professional_lab_virtual_labs_activation',title:'تقرير تفعيل المختبرات الافتراضية',
+  custom:'lab-virtual',
+  f:[
+    ['vl_school','المدرسة'],['vl_year_period','العام الدراسي والفصل'],['vl_schedule_window','التاريخ والفترة'],
+    ['teacher','المسؤول عن التنفيذ'],['vl_course_area','المادة'],['vl_class_group','الصف والشعبة'],
+    ['vl_platform','اسم المنصة أو البرنامج'],['vl_simulation_link','رابط المحاكاة'],['vl_experiment','اسم التجربة أو المحاكاة'],
+    ['vl_equipment','الأجهزة ووسائل العرض المستخدمة'],['vl_real_world_link','كيفية الربط بالتجربة العملية الواقعية'],
+    ['vl_participants','عدد المشاركين (إن توفر)'],['vl_application_notes','ملاحظات التطبيق'],
+    ['vl_lab_record','محضر المختبر'],['principal','مدير المدرسة'],
+    ['vl_lab_signature','توقيع مسؤول المختبر'],['vl_principal_signature','توقيع مدير المدرسة']
+  ],
+  s:[
+    ['vl_goals','الهدف','l'],['vl_steps','الإجراءات والخطوات المنفذة','l'],
+    ['vl_results','النتائج والملاحظات','l'],['vl_recommendations','التوصيات','l']
+  ]};
+DEF_FRAME['تفعيل المختبرات الافتراضية']='lab-virtual';
+
+/* Professional bag template: weekly practical experiments. The slide-4 layout
+   is rendered with a separate custom frame and separate field keys so it never
+   shares draft content or evidence state with the virtual-lab template. */
+T['تفعيل التجارب العملية الأسبوعية']={id:'professional_lab_weekly_practical_experiments',title:'تقرير تفعيل التجارب العملية الأسبوعية',
+  custom:'lab-weekly',
+  f:[
+    ['lw_school','المدرسة'],['lw_year_term','العام الدراسي والفصل'],['lw_period','الفترة الزمنية'],['lw_target','الفئة المستهدفة'],
+    ['lw_subject','المادة العلمية'],['lw_class_group','الصف والشعبة'],['lw_teacher','اسم المعلم'],['lw_experiment','اسم التجربة'],
+    ['lw_when','تاريخ التنفيذ'],['lw_materials','الأدوات والمواد المطلوبة'],['lw_preparation_status','حالة التحضير'],
+    ['lw_execution_status','حالة تنفيذ التجربة'],['lw_group_count','عدد المجموعات'],['lw_consumables','الأدوات والمستهلكات'],
+    ['lw_execution_notes','ملاحظات التنفيذ والتحديات'],['lw_lab_record','محضر المختبر'],['lw_principal','مدير المدرسة'],
+    ['lw_lab_signature','توقيع مسؤول المختبر'],['lw_principal_signature','توقيع مدير المدرسة'],
+    ['lw_country','المملكة العربية السعودية'],['lw_ministry','وزارة التعليم'],['lw_admin','الإدارة العامة للتعليم بمنطقة _______']
+  ],
+  s:[['lw_goals','أهداف التفعيل','l'],['lw_steps','إجراءات التحضير','l'],['lw_results','الأثر والنتائج','l'],['lw_recommendations','التوصيات والمقترحات التطويرية','l']]};
+DEF_FRAME['تفعيل التجارب العملية الأسبوعية']='lab-weekly';
+
+/* Professional bag template: laboratory occupancy schedule, based on slide 7. */
+T['تنظيم جدول إشغال المختبر']={id:'professional_lab_occupancy_schedule',title:'تقرير تنظيم جدول إشغال المختبر',
+  custom:'lab-schedule',
+  f:[
+    ['ls_school','المدرسة'],['ls_year_term','العام الدراسي والفصل'],['ls_period','الفترة الزمنية'],['ls_beneficiaries','المستفيدون'],
+    ['ls_organizer','المسؤول عن التنظيم'],['ls_scope','نطاق الجدولة'],['ls_impact','النتائج والأثر'],['ls_recommendations','التوصيات'],
+    ['ls_lab_record','محضر المختبر'],['ls_principal','مدير المدرسة'],['ls_lab_signature','توقيع مسؤول المختبر'],['ls_principal_signature','توقيع مدير المدرسة'],
+    ['ls_country','المملكة العربية السعودية'],['ls_ministry','وزارة التعليم'],['ls_admin','الإدارة العامة للتعليم بمنطقة _______']
+  ],
+  s:[['ls_goals','أهداف تنظيم جدول الإشغال','l'],['ls_steps','إجراءات الجدولة والمتابعة','l']],
+  tbls:[{id:'ls_operational_schedule',title:'الجدول التشغيلي',cols:['اليوم','الحصة','الصف','الشعبة','اسم المعلم','التجربة العملية','وقت الحجز','الأدوات والمواد المطلوبة','حالة الحجز والتنفيذ','التعارضات والملاحظات'],rows:3}]};
+DEF_FRAME['تنظيم جدول إشغال المختبر']='lab-schedule';
+
+/* Professional bag template: laboratory setup and scientific corners. Each
+   specialization has its own field namespace; the active specialization is
+   selected before the editable original slide is shown. */
+T['تجهيز المختبر والأركان العلمية']={id:'professional_lab_setup_scientific_corners',title:'تقرير تجهيز المختبر والأركان العلمية',
+  custom:'lab-setup',
+  f:[
+    ['lab_setup_variant','التخصص المختار'],
+    ['lsg_school','المدرسة'],['lsg_year_term','العام الدراسي والفصل'],['lsg_term','الفصل الدراسي'],['lsg_responsible','المسؤول'],['lsg_scope','نطاق التجهيز'],['lsg_seats_devices','المقاعد والأجهزة'],['lsg_connections_facilities','التوصيلات والمرافق'],['lsg_results','النتائج'],['lsg_recommendations','التوصيات التطويرية'],['lsg_lab_record','محضر المختبر'],['lsg_principal','مدير المدرسة'],['lsg_lab_signature','توقيع مسؤول المختبر'],['lsg_principal_signature','توقيع مدير المدرسة'],
+    ['lsb_school','المدرسة'],['lsb_year_term','العام الدراسي والفصل'],['lsb_term','الفصل الدراسي'],['lsb_responsible','المسؤول'],['lsb_field','المجال العلمي'],['lsb_microscopes','المجاهر والشرائح والنماذج الحيوية'],['lsb_beneficiaries','المستفيدون'],['lsb_results','النتائج'],['lsb_recommendations','التوصيات العلمية'],['lsb_lab_record','محضر المختبر'],['lsb_principal','مدير المدرسة'],['lsb_lab_signature','توقيع مسؤول المختبر'],['lsb_principal_signature','توقيع مدير المدرسة'],
+    ['lsp_school','المدرسة'],['lsp_year_term','العام الدراسي والفصل'],['lsp_term','الفصل الدراسي'],['lsp_responsible','المسؤول'],['lsp_scope','نطاق التجهيز'],['lsp_equipment','الدوائر الكهربائية والبصريات والمغناطيسية والميكانيكا'],['lsp_beneficiaries','المستفيدون'],['lsp_results','النتائج والأثر التربوي'],['lsp_recommendations','التوصيات والمقترحات'],['lsp_lab_record','محضر المختبر'],['lsp_principal','مدير المدرسة'],['lsp_lab_signature','توقيع مسؤول المختبر'],['lsp_principal_signature','توقيع مدير المدرسة'],
+    ['lsc_school','المدرسة'],['lsc_year_term','العام الدراسي والفصل'],['lsc_term','الفصل الدراسي'],['lsc_responsible','المسؤول'],['lsc_field','المجال العلمي'],['lsc_solutions','المحاليل القياسية وتجارب التفاعلات'],['lsc_beneficiaries','المستفيدون'],['lsc_impact','الأثر'],['lsc_recommendations','التوصيات'],['lsc_lab_record','محضر المختبر'],['lsc_principal','مدير المدرسة'],['lsc_lab_signature','توقيع مسؤول المختبر'],['lsc_principal_signature','توقيع مدير المدرسة'],
+    ['lsu_country','المملكة العربية السعودية'],['lsu_ministry','وزارة التعليم'],['lsu_admin','الإدارة العامة للتعليم بمنطقة _______']
+  ],
+  s:[]};
+DEF_FRAME['تجهيز المختبر والأركان العلمية']='lab-setup';
+
 PO.stdesc=['استراتيجية تعلم نشط تهدف إلى إشراك الطلاب بفاعلية في بناء المعرفة وتنمية مهارات التفكير والتعاون داخل الصف.'];
 PO.stgoals=['تنمية مهارات التفكير الناقد والتعاون بين الطلاب.','زيادة دافعية الطلاب والمشاركة الصفية الفاعلة.','ترسيخ المفاهيم التعليمية وربطها بالتطبيق العملي.','مراعاة الفروق الفردية بين المتعلمين.'];
 PO.ststeps=['تهيئة الطلاب وتوضيح أهداف الدرس وآلية تطبيق الاستراتيجية.','توزيع المهام أو البطاقات التعليمية وتوجيه العمل الصفي.','متابعة أداء الطلاب وتقديم الدعم والتغذية الراجعة.','مناقشة النتائج وتقويم مدى تحقق نواتج التعلم.'];

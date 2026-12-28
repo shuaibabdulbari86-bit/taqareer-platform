@@ -1,0 +1,482 @@
+/* Original virtual-laboratories report layout from task-input/lab-bag.pptx slide 8. */
+.f-lab-virtual{
+  --lab-blue:#323e8a;
+  --lab-ink:#1e2b2e;
+  page:lab-virtual;
+  width:7.5in;
+  height:10in;
+  background:#f8f9fc url('../assets/lab-virtual-original-slide-08.jpg') center/100% 100% no-repeat;
+  color:var(--lab-ink);
+  font-family:"Noto Kufi Arabic", "Noto Sans Arabic", system-ui, sans-serif!important;
+  font-size:10.1pt;
+  border-radius:0;
+}
+.f-lab-virtual>.tl,.f-lab-virtual>.ft{display:none}
+body[data-t="lab-virtual"] .stack{width:7.5in}
+.f-lab-virtual>.lab-virtual-content{
+  position:absolute;
+  inset:0;
+  display:block;
+  flex:none;
+  min-height:0;
+  padding:0;
+  overflow:hidden;
+  direction:rtl;
+  font-family:inherit!important;
+}
+.f-lab-virtual .lab-virtual-content *{box-sizing:border-box;font-family:inherit!important}
+.f-lab-virtual .lab-virtual-content [contenteditable]{
+  min-width:0;
+  padding:0;
+  border-radius:0;
+  background:transparent;
+  color:inherit;
+  cursor:text;
+  vertical-align:baseline;
+}
+.f-lab-virtual .lab-virtual-content [contenteditable]:empty::before{color:rgba(30,43,46,.46);font-weight:400}
+.f-lab-virtual .lab-virtual-content [contenteditable]:hover,
+.f-lab-virtual .lab-virtual-content [contenteditable]:focus{background:rgba(255,255,255,.42);box-shadow:none}
+
+.lab-virtual-gov{
+  position:absolute;
+  left:64.87%;
+  top:4.30%;
+  width:28.00%;
+  height:8.50%;
+  color:#1e2235;
+  font-size:10.19pt;
+  font-weight:700;
+  line-height:1.55;
+  text-align:center;
+  white-space:nowrap;
+}
+.lab-virtual-title{
+  position:absolute;
+  left:22.80%;
+  top:15.50%;
+  width:54.40%;
+  height:5.70%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:14.8pt;
+  font-weight:700;
+  line-height:1.35;
+  text-align:center;
+}
+.lab-virtual-title .hed-in{display:block;width:100%;}
+
+.lab-virtual-info{
+  position:absolute;
+  top:23.51%;
+  width:39.45%;
+  height:7.12%;
+  text-align:center;
+}
+.lab-virtual-period{left:8.00%}
+.lab-virtual-tools{left:52.13%}
+.lab-virtual-info-label{
+  height:32%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:10.5pt;
+  font-weight:700;
+  line-height:1.25;
+}
+.lab-virtual-info-value{
+  height:68%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.15em;
+  padding:0 2.5%;
+  color:var(--lab-blue);
+  font-size:10.5pt;
+  font-weight:700;
+  line-height:1.35;
+  overflow:hidden;
+  white-space:normal;
+}
+.lab-virtual-info-value .lab-virtual-field{display:inline;white-space:nowrap}
+
+.lab-virtual-column{
+  position:absolute;
+  top:37.88%;
+  width:24.94%;
+  height:27.33%;
+  direction:rtl;
+  overflow:hidden;
+  color:var(--lab-ink);
+}
+.lab-virtual-goals{left:67.01%}
+.lab-virtual-steps{left:37.53%}
+.lab-virtual-results{left:8.13%}
+.lab-virtual-column-head{
+  position:absolute;
+  top:0;
+  left:4.06%;
+  width:91.88%;
+  height:9.35%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:10.5pt;
+  font-weight:700;
+  line-height:1.25;
+  text-align:center;
+}
+.lab-virtual-column-head .hed-in{display:block;width:100%}
+.lab-virtual-column-body{
+  position:absolute;
+  inset:13.70% 0 0;
+  padding:0 4.50%;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  font-size:10.1pt;
+  line-height:1.35;
+  text-align:right;
+}
+.lab-virtual-column-body>div:first-child{height:auto;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.lab-virtual-column-body>.lab-virtual-extra{height:auto;display:block}
+.lab-virtual-column .items{
+  counter-reset:lab-item;
+  display:grid;
+  gap:.38em;
+  padding:0;
+  overflow:hidden;
+}
+.lab-virtual-column .items li{counter-increment:lab-item;display:flex;gap:.42em;align-items:flex-start;line-height:1.35}
+.lab-virtual-column .items li::before{content:counter(lab-item,arabic-indic) '.';width:1.25em;flex:none;color:var(--lab-ink);font-weight:700}
+.lab-virtual-column .items li>span{display:block;min-width:0;flex:1}
+.lab-virtual-extra{
+  margin-top:.75em;
+  padding-top:.5em;
+  border-top:1px solid rgba(50,62,138,.22);
+  line-height:1.55;
+  overflow:hidden;
+}
+.lab-virtual-extra b{font-weight:700}
+.lab-virtual-extra .lab-virtual-field{display:inline}
+.lab-virtual-column .tools,.lab-virtual-recommendations .tools{
+  position:absolute;
+  inset-inline-start:2px;
+  bottom:1px;
+  z-index:4;
+  display:flex;
+  gap:3px;
+  margin:0;
+  padding:0;
+  font-size:7pt;
+  opacity:.75;
+}
+.lab-virtual-column .tools .add,.lab-virtual-recommendations .tools .add{font-size:7pt;margin:0;padding:0;color:#323e8a}
+
+.lab-virtual-recommendations{
+  position:absolute;
+  left:8.66%;
+  top:67.75%;
+  width:78.73%;
+  height:16.17%;
+  direction:rtl;
+  overflow:hidden;
+  color:var(--lab-ink);
+}
+.lab-virtual-recommendations>.hed-in{
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:15%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--lab-blue);
+  font-size:11.2pt;
+  font-weight:700;
+  line-height:1.2;
+  text-align:center;
+}
+.lab-virtual-recommendations-body{
+  position:absolute;
+  inset:19% 2.5% 0;
+  overflow:hidden;
+  font-size:10.5pt;
+  line-height:1.5;
+}
+.lab-virtual-recommendations-body>div{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.lab-virtual-recommendations .items{counter-reset:lab-rec;display:grid;gap:.25em;overflow:hidden}
+.lab-virtual-recommendations .items li{counter-increment:lab-rec;display:flex;gap:.42em;align-items:flex-start;line-height:1.5}
+.lab-virtual-recommendations .items li::before{content:counter(lab-rec,arabic-indic) '.';width:1.25em;flex:none;font-weight:700}
+.lab-virtual-recommendations .items li>span{display:block;min-width:0;flex:1}
+
+.lab-virtual-qr-area{
+  position:absolute;
+  left:8.95%;
+  top:81.10%;
+  width:23.10%;
+  height:16.00%;
+  direction:rtl;
+  text-align:center;
+}
+.lab-virtual-qr-label{
+  height:9%;
+  color:var(--lab-blue);
+  font-size:11.5pt;
+  font-weight:700;
+  line-height:1.2;
+}
+.lab-virtual-evidence{height:91%;display:flex;align-items:center;justify-content:center}
+.lab-virtual-evidence .qrbox{width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.lab-virtual-evidence .qrbox.on{width:100%;height:100%;min-height:0;margin:0;padding:0}
+.lab-virtual-evidence .qr-wrap,.lab-virtual-evidence .qr-design{width:100%;height:100%}
+.lab-virtual-evidence .qr-switch{display:none}
+
+.lab-virtual-signoff{
+  position:absolute;
+  left:42.66%;
+  top:86.08%;
+  width:49.67%;
+  height:9.00%;
+  direction:rtl;
+  color:#1e2235;
+  font-size:10.8pt;
+  font-weight:700;
+  line-height:1.7;
+  text-align:right;
+  overflow:hidden;
+}
+.lab-virtual-signoff-row{height:36%;white-space:nowrap}
+.lab-virtual-signoff-row .lab-virtual-field{display:inline-block;min-width:14em}
+.lab-virtual-signatures{display:grid;grid-template-columns:1fr 1fr;gap:6%;height:28%;font-size:8.4pt;font-weight:500;text-align:center}
+.lab-virtual-signature{display:grid;grid-template-columns:auto 1fr;gap:4px;align-items:end;border-bottom:1px solid rgba(30,34,53,.55)}
+.lab-virtual-signature .lab-virtual-field{min-width:4em}
+
+html[data-theme="dark"] .f-lab-virtual{background-color:#f8f9fc;color:var(--lab-ink)}
+html[data-theme="dark"] .f-lab-virtual .lab-virtual-content [contenteditable]:hover,
+html[data-theme="dark"] .f-lab-virtual .lab-virtual-content [contenteditable]:focus{background:rgba(255,255,255,.42);color:var(--lab-ink)}
+
+/* Compact inline actions for editable list sections.
+   The shared .tools rule positions controls above standard cards; in this
+   fixed slide layout that inherited top offset combined with bottom:1px
+   stretches the toolbar over the entire column. Keep it to one short row. */
+.lab-virtual-column .tools,
+.lab-virtual-recommendations .tools{
+  position:absolute;
+  top:auto;
+  right:auto;
+  bottom:2px;
+  left:4px;
+  inset-inline-start:auto;
+  width:max-content;
+  max-width:calc(100% - 8px);
+  height:auto;
+  min-height:0;
+  max-height:none;
+  display:flex;
+  flex-flow:row nowrap;
+  align-items:center;
+  justify-content:flex-start;
+  gap:4px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  font-size:7pt;
+  line-height:1.2;
+  white-space:nowrap;
+  overflow:visible;
+  opacity:1;
+  transform:none;
+}
+.lab-virtual-column .tools .add,
+.lab-virtual-recommendations .tools .add{
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  width:auto;
+  height:auto;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  padding:2px 5px;
+  border:1px solid rgba(50,62,138,.24);
+  border-radius:5px;
+  background:rgba(255,255,255,.94);
+  color:#323e8a;
+  box-shadow:none;
+  font-size:7pt;
+  font-weight:600;
+  line-height:1.2;
+  white-space:nowrap;
+}
+.lab-virtual-column .tools .add:hover,
+.lab-virtual-column .tools .add:focus-visible,
+.lab-virtual-recommendations .tools .add:hover,
+.lab-virtual-recommendations .tools .add:focus-visible{
+  border-color:#323e8a;
+  background:#fff;
+  text-decoration:none;
+  outline:2px solid rgba(50,62,138,.22);
+  outline-offset:1px;
+}
+/* Reserve a small action line so buttons never cover the final editable row. */
+.lab-virtual-column-body{padding-bottom:17px}
+.lab-virtual-recommendations-body{padding-bottom:17px;box-sizing:border-box}
+
+@media print{
+  @page lab-virtual{size:7.5in 10in;margin:0}
+  .f-lab-virtual{width:7.5in!important;height:10in!important;box-shadow:none!important;border-radius:0!important}
+  body[data-t="lab-virtual"] .stack{width:7.5in!important}
+  body[data-t="lab-virtual"] .lab-virtual-column .tools,
+  body[data-t="lab-virtual"] .lab-virtual-recommendations .tools{display:none!important}
+}
+
+
+/* Keep the four inline list editors readable while the user is typing. */
+.f-lab-virtual .lab-virtual-content .lab-virtual-column .items li,
+.f-lab-virtual .lab-virtual-content .lab-virtual-recommendations .items li{
+  position:relative;
+  padding-inline:19px;
+  min-width:0;
+}
+.f-lab-virtual .lab-virtual-content .items li>span[contenteditable]{
+  display:block;
+  flex:1 1 auto;
+  min-width:0;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  line-height:1.5;
+  outline-offset:1px;
+}
+.f-lab-virtual .lab-virtual-content .items li>.rm{
+  position:absolute;
+  top:.15em;
+  width:15px;
+  height:15px;
+  min-width:15px;
+  min-height:15px;
+  padding:0;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(50,62,138,.18);
+  border-radius:50%;
+  background:rgba(255,255,255,.94);
+  box-shadow:none;
+  font-size:10px;
+  line-height:1;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.f-lab-virtual .lab-virtual-content .items li>.rm:not(.sw){inset-inline-start:0}
+.f-lab-virtual .lab-virtual-content .items li>.rm.sw{
+  inset-inline-start:auto;
+  inset-inline-end:0;
+  color:#8a6418;
+  background:rgba(255,250,235,.96);
+}
+.f-lab-virtual .lab-virtual-content .items li:hover>.rm,
+.f-lab-virtual .lab-virtual-content .items li:focus-within>.rm{
+  opacity:.82;
+  visibility:visible;
+  pointer-events:auto;
+}
+/* Never place the delete/suggest icons over the active text caret or typed text. */
+.f-lab-virtual .lab-virtual-content .items li:has(> span[contenteditable]:focus)>.rm{
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+.f-lab-virtual .lab-virtual-content .items li:has(> span[contenteditable]:focus){
+  padding-inline:0;
+}
+.f-lab-virtual .lab-virtual-content .items li>.rm:focus-visible{
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  outline:2px solid var(--lab-blue);
+  outline-offset:2px;
+}
+
+/* Rebuild the two top information panels as aligned, labeled rows. */
+.f-lab-virtual .lab-virtual-info-value{
+  display:grid;
+  grid-template-rows:repeat(3,minmax(0,1fr));
+  align-content:stretch;
+  justify-items:stretch;
+  gap:0;
+  padding:0 3.2%;
+  overflow:hidden;
+  text-align:right;
+  white-space:normal;
+  font-size:8.35pt;
+  line-height:1.12;
+}
+.f-lab-virtual .lab-virtual-info-row{
+  display:grid;
+  grid-template-columns:max-content minmax(0,1fr);
+  align-items:center;
+  gap:.42em;
+  min-width:0;
+  min-height:0;
+  width:100%;
+  overflow:hidden;
+  direction:rtl;
+  text-align:right;
+  line-height:1.12;
+}
+.f-lab-virtual .lab-virtual-info-key{
+  display:block;
+  min-width:0;
+  white-space:nowrap;
+  font-size:.96em;
+  font-weight:700;
+}
+.f-lab-virtual .lab-virtual-info-row .lab-virtual-field{
+  display:block;
+  min-width:0;
+  width:100%;
+  overflow:hidden;
+  white-space:normal;
+  line-height:1.12;
+}
+.f-lab-virtual .lab-virtual-info-row .lab-virtual-field [contenteditable]{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:1em;
+  padding:0 1px;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  white-space:normal;
+  line-height:1.12;
+  text-align:right;
+}
+.f-lab-virtual .lab-virtual-info-row .lab-virtual-url-field [contenteditable]{
+  direction:ltr;
+  unicode-bidi:plaintext;
+  text-align:left;
+  font-size:.94em;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+.f-lab-virtual .lab-virtual-info-row .lab-virtual-url-field [contenteditable]:empty::before{
+  direction:rtl;
+  unicode-bidi:plaintext;
+  text-align:right;
+}
+@media screen and (max-width:700px){
+  .f-lab-virtual .lab-virtual-info-value{font-size:8pt;padding-inline:2.5%}
+  .f-lab-virtual .lab-virtual-info-row{gap:.3em}
+  .f-lab-virtual .lab-virtual-content .items li{padding-inline:17px}
+}
