@@ -29,6 +29,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: 'site/site_org'
+      # Allow the Pages artifact metadata service to finish indexing the uploaded artifact.
+      - name: Wait for Pages artifact metadata
+        run: sleep 60
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
