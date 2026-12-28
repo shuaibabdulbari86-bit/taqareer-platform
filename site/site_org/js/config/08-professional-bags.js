@@ -30,7 +30,9 @@ window.PROFESSIONAL_BAGS = [
   }
 ];
 
-window.createProfessionalBagCatalog = function (instance) {
+window.createProfessionalBagCatalog = function (instance, searchQuery, forceOpen) {
+  var query=(searchQuery||'').trim().toLowerCase();
+  forceOpen=!!forceOpen;
   var doc = document;
   var bag = (window.PROFESSIONAL_BAGS || [])[0];
   if (!bag) return doc.createDocumentFragment();
@@ -197,11 +199,19 @@ window.createProfessionalBagCatalog = function (instance) {
   var list = node('div', 'tacc-list');
   var bagDisclosure = disclosure(list, bag.name, bag.groups.length, 'science', prefix + '-bag', 'professional-bag', 'حقيبة مهنية');
   var groupList = node('div', 'tacc-list professional-bag-group-list');
+  var matchedReports = 0;
+  var bagNameMatches = !!query && bag.name.toLowerCase().indexOf(query)>-1;
   bag.groups.forEach(function (group, groupIndex) {
-    var groupDisclosure = disclosure(groupList, group.name, group.reports.length, 'biotech', prefix + '-group-' + groupIndex, 'professional-bag-group');
+    var groupNameMatches = !!query && group.name.toLowerCase().indexOf(query)>-1;
+    var reports = group.reports.filter(function (report) {
+      return !query || bagNameMatches || groupNameMatches || report.toLowerCase().indexOf(query)>-1;
+    });
+    if (!reports.length) return;
+    matchedReports += reports.length;
+    var groupDisclosure = disclosure(groupList, group.name, reports.length, 'biotech', prefix + '-group-' + groupIndex, 'professional-bag-group');
     groupDisclosure.panel.classList.add('professional-bag-reports');
     groupDisclosure.panel.setAttribute('role', 'list');
-    group.reports.forEach(function (report) {
+    reports.forEach(function (report) {
       var templateId = templateIdForReport(report);
       var active = !!templateId;
       var item = node(active ? 'button' : 'div', 'tacc-it professional-bag-report t-card' + (active ? ' is-active' : ''));
@@ -216,10 +226,21 @@ window.createProfessionalBagCatalog = function (instance) {
       if (!active) item.appendChild(node('span', 'professional-bag-status', 'قريباً'));
       groupDisclosure.panel.appendChild(item);
     });
+    var groupOpen=!!query||forceOpen;
+    if(groupOpen){
+      groupDisclosure.branch.classList.add('open');
+      groupDisclosure.branch.querySelector('.tacc-hd').setAttribute('aria-expanded','true');
+    }
   });
   bagDisclosure.panel.appendChild(groupList);
+  var bagOpen=!!query||forceOpen;
+  if(bagOpen){
+    bagDisclosure.branch.classList.add('open');
+    bagDisclosure.branch.querySelector('.tacc-hd').setAttribute('aria-expanded','true');
+  }
   root.appendChild(list);
   section.appendChild(root);
+  section.dataset.resultCount=String(matchedReports);
 
   root.addEventListener('click', function (event) {
     var button = event.target.closest('.tacc-hd');
