@@ -1,5 +1,5 @@
 /* Taqareer PWA - versioned app shell for site_org. */
-const APP_SHELL_VERSION = 'v2';
+const APP_SHELL_VERSION = 'v3';
 const CACHE_PREFIX = 'taqareer-app-shell-org-';
 const CACHE_NAME = CACHE_PREFIX + APP_SHELL_VERSION;
 
@@ -38,6 +38,12 @@ const APP_SHELL = [
   './css/18-program-ready-frame.css',
   './css/19-dark-editor-theme.css',
   './css/20-dark-theme-overrides.css',
+  './css/22-professional-bags.css',
+  './css/23-virtual-lab-original.css',
+  './css/24-lab-weekly-original.css',
+  './css/25-lab-occupancy-original.css',
+  './css/26-lab-setup-original.css',
+  './css/27-lab-report-layout-safety.css',
   './js/data/01-logos.js',
   './js/core/02-utils.js',
   './js/config/03-report-types.js',
