@@ -144,7 +144,7 @@ function renderTplDlg(q){
   /* 3. المجموعات المنسدلة (Disclosure Accordion) */
   var list=el('div','tacc-list');
   TPL_GROUPS.forEach(function(grp){
-    if(!q&&tplCat!=='all'&&tplCat!=='professional-bags'&&grp.cat!==tplCat)return;
+    if(!q&&tplCat!=='all'&&grp.cat!==tplCat)return;
     var keys=Object.keys(T).filter(function(k){
       var m=TPL_META[k]||['أخرى','','i-doc'];
       if(m[0]!==grp.id)return false;
