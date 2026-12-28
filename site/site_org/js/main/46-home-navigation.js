@@ -39,13 +39,18 @@
       return;
     }
     if(data.action!=='select-template'&&data.action!=='select-ready-design')return;
-    enterEditor();
+    console.info('[PRO BAG DEBUG] parent postMessage receive: success',{action:data.action,typeId:data.typeId||''});
+    try{enterEditor();console.info('[PRO BAG DEBUG] parent enter editor: success',{editorActive:editorActive})}catch(error){console.error('[PRO BAG DEBUG] parent enter editor: exception',error);throw error}
     if((data.name||'').trim()==='خطة علاجية/اثرائية'||data.typeId==='remedial-enrichment-plan'){
       window.openPlanTypeDialog(['خطة علاجية','خطة إثرائية','خطة علاجية وإثرائية'].filter(function(k){return !!window.REPORTS_EDITOR.T[k]}));
       return;
     }
     var detail={name:data.name||data.designName||'',typeId:data.typeId||'',readyDesign:data.action==='select-ready-design',previewSrc:data.previewSrc||''};
-    document.dispatchEvent(new CustomEvent('report-template-preselect',{detail:detail}));
+    try{
+      var preselectEvent=new CustomEvent('report-template-preselect',{detail:detail});
+      var preselectAccepted=document.dispatchEvent(preselectEvent);
+      console.info('[PRO BAG DEBUG] parent report-template-preselect dispatch: '+(preselectAccepted?'success':'canceled'),{typeId:detail.typeId});
+    }catch(error){console.error('[PRO BAG DEBUG] parent report-template-preselect dispatch: exception',error);throw error}
   });
   window.addEventListener('report-home:navigate',function(){
     if(!editorActive)return;
