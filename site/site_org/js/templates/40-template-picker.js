@@ -26,7 +26,13 @@ function tplCommands(){
 function renderTplBar(){
   var bar=$('#tplBar');if(!bar)return;bar.innerHTML='';
   var allN=Object.keys(T).length;
-  var items=[['all','الكل',allN]].concat(TPL_CATS.map(function(c){
+  var bagN=0,bagAdditionalN=0;
+  (window.PROFESSIONAL_BAGS||[]).forEach(function(bag){
+    (bag.groups||[]).forEach(function(group){
+      (group.reports||[]).forEach(function(report){bagN++;if(!T[report])bagAdditionalN++});
+    });
+  });
+  var items=[['all','الكل',allN+bagAdditionalN],['professional-bags','الحقائب المهنية',bagN]].concat(TPL_CATS.map(function(c){
     var gids=TPL_GROUPS.filter(function(g){return g.cat===c}).map(function(g){return g.id});
     var n=Object.keys(T).filter(function(k){return gids.indexOf((TPL_META[k]||[''])[0])>-1}).length;
     return [c,c,n];
@@ -181,7 +187,13 @@ function renderTplDlg(q){
     acc.appendChild(bd);list.appendChild(acc);
   });
   if(list.children.length)body.appendChild(list);
-  if(typeof window.createProfessionalBagCatalog==='function')body.appendChild(window.createProfessionalBagCatalog('modal'));
-  else console.warn('[PRO BAG DEBUG] modal catalog unavailable; the catalog script did not load');
+  var showProfessionalBags=!!q||tplCat==='all'||tplCat==='professional-bags';
+  if(showProfessionalBags&&typeof window.createProfessionalBagCatalog==='function'){
+    var bagCatalog=window.createProfessionalBagCatalog('modal',q,tplCat==='professional-bags');
+    var bagResults=Number(bagCatalog&&bagCatalog.dataset?bagCatalog.dataset.resultCount:0)||0;
+    if(bagResults){total+=bagResults;body.appendChild(bagCatalog)}
+  }else if(showProfessionalBags){
+    console.warn('[PRO BAG DEBUG] modal catalog unavailable; the catalog script did not load');
+  }
   if(!total)body.appendChild(el('div','tplempty','لم يُعثر على قالب أو نموذج جاهز مطابق لبحثك.'));
 }
