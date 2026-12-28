@@ -1,0 +1,64 @@
+/* Original laboratory-occupancy layout from lab-bag.pptx slide 7. */
+.f-lab-schedule{
+  --lab-schedule-blue:#2369ad;
+  --lab-schedule-ink:#1d2d3d;
+  page:lab-schedule;
+  width:7.5in;height:10in;
+  background:#f8f9fc url('../assets/lab-occupancy-original-slide-07.jpg') center/100% 100% no-repeat;
+  color:var(--lab-schedule-ink);
+  font-family:"Noto Kufi Arabic","Noto Sans Arabic",system-ui,sans-serif!important;
+  font-size:10.1pt;border-radius:0;
+}
+.f-lab-schedule>.tl,.f-lab-schedule>.ft{display:none}
+body[data-t="lab-schedule"] .stack{width:7.5in}
+.f-lab-schedule>.lab-schedule-content{position:absolute;inset:0;display:block;flex:none;min-height:0;padding:0;overflow:hidden;direction:rtl;font-family:inherit!important}
+.f-lab-schedule .lab-schedule-content *{box-sizing:border-box;font-family:inherit!important}
+.f-lab-schedule .lab-schedule-content [contenteditable]{min-width:0;padding:0;border-radius:0;background:transparent;color:inherit;cursor:text;vertical-align:baseline}
+.f-lab-schedule .lab-schedule-content [contenteditable]:empty::before{color:rgba(29,45,61,.48);font-weight:400}
+.f-lab-schedule .lab-schedule-content [contenteditable]:hover,.f-lab-schedule .lab-schedule-content [contenteditable]:focus{background:rgba(255,255,255,.48);box-shadow:none}
+
+.lab-schedule-gov{position:absolute;left:64.87%;top:4.30%;width:28%;height:8.5%;color:#1e2235;font-size:10.19pt;font-weight:700;line-height:1.55;text-align:center;white-space:nowrap}
+.lab-schedule-title{position:absolute;left:22.80%;top:15.50%;width:54.40%;height:5.70%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14.8pt;font-weight:700;line-height:1.35;text-align:center;text-shadow:0 1px 1px rgba(11,54,105,.4)}
+.lab-schedule-title .hed-in{display:block;width:100%}
+
+.lab-schedule-panel{position:absolute;left:8.13%;width:48.94%;height:17.65%;direction:rtl;overflow:hidden;color:var(--lab-schedule-ink)}
+.lab-schedule-goals{top:23.63%}.lab-schedule-steps{top:43.03%}.lab-schedule-impact{top:62.43%}
+.lab-schedule-panel-head{position:absolute;top:0;left:0;width:100%;height:13.5%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11.2pt;font-weight:700;line-height:1.25;text-align:center}
+.lab-schedule-panel-head .hed-in{display:block;width:100%}
+.lab-schedule-panel-body{position:absolute;inset:16% 0 0;padding:0 1.5%;overflow:hidden;display:flex;flex-direction:column;font-size:10.4pt;line-height:1.42;text-align:right}
+.lab-schedule-panel-body>div:first-child{height:auto;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.lab-schedule-panel .items{counter-reset:lab-schedule-item;display:grid;gap:.2em;padding:0;overflow:hidden}
+.lab-schedule-panel .items li{counter-increment:lab-schedule-item;position:relative;display:flex;gap:.35em;align-items:flex-start;line-height:1.42;padding-inline:17px;min-width:0}
+.lab-schedule-panel .items li::before{content:counter(lab-schedule-item,arabic-indic) '.';width:1.25em;flex:none;color:var(--lab-schedule-ink);font-weight:700}
+.lab-schedule-panel .items li>span{display:block;min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.45}
+.lab-schedule-panel .items li>.rm{position:absolute;top:.1em;width:15px;height:15px;min-width:15px;min-height:15px;padding:0;display:grid;place-items:center;border:1px solid rgba(35,105,173,.18);border-radius:50%;background:rgba(255,255,255,.94);font-size:10px;line-height:1;opacity:0;visibility:hidden;pointer-events:none}
+.lab-schedule-panel .items li>.rm:not(.sw){inset-inline-start:0}.lab-schedule-panel .items li>.rm.sw{inset-inline-start:auto;inset-inline-end:0;color:#8a6418;background:rgba(255,250,235,.96)}
+.lab-schedule-panel .items li:hover>.rm,.lab-schedule-panel .items li:focus-within>.rm{opacity:.82;visibility:visible;pointer-events:auto}
+.lab-schedule-panel .items li:has(>span[contenteditable]:focus)>.rm{opacity:0!important;visibility:hidden!important;pointer-events:none!important}.lab-schedule-panel .items li:has(>span[contenteditable]:focus){padding-inline:0}
+.lab-schedule-panel .tools{position:absolute;top:auto;right:auto;bottom:1px;left:3px;inset-inline-start:auto;display:flex;gap:3px;margin:0;padding:0;background:transparent;box-shadow:none;font-size:6.5pt;line-height:1.2;white-space:nowrap;z-index:4}
+.lab-schedule-panel .tools .add{display:inline-flex;margin:0;padding:2px 4px;border:1px solid rgba(35,105,173,.25);border-radius:4px;background:rgba(255,255,255,.95);color:#2369ad;font-size:6.5pt;line-height:1.2}
+.lab-schedule-impact-body{position:absolute;inset:17% 2% 0;overflow:hidden;font-size:10pt;line-height:1.7}.lab-schedule-impact-row{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.45em;align-items:start;margin-bottom:.35em}.lab-schedule-impact-row .lab-schedule-field{min-width:0;overflow-wrap:anywhere}
+
+.lab-schedule-side-card{position:absolute;left:66.40%;width:24.27%;height:16.55%;direction:rtl;text-align:center;color:var(--lab-schedule-blue);overflow:hidden}.lab-schedule-scope{top:27.55%}.lab-schedule-period{top:45.47%}.lab-schedule-beneficiaries{top:63.38%}
+.lab-schedule-side-title{height:22%;display:flex;align-items:center;justify-content:center;font-size:11pt;font-weight:700;line-height:1.2}.lab-schedule-side-body{height:78%;display:flex;flex-direction:column;justify-content:center;padding:0 3%;gap:.2em;font-size:9.1pt;font-weight:700;line-height:1.25;text-align:right}.lab-schedule-info-row{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.35em;align-items:center;min-width:0}.lab-schedule-info-key{white-space:nowrap}.lab-schedule-info-row .lab-schedule-field{min-width:0;overflow:hidden}.lab-schedule-info-row .lab-schedule-field [contenteditable]{display:block;width:100%;overflow-wrap:anywhere;white-space:normal;line-height:1.25;text-align:right}
+
+.lab-schedule-qr-area{position:absolute;left:8.95%;top:81.10%;width:23.10%;height:16%;direction:rtl;text-align:center}.lab-schedule-qr-label{height:9%;color:var(--lab-schedule-blue);font-size:11.5pt;font-weight:700;line-height:1.2}.lab-schedule-evidence{height:91%;display:flex;align-items:center;justify-content:center}.lab-schedule-evidence .qrbox{width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}.lab-schedule-evidence .qrbox.on{width:100%;height:100%;min-height:0;margin:0;padding:0}.lab-schedule-evidence .qr-wrap,.lab-schedule-evidence .qr-design{width:100%;height:100%}.lab-schedule-evidence .qr-switch{display:none}
+.lab-schedule-signoff{position:absolute;left:42.66%;top:86.08%;width:49.67%;height:9%;direction:rtl;color:#1e2235;font-size:10.8pt;font-weight:700;line-height:1.7;text-align:right;overflow:hidden}.lab-schedule-signoff-row{height:36%;white-space:nowrap}.lab-schedule-signoff-row .lab-schedule-field{display:inline-block;min-width:14em}.lab-schedule-signatures{display:grid;grid-template-columns:1fr 1fr;gap:6%;height:28%;font-size:8.4pt;font-weight:500;text-align:center}.lab-schedule-signature{display:grid;grid-template-columns:auto 1fr;gap:4px;align-items:end;border-bottom:1px solid rgba(30,34,53,.55)}.lab-schedule-signature .lab-schedule-field{min-width:4em}
+
+/* The operational table is a continuation using the same slide-7 frame. */
+.f-lab-schedule>.lab-schedule-content>.lab-schedule-table-box,.f-lab-schedule>.lab-schedule-content>.lab-schedule-indicators{position:absolute;left:5.5%;width:89%;top:101%;margin:0}
+.f-lab-schedule>.lab-schedule-content>.lab-schedule-indicators{top:145%}
+.f-lab-schedule>.ct:not(.lab-schedule-content){position:absolute;inset:0;display:block;min-height:0;padding:185px 28px 24px;overflow:hidden}
+.f-lab-schedule>.ct:not(.lab-schedule-content)>.lab-schedule-table-box,.f-lab-schedule>.ct:not(.lab-schedule-content)>.lab-schedule-indicators{position:relative;left:auto;top:auto;width:100%;margin:0 0 18px}
+.lab-schedule-table-box{color:var(--lab-schedule-ink);font-size:8pt}.lab-schedule-table-box .pbar{background:linear-gradient(90deg,#1f5d9e,#3484ca);font-size:12pt;padding:6px 8px}.lab-schedule-table-box .pbar .tools{background:#fff;color:#163c67;border-radius:4px;padding:2px 4px}.lab-schedule-table-box .agrid{grid-template-columns:24px repeat(10,minmax(0,1fr));gap:1px;background:#214f7f}.lab-schedule-table-box .agrid>div{min-width:0;min-height:34px;padding:3px 2px;overflow:hidden;line-height:1.2;text-align:center;justify-content:center;word-break:break-word}.lab-schedule-table-box .agrid .pl{background:#d9e9f8;color:#163c67;font-size:6.4pt}.lab-schedule-table-box .agrid .ac{background:#fff;font-size:6.4pt}.lab-schedule-table-box .agrid [contenteditable]{padding:0;overflow-wrap:anywhere;white-space:normal;text-align:center}.lab-schedule-table-box .agrid .rm{width:16px;height:16px;left:2px;font-size:11px}
+.lab-schedule-indicators{border:1px solid #214f7f;background:#fff;color:var(--lab-schedule-ink)}.lab-schedule-indicators-head{padding:5px;background:linear-gradient(90deg,#b9d8f2,#e5f1fb);color:#163c67;font-weight:700;text-align:center;font-size:11pt}.lab-schedule-indicators-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:#214f7f}.lab-schedule-indicator{display:grid;gap:2px;min-height:58px;padding:5px 3px;background:#fff;text-align:center;align-content:center;font-size:7.5pt}.lab-schedule-indicator b{font-size:7pt;color:#31536f}.lab-schedule-indicator span{font-size:11pt;font-weight:700;color:#163c67;min-height:1.3em}
+html[data-theme="dark"] .f-lab-schedule{background-color:#f8f9fc;color:var(--lab-schedule-ink)}
+@media print{
+  @page lab-schedule{size:7.5in 10in;margin:0}
+  .f-lab-schedule{width:7.5in!important;height:10in!important;box-shadow:none!important;border-radius:0!important}
+  body[data-t="lab-schedule"] .stack{width:7.5in!important}
+  body[data-t="lab-schedule"] .lab-schedule-panel .tools,.lab-schedule-table-box .pbar .tools{display:none!important}
+}
+@media screen and (max-width:700px){
+  .f-lab-schedule .lab-schedule-panel-body{font-size:9.5pt}.f-lab-schedule .lab-schedule-side-body{font-size:8.3pt}.f-lab-schedule .lab-schedule-panel .items li{padding-inline:14px}
+}

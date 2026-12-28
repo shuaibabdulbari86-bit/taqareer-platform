@@ -62,11 +62,12 @@ function selectTemplate(k){
   renderTplBar();renderTplDlg($('#tplSearch').value);updateTplPreview();renderDesignGallery();
 }
 function applyTemplateImmediately(k){
-  if(!T[k])return false;
+  if(!T[k]){console.error('[PRO BAG DEBUG] applyTemplateImmediately: failure (T key missing)',{key:k});return false;}
+  console.info('[PRO BAG DEBUG] applyTemplateImmediately: success (T key found)',{key:k});
   pendingTemplate=k;pendingReadyDesign=false;pendingDesignPreview=null;
   pendingDesign=frameForTemplate(k);pendingAccent=accentForTemplate(k);
-  confirmTemplateSelection();
-  return true;
+  try{confirmTemplateSelection();console.info('[PRO BAG DEBUG] applyTemplateImmediately editor transition: success',{selected: S.type===k});return true}
+  catch(error){console.error('[PRO BAG DEBUG] applyTemplateImmediately editor transition: exception',error);throw error}
 }
 function confirmTemplateSelection(){
   var k=pendingTemplate||S.type,changed=S.type!==k,oldFrame=frameForTemplate(k),ready=pendingReadyDesign;
@@ -180,5 +181,7 @@ function renderTplDlg(q){
     acc.appendChild(bd);list.appendChild(acc);
   });
   if(list.children.length)body.appendChild(list);
+  if(typeof window.createProfessionalBagCatalog==='function')body.appendChild(window.createProfessionalBagCatalog('modal'));
+  else console.warn('[PRO BAG DEBUG] modal catalog unavailable; the catalog script did not load');
   if(!total)body.appendChild(el('div','tplempty','لم يُعثر على قالب أو نموذج جاهز مطابق لبحثك.'));
 }

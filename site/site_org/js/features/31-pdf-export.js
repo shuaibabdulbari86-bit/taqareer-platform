@@ -120,7 +120,10 @@ function savePdfDirect(fromDialog){
     if(!pages.length)throw new Error('\u0644\u0627 \u062a\u0648\u062c\u062f \u0635\u0641\u062d\u0627\u062a');
     var jsPDF=window.jspdf&&window.jspdf.jsPDF;
     if(!jsPDF||!window.html2canvas)throw new Error('\u0645\u0643\u062a\u0628\u0629 PDF \u063a\u064a\u0631 \u062c\u0627\u0647\u0632\u0629');
-    var doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true}),idx=0;
+    var fixedLabPdf=!!(T[S.type]&&['lab-virtual','lab-weekly','lab-schedule','lab-setup'].indexOf(T[S.type].custom)>-1);
+    pdfPageWidthMm=fixedLabPdf?190.5:210;
+    pdfPageHeightMm=fixedLabPdf?254:296.4;
+    var doc=new jsPDF({orientation:'portrait',unit:'mm',format:fixedLabPdf?[pdfPageWidthMm,pdfPageHeightMm]:'a4',compress:true}),idx=0;
     function collectLinks(pg){
       var pr=pg.getBoundingClientRect(),out=[];
       if(!pr.width||!pr.height)return out;
@@ -146,7 +149,7 @@ function savePdfDirect(fromDialog){
           var ctx=source.getContext('2d');if(!ctx)throw new Error('\u062a\u0639\u0630\u0631 \u062a\u062c\u0647\u064a\u0632 \u0635\u0648\u0631\u0629 \u0635\u0641\u062d\u0629 PDF');
           ctx.fillStyle='#fff';ctx.fillRect(0,0,source.width,source.height);ctx.drawImage(cv,0,sourceY,cv.width,sourceH,0,0,cv.width,sourceH);
         }
-        if(pdfPageCount)doc.addPage('a4','portrait');
+        if(pdfPageCount)doc.addPage(fixedLabPdf?[pdfPageWidthMm,pdfPageHeightMm]:'a4','portrait');
         var heightMm=overflow?sourceH*pdfPageWidthMm/cv.width:pdfPageHeightMm;
         doc.addImage(source.toDataURL('image/jpeg',0.93),'JPEG',0,0,pdfPageWidthMm,heightMm,undefined,'FAST');
         var bandTop=sourceY*pdfPageWidthMm/cv.width,bandBottom=bandTop+heightMm;
