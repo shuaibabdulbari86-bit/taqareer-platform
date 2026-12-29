@@ -20,14 +20,14 @@ body[data-t="lab-weekly"] .stack{width:7.5in}
 .lab-weekly-gov{position:absolute;left:64.87%;top:4.30%;width:28%;height:8.5%;color:#1e2235;font-size:10.19pt;font-weight:700;line-height:1.55;text-align:center;white-space:nowrap}
 .lab-weekly-title{position:absolute;left:22.80%;top:15.50%;width:54.40%;height:5.70%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13.8pt;font-weight:700;line-height:1.35;text-align:center;text-shadow:0 1px 1px rgba(18,18,90,.35)}
 .lab-weekly-title .hed-in{display:block;width:100%}
-.lab-weekly-info{position:absolute;top:23.51%;width:39.45%;height:7.12%;text-align:center}
+.lab-weekly-info{position:absolute;top:23.51%;width:39.45%;height:8.1%;text-align:center}
 .lab-weekly-period{left:8%}.lab-weekly-scope{left:52.13%}
-.lab-weekly-info-label{height:32%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10.5pt;font-weight:700;line-height:1.25}
-.lab-weekly-info-value{height:68%;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));align-content:stretch;gap:0;padding:0 3.2%;color:var(--lab-weekly-blue);font-size:8.35pt;font-weight:700;line-height:1.12;overflow:hidden;text-align:right;white-space:normal}
-.lab-weekly-info-row{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:.42em;min-width:0;min-height:0;width:100%;overflow:hidden;direction:rtl;text-align:right;line-height:1.12}
+.lab-weekly-info-label{height:30%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10.5pt;font-weight:700;line-height:1.25}
+.lab-weekly-info-value{height:70%;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));align-content:stretch;gap:0;padding:0 3.2%;color:var(--lab-weekly-blue);font-size:8.35pt;font-weight:700;line-height:1;overflow:hidden;text-align:right;white-space:normal}
+.lab-weekly-info-row{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:.42em;min-width:0;min-height:0;width:100%;overflow:hidden;direction:rtl;text-align:right;line-height:1}
 .lab-weekly-info-key{display:block;min-width:0;white-space:nowrap;font-size:.96em;font-weight:700}
-.lab-weekly-info-row .lab-weekly-field{display:block;min-width:0;width:100%;overflow:hidden;white-space:normal;line-height:1.12}
-.lab-weekly-info-row .lab-weekly-field [contenteditable]{display:block;width:100%;min-width:0;max-width:100%;min-height:1em;padding:0 1px;overflow-wrap:anywhere;white-space:normal;line-height:1.12;text-align:right}
+.lab-weekly-info-row .lab-weekly-field{display:block;min-width:0;width:100%;overflow:hidden;white-space:normal;line-height:1}
+.lab-weekly-info-row .lab-weekly-field [contenteditable]{display:block;width:100%;min-width:0;max-width:100%;min-height:1em;padding:0 1px;overflow-wrap:anywhere;white-space:normal;line-height:1;text-align:right}
 
 .lab-weekly-column{position:absolute;top:37.88%;width:24.94%;height:27.33%;direction:rtl;overflow:hidden;color:var(--lab-weekly-ink)}
 .lab-weekly-goals{left:67.01%}.lab-weekly-steps{left:37.53%}.lab-weekly-results{left:8.13%}
@@ -37,9 +37,9 @@ body[data-t="lab-weekly"] .stack{width:7.5in}
 .lab-weekly-column-body>div:first-child{height:auto;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .lab-weekly-column-body>.lab-weekly-extra{height:auto;display:block;flex:none}
 .lab-weekly-column .items{counter-reset:lab-weekly-item;display:grid;gap:.38em;padding:0;overflow:hidden}
-.lab-weekly-column .items li{counter-increment:lab-weekly-item;position:relative;display:flex;gap:.42em;align-items:flex-start;line-height:1.35;padding-inline:19px;min-width:0}
+.lab-weekly-column .items li{counter-increment:lab-weekly-item;position:relative;display:flex;gap:.42em;align-items:flex-start;line-height:1.3;padding-inline:15px;min-width:0}
 .lab-weekly-column .items li::before{content:counter(lab-weekly-item,arabic-indic) '.';width:1.25em;flex:none;color:var(--lab-weekly-ink);font-weight:700}
-.lab-weekly-column .items li>span{display:block;min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.5}
+.lab-weekly-column .items li>span{display:block;min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.3}
 .lab-weekly-column .items li>.rm{position:absolute;top:.15em;width:15px;height:15px;min-width:15px;min-height:15px;padding:0;display:grid;place-items:center;border:1px solid rgba(50,62,138,.18);border-radius:50%;background:rgba(255,255,255,.94);box-shadow:none;font-size:10px;line-height:1;opacity:0;visibility:hidden;pointer-events:none}
 .lab-weekly-column .items li>.rm:not(.sw){inset-inline-start:0}.lab-weekly-column .items li>.rm.sw{inset-inline-start:auto;inset-inline-end:0;color:#8a6418;background:rgba(255,250,235,.96)}
 .lab-weekly-column .items li:hover>.rm,.lab-weekly-column .items li:focus-within>.rm{opacity:.82;visibility:visible;pointer-events:auto}
@@ -54,7 +54,7 @@ body[data-t="lab-weekly"] .stack{width:7.5in}
 .lab-weekly-column .tools .add,.lab-weekly-recommendations .tools .add{display:inline-flex;align-items:center;justify-content:center;width:auto;height:auto;min-width:0;min-height:0;margin:0;padding:2px 5px;border:1px solid rgba(50,62,138,.24);border-radius:5px;background:rgba(255,255,255,.94);color:#323e8a;box-shadow:none;font-size:7pt;font-weight:600;line-height:1.2;white-space:nowrap}
 .lab-weekly-column .tools .add:hover,.lab-weekly-column .tools .add:focus-visible,.lab-weekly-recommendations .tools .add:hover,.lab-weekly-recommendations .tools .add:focus-visible{border-color:#323e8a;background:#fff;text-decoration:none;outline:2px solid rgba(50,62,138,.22);outline-offset:1px}
 
-.lab-weekly-recommendations{position:absolute;left:8.66%;top:67.75%;width:78.73%;height:16.17%;direction:rtl;overflow:hidden;color:var(--lab-weekly-ink)}
+.lab-weekly-recommendations{position:absolute;left:8.66%;top:67.75%;width:78.73%;height:12.2%;direction:rtl;overflow:hidden;color:var(--lab-weekly-ink)}
 .lab-weekly-recommendations>.hed-in{position:absolute;top:0;left:0;right:0;height:15%;display:flex;align-items:center;justify-content:center;color:var(--lab-weekly-blue);font-size:11.2pt;font-weight:700;line-height:1.2;text-align:center}
 .lab-weekly-recommendations-body{position:absolute;inset:19% 2.5% 0;padding-bottom:17px;overflow:hidden;font-size:10.5pt;line-height:1.5}
 .lab-weekly-recommendations-body>div{height:100%;display:flex;flex-direction:column;overflow:hidden}
@@ -64,6 +64,14 @@ body[data-t="lab-weekly"] .stack{width:7.5in}
 .lab-weekly-signoff{position:absolute;left:42.66%;top:86.08%;width:49.67%;height:9%;direction:rtl;color:#1e2235;font-size:10.8pt;font-weight:700;line-height:1.7;text-align:right;overflow:hidden}.lab-weekly-signoff-row{height:36%;white-space:nowrap}.lab-weekly-signoff-row .lab-weekly-field{display:inline-block;min-width:14em}.lab-weekly-signatures{display:grid;grid-template-columns:1fr 1fr;gap:6%;height:28%;font-size:8.4pt;font-weight:500;text-align:center}.lab-weekly-signature{display:grid;grid-template-columns:auto 1fr;gap:4px;align-items:end;border-bottom:1px solid rgba(30,34,53,.55)}.lab-weekly-signature .lab-weekly-field{min-width:4em}
 
 html[data-theme="dark"] .f-lab-weekly{background-color:#f8f9fc;color:var(--lab-weekly-ink)}
+@media screen{.f-lab-weekly .ct .lab-weekly-column-body>div:first-child,.f-lab-weekly .ct .lab-weekly-recommendations-body>div,.f-lab-weekly .ct .lab-weekly-info-value{overflow-y:auto}
+.f-lab-weekly .ct .lab-weekly-column .items,.f-lab-weekly .ct .lab-weekly-recommendations .items{flex:none}}
+.f-lab-weekly .lab-weekly-extra .lab-weekly-field{display:block}
+.f-lab-weekly .lab-weekly-extra [contenteditable],.f-lab-weekly .lab-weekly-extra [contenteditable]::before{white-space:normal;overflow-wrap:anywhere}
+.ct .lab-weekly-signoff{overflow-y:auto}
+.ct .lab-weekly-signoff .lab-weekly-signoff-row{height:auto;min-height:36%;white-space:normal;overflow-wrap:anywhere}
+@media screen{.f-lab-weekly .ct .lab-weekly-info-value{overflow-y:auto;grid-template-rows:repeat(5,auto);align-content:start}
+.f-lab-weekly .ct .lab-weekly-info-row,.f-lab-weekly .ct .lab-weekly-info-row .lab-weekly-field{overflow:visible;min-height:auto}}
 @media print{
   @page lab-weekly{size:7.5in 10in;margin:0}
   .f-lab-weekly{width:7.5in!important;height:10in!important;box-shadow:none!important;border-radius:0!important}

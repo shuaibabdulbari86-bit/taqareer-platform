@@ -182,7 +182,7 @@ body[data-t="lab-virtual"] .stack{width:7.5in}
   left:8.66%;
   top:67.75%;
   width:78.73%;
-  height:16.17%;
+  height:12.2%;
   direction:rtl;
   overflow:hidden;
   color:var(--lab-ink);
@@ -332,6 +332,13 @@ html[data-theme="dark"] .f-lab-virtual .lab-virtual-content [contenteditable]:fo
 .lab-virtual-column-body{padding-bottom:17px}
 .lab-virtual-recommendations-body{padding-bottom:17px;box-sizing:border-box}
 
+/* Long content scrolls inside its card on screen, above the tool buttons. */
+@media screen{.f-lab-virtual .ct .lab-virtual-column-body>div:first-child,.f-lab-virtual .ct .lab-virtual-recommendations-body>div{overflow-y:auto}
+.f-lab-virtual .ct .lab-virtual-column .items,.f-lab-virtual .ct .lab-virtual-recommendations .items{flex:none}}
+.ct .lab-virtual-signoff{overflow-y:auto}
+.ct .lab-virtual-signoff .lab-virtual-signoff-row{height:auto;min-height:36%;white-space:normal;overflow-wrap:anywhere}
+@media screen{.f-lab-virtual .ct .lab-virtual-info-value{overflow-y:auto;grid-template-rows:repeat(3,auto);align-content:start}
+.f-lab-virtual .ct .lab-virtual-info-row,.f-lab-virtual .ct .lab-virtual-info-row .lab-virtual-field{overflow:visible;min-height:auto}}
 @media print{
   @page lab-virtual{size:7.5in 10in;margin:0}
   .f-lab-virtual{width:7.5in!important;height:10in!important;box-shadow:none!important;border-radius:0!important}
