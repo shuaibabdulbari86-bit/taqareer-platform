@@ -141,12 +141,67 @@ function validDistinctTexts(values, avoid) {
   return true;
 }
 
+const GEMMA_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+
+function extractAiModelText(result) {
+  const content = result?.choices?.[0]?.message?.content;
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) {
+    return content.map(part => typeof part === 'string' ? part : (part?.text || '')).join('');
+  }
+  return '';
+}
+
+function parseAndValidateGemma(text, sections) {
+  let source = String(text || '').trim();
+  const fenced = source.match(/^\x60\x60\x60(?:json)?\s*([\s\S]*?)\s*\x60\x60\x60$/i);
+  if (fenced) source = fenced[1].trim();
+  if (!source) throw new Error('GEMMA_EMPTY_RESPONSE');
+
+  const parsed = JSON.parse(source);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
+      !parsed.sections || typeof parsed.sections !== 'object' || Array.isArray(parsed.sections)) {
+    throw new Error('GEMMA_INVALID_SHAPE');
+  }
+
+  const expectedKeys = sections.map(section => section.key);
+  const actualKeys = Object.keys(parsed.sections);
+  if (actualKeys.length !== expectedKeys.length ||
+      expectedKeys.some(key => !Object.prototype.hasOwnProperty.call(parsed.sections, key))) {
+    throw new Error('GEMMA_INVALID_KEYS');
+  }
+
+  const result = {};
+  for (const section of sections) {
+    const value = parsed.sections[section.key];
+    const requestedCount = Math.max(1, Math.min(8, Number(section.count) || 4));
+    const values = section.kind === 'p' ? [value] : value;
+    if (section.kind === 'p' && (typeof value !== 'string' || !value.trim())) {
+      throw new Error('GEMMA_INVALID_PARAGRAPH');
+    }
+    if (section.kind === 'list' &&
+        (!Array.isArray(value) || value.length === 0 || value.length > requestedCount || value.length > 8)) {
+      throw new Error('GEMMA_INVALID_LIST');
+    }
+    if (!validDistinctTexts(values, Array.isArray(section.avoid) ? section.avoid : [])) {
+      throw new Error('GEMMA_DUPLICATE_OR_EMPTY_CONTENT');
+    }
+    result[section.key] = section.kind === 'p'
+      ? value.trim().slice(0, 5000)
+      : value.map(item => item.trim().slice(0, 1200));
+  }
+  return result;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const allowedOrigins = new Set([
       'https://taqareer-platform.appwrite.network',
       'https://shuaibabdulbari86-bit.github.io',
-      'http://127.0.0.1:5500'
+      'http://127.0.0.1:5500',
+      'http://localhost:5500',
+      'http://127.0.0.1:3000',
+      'http://localhost:3000'
     ]);
     const origin = request.headers.get('Origin');
     const originAllowed = origin !== null && allowedOrigins.has(origin);
@@ -167,7 +222,7 @@ export default {
     if (!originAllowed) {
       return new Response(JSON.stringify({ error: 'الأصل غير مسموح' }), {
         status: 403,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json; charset=utf-8' }
       });
     }
 
@@ -189,16 +244,55 @@ export default {
         });
       }
 
+      const prompt = buildSectionsPrompt(sections, type, title, target, gender);
+      const startedAt = Date.now();
+
+      // Gemma is the primary provider. Invalid JSON or invalid section content also triggers Gemini fallback.
+      if (env.AI && typeof env.AI.run === 'function') {
+        try {
+          const gemmaResult = await env.AI.run(GEMMA_MODEL, {
+            messages: [
+              {
+                role: 'system',
+                content: 'أنت مساعد تربوي متخصص في إعداد التقارير المدرسية باللغة العربية الفصحى. أخرج JSON صالحًا فقط وفق البنية والمفاتيح المطلوبة. لا تعرض التفكير أو المسودات، ولا تخترع أرقامًا أو نتائج كمية.'
+              },
+              { role: 'user', content: prompt }
+            ],
+            chat_template_kwargs: { enable_thinking: false },
+            temperature: 0.35,
+            top_p: 0.9,
+            max_completion_tokens: 4096
+          });
+          if (gemmaResult?.success === false ||
+              (Array.isArray(gemmaResult?.errors) && gemmaResult.errors.length > 0)) {
+            throw new Error('GEMMA_PROVIDER_REJECTED');
+          }
+          const gemmaText = extractAiModelText(gemmaResult);
+          const sectionsResult = parseAndValidateGemma(gemmaText, sections);
+          const modelVersion = gemmaResult?.model || GEMMA_MODEL;
+          console.log('AI generation completed:', 'workers-ai', modelVersion, Date.now() - startedAt, 'ms');
+          return new Response(JSON.stringify({
+            sections: sectionsResult,
+            provider: 'workers-ai',
+            modelVersion,
+            durationMs: Date.now() - startedAt
+          }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsHeaders }
+          });
+        } catch (error) {
+          console.error('Gemma attempt failed:', error?.message || 'GEMMA_UNKNOWN_ERROR');
+        }
+      }
+
       const apiKey = env.GEMINI_API_KEY;
       if (!apiKey) {
         console.error('مفتاح Gemini API غير مضمن في Worker Secrets');
         return new Response(JSON.stringify({ error: 'الخدمة غير مهيأة بعد' }), {
           status: 503,
-          headers: { 'Content-Type': 'application/json', ...corsHeaders }
+          headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsHeaders }
         });
       }
-
-      const prompt = buildSectionsPrompt(sections, type, title, target, gender);
 
       const geminiResponse = await fetch(
         'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
@@ -264,9 +358,15 @@ export default {
         sectionsResult[section.key] = section.kind === 'p' ? value.trim().slice(0, 5000) : value.map(x => x.trim().slice(0, 1200));
       }
 
-      return new Response(JSON.stringify({ sections: sectionsResult, modelVersion: geminiData.modelVersion || null }), {
+      console.log('AI generation completed:', 'gemini-api', 'gemini-3.8-flash', Date.now() - startedAt, 'ms');
+      return new Response(JSON.stringify({
+        sections: sectionsResult,
+        provider: 'gemini-api',
+        modelVersion: geminiData.modelVersion || 'gemini-3.8-flash',
+        durationMs: Date.now() - startedAt
+      }), {
         status: 200,
-        headers: { 'Content-Type': 'application/json', ...corsHeaders }
+        headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsHeaders }
       });
 
     } catch (err) {
