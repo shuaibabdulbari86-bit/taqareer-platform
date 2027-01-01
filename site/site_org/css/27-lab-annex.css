@@ -1,0 +1,42 @@
+/* Continuation pages for long laboratory fields. */
+.pg[data-lab-annex]>.lab-annex-title{
+  position:absolute;left:22.8%;top:15.5%;width:54.4%;height:5.7%;
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  font-family:var(--pf);font-size:calc(14pt * var(--lab-tk,1));font-weight:700;
+  line-height:1.2;text-align:center;direction:rtl
+}
+.pg[data-lab-annex]>.ct.lab-annex{
+  position:absolute!important;left:5%!important;right:5%!important;top:23%!important;bottom:5%!important;
+  display:block!important;min-height:0!important;margin:0!important;padding:14px 18px!important;
+  overflow:hidden!important;direction:rtl;text-align:right;background:#f8f9fc;
+  border:1px solid #d6e0ed;border-radius:10px;color:#1f2337;
+  font-family:var(--pf);font-size:calc(10pt * var(--lab-fk,1));line-height:1.6
+}
+.pg[data-lab-annex] .lab-annex h3{margin:8px 0 5px;padding-bottom:3px;font-size:1.08em;border-bottom:1px solid #9bb0d4;color:#234a91}
+.pg[data-lab-annex] .lab-annex p{display:block;margin:0 0 7px;overflow-wrap:anywhere;word-break:normal;white-space:pre-wrap;line-height:1.6}
+.pg[data-lab-annex] .lab-annex p b{font-weight:700;color:#234a91}
+/* Original card stays editable; preview/print refer readers to the continuation page. */
+body.pv .pg [data-annex]{font-size:0!important}
+body.pv .pg [data-annex]::after{content:"(تكملة " attr(data-annex) ")";font-size:7.5pt;font-weight:700;white-space:nowrap}
+@media print{
+  .pg [data-annex]{font-size:0!important}
+  .pg [data-annex]::after{content:"(تكملة " attr(data-annex) ")";font-size:7.5pt;font-weight:700;white-space:nowrap}
+}
+/* Give long sign-off fields more of the unused lower band before moving anything to an annex. */
+.pg .ct .lab-schedule-signoff.lab-signoff-expanded,
+.pg .ct .lab-weekly-signoff.lab-signoff-expanded,
+.pg .ct .lab-virtual-signoff.lab-signoff-expanded,
+.pg .ct .lab-setup-signoff.lab-signoff-expanded{top:80.8%;height:15.6%;line-height:1.45;overflow:visible}
+.pg .ct .lab-signoff-expanded .lab-weekly-signoff-row,
+.pg .ct .lab-signoff-expanded .lab-virtual-signoff-row,
+.pg .ct .lab-signoff-expanded .lab-schedule-signoff-row,
+.pg .ct .lab-signoff-expanded .lab-setup-signoff-row{min-height:0}
+/* One "(تكملة n)" marker per list is enough; repeated markers overflow the card again. */
+body.pv .pg .items li:has([data-annex]) ~ li:has([data-annex]){display:none!important}
+@media print{.pg .items li:has([data-annex]) ~ li:has([data-annex]){display:none!important}}
+/* Evidence-photo pages of laboratory reports. */
+.pg[data-lab-photos]>.lab-annex-title{position:absolute;left:22.8%;top:15.5%;width:54.4%;height:5.7%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(14pt * var(--lab-tk,1));font-weight:700;direction:rtl}
+.pg[data-lab-photos]>.ct{position:absolute;left:5%;right:5%;top:23%;bottom:5%;display:block;min-height:0;margin:0;padding:12px;background:#f8f9fc;border:1px solid #d6e0ed;border-radius:10px}
+.pg[data-lab-photos] .photos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:12px;width:100%;height:100%;margin:0}
+.pg[data-lab-photos] .ph{position:relative;min-width:0;min-height:0;height:100%}
+.pg[data-lab-photos] .ph img,.pg[data-lab-photos] .ph video{width:100%;height:100%;object-fit:contain}

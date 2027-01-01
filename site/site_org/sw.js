@@ -1,5 +1,9 @@
-/* Taqareer PWA - app shell cache only. */
-const CACHE_NAME = 'taqareer-app-shell-org-v1';
+/* Taqareer PWA - versioned app shell for site_org. */
+const APP_SHELL_VERSION = 'v5';
+const CACHE_PREFIX = 'taqareer-app-shell-org-';
+const CACHE_NAME = CACHE_PREFIX + APP_SHELL_VERSION;
+
+// Resources required to open and use the editor offline, including QR and PDF.
 const APP_SHELL = [
   './',
   './index.html',
@@ -34,6 +38,27 @@ const APP_SHELL = [
   './css/18-program-ready-frame.css',
   './css/19-dark-editor-theme.css',
   './css/20-dark-theme-overrides.css',
+  './css/22-professional-bags.css',
+  './css/23-virtual-lab-original.css',
+  './css/24-lab-weekly-original.css',
+  './css/25-lab-occupancy-original.css',
+  './css/26-lab-setup-original.css',
+  './css/27-lab-report-layout-safety.css',
+  './css/27-lab-annex.css',
+  './assets/lab-virtual-original-slide-08.jpg',
+  './assets/lab-weekly-original-slide-04.jpg',
+  './assets/lab-occupancy-original-slide-07.jpg',
+  './assets/lab-setup-original-slide-01.jpg',
+  './assets/lab-setup-original-slide-13.jpg',
+  './assets/lab-setup-original-slide-14.jpg',
+  './assets/lab-setup-original-slide-15.jpg',
+  './assets/lab-virtual-original-slide-08-accent-mask.png',
+  './assets/lab-weekly-original-slide-04-accent-mask.png',
+  './assets/lab-occupancy-original-slide-07-accent-mask.png',
+  './assets/lab-setup-original-slide-01-accent-mask.png',
+  './assets/lab-setup-original-slide-13-accent-mask.png',
+  './assets/lab-setup-original-slide-14-accent-mask.png',
+  './assets/lab-setup-original-slide-15-accent-mask.png',
   './js/data/01-logos.js',
   './js/core/02-utils.js',
   './js/config/03-report-types.js',
@@ -53,6 +78,7 @@ const APP_SHELL = [
   './js/features/17-editor-bridge.js',
   './js/features/18-field-control.js',
   './js/render/19-render-engine.js',
+  './js/render/20-lab-background-accent.js',
   './js/evidence/20-cloud-api.js',
   './js/evidence/21-evidence-queue-ui.js',
   './js/evidence/22-evidence-events-upload.js',
@@ -85,76 +111,71 @@ const APP_SHELL = [
   './js/main/46-home-navigation.js'
 ];
 
+const SHELL_URLS = new Set(APP_SHELL.map((path) => new URL(path, self.location).href));
+const PUBLIC_DOCUMENTS = new Map([
+  [new URL('./', self.location).pathname, './'],
+  [new URL('./index.html', self.location).pathname, './index.html'],
+  [new URL('./home.html', self.location).pathname, './home.html']
+]);
+
+// Query parameters keep the browser address untouched (reportTypeId/reportName
+// stay readable by the page); cache lookups use the canonical shell URL below.
+function isPublicNavigation(url) {
+  return PUBLIC_DOCUMENTS.has(url.pathname) && !url.hash;
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_SHELL);
-    await self.skipWaiting();
-  })());
+  // Build a separate complete cache. Do not activate it over an open page.
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter((key) => key.startsWith('taqareer-app-shell-') && key !== CACHE_NAME)
+      .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
       .map((key) => caches.delete(key)));
-    await self.clients.claim();
+    // Open pages deliberately stay on their current worker.
   })());
 });
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
+
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith('/owner.html')) return;
+  // Never intercept API/private traffic, even if it later shares this origin.
+  if (url.pathname.includes('/api/') || url.pathname.endsWith('/owner.html')) return;
 
-  // ملفات CSS/JS المقسّمة: الشبكة أولاً (لتصل التحديثات) ثم النسخة المخزّنة عند انقطاع الاتصال
-  if (/\.(?:js|css)$/.test(url.pathname)) {
+  if (request.mode === 'navigate' && isPublicNavigation(url)) {
+    const shellPath = PUBLIC_DOCUMENTS.get(url.pathname);
     event.respondWith((async () => {
-      try {
-        const response = await fetch(request);
-        if (response && response.ok && response.type === 'basic') {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(request, response.clone());
-        }
-        return response;
-      } catch {
-        return (await caches.match(request)) || Response.error();
-      }
-    })());
-    return;
-  }
-
-  if (request.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const response = await fetch(request);
-        if (response && response.ok && response.type === 'basic') {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put('./index.html', response.clone());
-        }
-        return response;
-      } catch (error) {
-        return (await caches.match(request)) ||
-          (await caches.match('./index.html')) || Response.error();
-      }
-    })());
-    return;
-  }
-
-  if (url.pathname.endsWith('/manifest.webmanifest') || url.pathname.includes('/icons/')) {
-    event.respondWith((async () => {
-      const cached = await caches.match(request);
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(new URL(shellPath, self.location).href);
       if (cached) return cached;
       try {
         const response = await fetch(request);
         if (response && response.ok && response.type === 'basic') {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(request, response.clone());
+          await cache.put(new URL(shellPath, self.location).href, response.clone());
         }
         return response;
+      } catch {
+        return Response.error();
+      }
+    })());
+    return;
+  }
+
+  // Cache-first for the explicit shell. New releases use a new cache and are
+  // installed completely, keeping HTML, JS and CSS from one release together.
+  if (SHELL_URLS.has(url.href)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      try {
+        return await fetch(request);
       } catch {
         return Response.error();
       }

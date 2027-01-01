@@ -10,6 +10,7 @@ window.REPORTS_EDITOR={get S(){return S},T:T,EXTRA:EXTRA,xsecs:xsecs,foItems:foI
 
 
 document.addEventListener('report-template-preselect',function(e){
+  console.info('[PRO BAG DEBUG] report-template-preselect received: success',{typeId:(e.detail&&e.detail.typeId)||'',hasName:!!(e.detail&&String(e.detail.name||'').trim())});
   var d=e.detail||{},name=String(d.name||'').trim(),base=name.replace(/\s*[·•].*$/,'').trim();
   var aliases={'التقرير الفصلي للتوجيه الطلابي':'الإرشاد الطلابي','التقرير الفصلي للإرشاد الطلابي':'الإرشاد الطلابي'};
   var key=aliases[base]||base;
@@ -23,9 +24,11 @@ document.addEventListener('report-template-preselect',function(e){
   }else{
     pendingReadyDesign=false;pendingDesignPreview=null;pendingDesign=null;pendingAccent=null;
   }
+  var idMatch=Object.keys(T).filter(function(k){return T[k]&&T[k].id===d.typeId})[0]||'';
   var exact=T[key]?key:Object.keys(T).filter(function(k){return k.toLowerCase()===key.toLowerCase()})[0];
-  if(exact){pendingTemplate=exact;if(!pendingDesign||!d.readyDesign)pendingDesign=frameForTemplate(exact);if(!d.readyDesign)pendingAccent=accentForTemplate(exact);openGrp=(TPL_META[exact]||[])[0]||null;tplCat='all';confirmTemplateSelection();return;}
-  if(name){openTplDlg(false);var search=$('#tplSearch');search.value=base||name;renderTplDlg(search.value);}
+  console.info('[PRO BAG DEBUG] T lookup: '+(exact?'success':'failure'),{typeId:d.typeId||'',nameKeyMatched:!!exact,idMatchFound:!!idMatch,idMatchesNameKey:!!(exact&&idMatch===exact)});
+  if(exact){pendingTemplate=exact;if(!pendingDesign||!d.readyDesign)pendingDesign=frameForTemplate(exact);if(!d.readyDesign)pendingAccent=accentForTemplate(exact);openGrp=(TPL_META[exact]||[])[0]||null;tplCat='all';console.info('[PRO BAG DEBUG] home preselect applyTemplateImmediately: not called; existing path calls confirmTemplateSelection',{templateFound:true});try{confirmTemplateSelection();console.info('[PRO BAG DEBUG] home preselect confirmTemplateSelection: success')}catch(error){console.error('[PRO BAG DEBUG] home preselect confirmTemplateSelection: exception',error);throw error}return;}
+  if(name){try{openTplDlg(false);var search=$('#tplSearch');search.value=base||name;renderTplDlg(search.value);console.info('[PRO BAG DEBUG] unmatched preselect fallback dialog: opened')}catch(error){console.error('[PRO BAG DEBUG] unmatched preselect fallback dialog: exception',error);throw error}}
 });
 
 var homeIntentParams=new URLSearchParams(window.location.search);

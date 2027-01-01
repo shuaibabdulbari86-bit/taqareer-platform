@@ -1,0 +1,66 @@
+/* Shared nested disclosure component for the professional bag catalog. */
+.professional-bags{margin-top:24px}
+.professional-bags-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.professional-bags-head h2,.professional-bags-head h3{margin:0;color:var(--ink,var(--green-d));font:600 15px/1.5 var(--ui,var(--font-head,system-ui))}
+.professional-bags-head p{margin:3px 0 0;color:var(--soft,var(--muted));font-size:11px;line-height:1.5}
+.professional-bags-status{flex:none;padding:2px 8px;border:1px solid color-mix(in srgb,var(--teal,var(--green)) 24%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--teal,var(--green)) 9%,var(--panel,var(--ivory)));color:var(--teal-ink,var(--green-d));font:600 10px/1.5 var(--ui,var(--font-head,system-ui));white-space:nowrap}
+.professional-bag-root{min-width:0}
+.professional-bag-root .tacc-list{display:grid;gap:7px}
+.professional-bag-root .tacc{border-radius:12px}
+.professional-bag-root .tacc-hd{min-height:42px;padding:8px 10px;gap:8px;text-align:start}
+.professional-bag-root .tacc-hd:focus-visible{outline:2px solid var(--teal,var(--green));outline-offset:-2px}
+.professional-bag-root .tacc-ic{width:30px;height:30px;border-radius:9px}
+.professional-bag-root .tacc-txt b{font-size:12px;line-height:1.5}
+.professional-bag-root .tacc-cnt{font-size:10px}
+.professional-bag-root .tacc-chv{width:17px;height:17px;display:grid;place-items:center;color:var(--soft,var(--muted));font:18px/1 var(--ui,var(--font-head,system-ui));transition:transform .22s var(--ease,cubic-bezier(.22,.8,.26,1)),color .18s}
+.professional-bag-root .tacc.open>.tacc-hd .tacc-chv{transform:rotate(180deg);color:var(--teal-ink,var(--green-d))}
+.professional-bag-root .tacc-bd{display:none;grid-template-columns:minmax(0,1fr);gap:6px;padding:7px 9px 9px;background:var(--bg,var(--ivory));animation:paneFade .18s var(--ease,cubic-bezier(.22,.8,.26,1)) both}
+.professional-bag-root .tacc:not(.open)>.tacc-bd{display:none}
+.professional-bag-root .tacc.open>.tacc-bd{display:grid;grid-template-columns:minmax(0,1fr)}
+.professional-bag-root .professional-bag-group-list{gap:5px}
+.professional-bag-root .professional-bag-reports{padding:8px;gap:6px}
+.professional-bag-report.tacc-it{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;padding:8px 10px;border-radius:10px;background:var(--panel,var(--ivory));color:var(--ink,var(--green-d));cursor:default;text-align:start}
+.professional-bag-report.tacc-it:hover{border-color:var(--line);background:color-mix(in srgb,var(--hl,var(--beige)) 45%,var(--panel,var(--ivory)))}
+.professional-bag-report.t-card{position:relative;transform-style:preserve-3d;transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px));transition:transform .15s ease-out,box-shadow .35s var(--ease,cubic-bezier(.22,.8,.26,1)),border-color .25s}
+.professional-bag-report.t-card:hover{--lift:-3px}
+.professional-bag-modal .professional-bag-report.t-card:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -3px 0 rgba(184,146,58,.16),0 2px 2px rgba(22,58,43,.05),0 14px 24px -8px rgba(22,58,43,.16),0 28px 48px -24px rgba(22,58,43,.22)}
+html[data-theme="dark"] .professional-bag-modal .professional-bag-report.t-card:hover{box-shadow:none}
+.professional-bag-report.t-card:focus-visible{outline:2px solid var(--teal,var(--green));outline-offset:2px}
+.professional-bag-report .tacc-it-t{font:500 11.5px/1.55 var(--ui,var(--font-head,system-ui));color:var(--ink,var(--green-d))}
+.professional-bag-report .professional-bag-status{font-size:9px}
+.professional-bag-report.is-active{cursor:pointer}
+.professional-bag-home .professional-bag-report.is-active{font:inherit;text-align:start}
+.professional-bag-report.is-active:focus-visible{outline:2px solid var(--teal,var(--green));outline-offset:2px}
+.professional-bag-root .professional-bag-group .tacc-hd{padding-inline-start:9px}
+.professional-bag-home{--panel:var(--ivory);--bg:var(--ivory);--teal:var(--green);--teal-ink:var(--green-d);--soft:var(--muted);--btn-ink:var(--ivory)}
+html[data-theme="dark"] .professional-bag-home{--panel:#151F2C;--bg:#121B29;--ink:#E4EAF2;--soft:#AAB7C6;--line:#2C3A4D;--teal:#9CB2CB;--teal-ink:#DDE6F0;--btn-ink:#151B1F}
+.professional-bag-home .professional-bag-level{margin-bottom:8px}
+.professional-bag-home .professional-bag-report{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.professional-bag-home .professional-bag-level>.cat-h{margin:0;cursor:pointer}
+.professional-bag-home .professional-bag-level>.cat-h .chev{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--beige);color:var(--muted);transition:transform .4s var(--ease),background .3s,color .3s}
+.professional-bag-home .professional-bag-level.open>.cat-h .chev{transform:rotate(-90deg);background:var(--green);color:var(--ivory)}
+html[data-theme] .professional-bag-home .professional-bag-level:not(.open)>.cat-h .chev{background:var(--beige);color:var(--muted);box-shadow:none}
+.professional-bag-home .professional-bag-level:not(.open)>.cat-body{grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
+.professional-bag-home .professional-bag-level.open>.cat-body{grid-template-rows:1fr;transition:grid-template-rows .4s var(--ease)}
+.professional-bag-home .professional-bag-level>.cat-body>.cat-inner{overflow:hidden;min-height:0}
+.professional-bag-groups{display:grid;gap:4px}
+.professional-bag-group .cat-h{padding-inline:8px}
+.professional-bag-group .t-grid{padding:6px 8px 10px}
+.professional-bag-report.t-card{cursor:default}
+.professional-bag-report.t-card.is-active{cursor:pointer}
+.professional-bag-report.t-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:600px){.professional-bags{margin-top:18px}.professional-bags-head{align-items:flex-start}.professional-bags-head h2,.professional-bags-head h3{font-size:13px}.professional-bag-root .tacc-hd{min-height:40px;padding:7px 8px}.professional-bag-report.tacc-it{min-height:36px;padding:7px 8px}.professional-bag-report .tacc-it-t{font-size:10.5px}}
+@media(prefers-reduced-motion:reduce){.professional-bag-root :is(.tacc,.tacc-hd,.tacc-chv,.tacc-bd,.professional-bag-report){animation:none!important;transition:none!important}.professional-bag-report.t-card{transform:none!important}}
+
+
+/* Clear diagnostic fallback if the professional-bags script cannot load. */
+.professional-bags-load-error{
+  margin:12px 0;
+  padding:12px 14px;
+  border:1px solid var(--line, #b8c2cc);
+  border-radius:12px;
+  color:var(--text, inherit);
+  background:var(--surface, transparent);
+  font-size:.9rem;
+  line-height:1.7;
+}

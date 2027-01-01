@@ -107,6 +107,8 @@ ${prompts}
 لا تكرر النصوص المذكورة ضمن نصوص التجنب، ولا تكرر فكرة داخل القائمة بصياغة قريبة. اجعل كل بند في القائمة فكرة عملية مستقلة؛ لا تحذف أفكارًا مختلفة لمجرد تقارب موضوعها.
 اكتب فقرة موجزة للقسم من نوع p، أو مصفوفة من البنود للقسم من نوع list. لا تضع عبارات تمهيدية أو Markdown أو نصًا خارج JSON.
 لا تضم أي معلومات شخصية حقيقية (لا أسماء طلابية ولا أسماء مدارس).
+لا تعرض خطوات التفكير أو المسودات أو البدائل؛ أعد النتيجة النهائية فقط.
+لا تخترع نسبًا أو إحصائيات أو أرقامًا أو نتائج كمية لا تدعمها البيانات.
 
 أعد الرد بصيغة JSON فقط بالصيغة التالية:
 {
@@ -142,8 +144,22 @@ function validDistinctTexts(values, avoid) {
 }
 
 const GEMMA_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+const GEMINI_FALLBACK_MODEL = 'gemini-3.8-flash';
+const GEMMA_SYSTEM_PROMPT = `أنت مساعد تربوي متخصص في إعداد التقارير المدرسية باللغة العربية الفصحى.
+نفّذ المطلوب مباشرة دون عرض التفكير الداخلي أو المسودات أو البدائل.
+أخرج JSON صالحًا فقط وفق البنية والمفاتيح المطلوبة في رسالة المستخدم.
+لا تخترع أسماء أو نسبًا أو إحصائيات أو أرقامًا أو نتائج كمية لا تدعمها البيانات.
+استخدم لغة تربوية مهنية واضحة، ولا تكرر الأفكار، ولا تضف أي نص خارج JSON.`;
 
-function extractAiModelText(result) {
+function makeAiError(provider, code, cause) {
+  const error = new Error(code || 'AI_PROVIDER_ERROR');
+  error.provider = provider;
+  error.providerCode = code || 'AI_PROVIDER_ERROR';
+  if (cause && typeof cause === 'object') error.cause = cause;
+  return error;
+}
+
+function getModelText(result) {
   const content = result?.choices?.[0]?.message?.content;
   if (typeof content === 'string') return content;
   if (Array.isArray(content)) {
@@ -152,23 +168,33 @@ function extractAiModelText(result) {
   return '';
 }
 
-function parseAndValidateGemma(text, sections) {
+function parseModelJson(text, provider) {
   let source = String(text || '').trim();
-  const fenced = source.match(/^\x60\x60\x60(?:json)?\s*([\s\S]*?)\s*\x60\x60\x60$/i);
+  const fenced = source.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
   if (fenced) source = fenced[1].trim();
-  if (!source) throw new Error('GEMMA_EMPTY_RESPONSE');
+  if (!source) throw makeAiError(provider, 'EMPTY_RESPONSE');
 
-  const parsed = JSON.parse(source);
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
-      !parsed.sections || typeof parsed.sections !== 'object' || Array.isArray(parsed.sections)) {
-    throw new Error('GEMMA_INVALID_SHAPE');
+  try {
+    const parsed = JSON.parse(source);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('JSON root must be an object');
+    }
+    return parsed;
+  } catch (error) {
+    throw makeAiError(provider, 'INVALID_JSON', error);
+  }
+}
+
+function validateGeneratedSections(parsed, sections, provider) {
+  if (!parsed?.sections || typeof parsed.sections !== 'object' || Array.isArray(parsed.sections)) {
+    throw makeAiError(provider, 'INVALID_SHAPE');
   }
 
   const expectedKeys = sections.map(section => section.key);
   const actualKeys = Object.keys(parsed.sections);
   if (actualKeys.length !== expectedKeys.length ||
       expectedKeys.some(key => !Object.prototype.hasOwnProperty.call(parsed.sections, key))) {
-    throw new Error('GEMMA_INVALID_KEYS');
+    throw makeAiError(provider, 'INVALID_KEYS');
   }
 
   const result = {};
@@ -176,21 +202,119 @@ function parseAndValidateGemma(text, sections) {
     const value = parsed.sections[section.key];
     const requestedCount = Math.max(1, Math.min(8, Number(section.count) || 4));
     const values = section.kind === 'p' ? [value] : value;
+
     if (section.kind === 'p' && (typeof value !== 'string' || !value.trim())) {
-      throw new Error('GEMMA_INVALID_PARAGRAPH');
+      throw makeAiError(provider, 'INVALID_SECTION');
     }
     if (section.kind === 'list' &&
         (!Array.isArray(value) || value.length === 0 || value.length > requestedCount || value.length > 8)) {
-      throw new Error('GEMMA_INVALID_LIST');
+      throw makeAiError(provider, 'INVALID_SECTION');
     }
     if (!validDistinctTexts(values, Array.isArray(section.avoid) ? section.avoid : [])) {
-      throw new Error('GEMMA_DUPLICATE_OR_EMPTY_CONTENT');
+      throw makeAiError(provider, 'DUPLICATE_OR_EMPTY_CONTENT');
     }
+
     result[section.key] = section.kind === 'p'
       ? value.trim().slice(0, 5000)
       : value.map(item => item.trim().slice(0, 1200));
   }
   return result;
+}
+
+async function runGemma(env, prompt) {
+  if (!env.AI || typeof env.AI.run !== 'function') {
+    throw makeAiError('gemma', 'AI_BINDING_MISSING');
+  }
+
+  let result;
+  try {
+    result = await env.AI.run(GEMMA_MODEL, {
+      messages: [
+        { role: 'system', content: GEMMA_SYSTEM_PROMPT },
+        { role: 'user', content: prompt }
+      ],
+      chat_template_kwargs: { enable_thinking: false },
+      temperature: 0.35,
+      top_p: 0.9,
+      max_completion_tokens: 4096
+    });
+  } catch (error) {
+    throw makeAiError('gemma', 'INFERENCE_FAILED', error);
+  }
+
+  if (result?.success === false || (Array.isArray(result?.errors) && result.errors.length > 0)) {
+    throw makeAiError('gemma', 'PROVIDER_REJECTED');
+  }
+
+  const text = getModelText(result);
+  if (!text.trim()) throw makeAiError('gemma', 'EMPTY_RESPONSE');
+  return { text, provider: 'workers-ai', model: result?.model || GEMMA_MODEL, modelVersion: result?.model || GEMMA_MODEL };
+}
+
+async function runGeminiFallback(env, prompt) {
+  if (!env.GEMINI_API_KEY) throw makeAiError('gemini', 'GEMINI_SECRET_MISSING');
+
+  let response;
+  try {
+    response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FALLBACK_MODEL}:generateContent`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': env.GEMINI_API_KEY
+        },
+        signal: AbortSignal.timeout(27000),
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `${GEMMA_SYSTEM_PROMPT}\n\n${prompt}` }] }],
+          generationConfig: {
+            temperature: 0.35,
+            topP: 0.9,
+            maxOutputTokens: 4000,
+            responseMimeType: 'application/json'
+          }
+        })
+      }
+    );
+  } catch (error) {
+    const code = error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK_ERROR';
+    throw makeAiError('gemini', code, error);
+  }
+
+  if (!response.ok) {
+    const errorText = (await response.text().catch(() => '')).slice(0, 800);
+    console.error('Gemini fallback HTTP error:', response.status, errorText);
+    throw makeAiError('gemini', `HTTP_${response.status}`);
+  }
+
+  let data;
+  try {
+    data = await response.json();
+  } catch (error) {
+    throw makeAiError('gemini', 'INVALID_PROVIDER_RESPONSE', error);
+  }
+
+  const candidate = data?.candidates?.[0];
+  if (!candidate || candidate.finishReason === 'SAFETY' || candidate.finishReason === 'RECITATION') {
+    throw makeAiError('gemini', 'BLOCKED');
+  }
+  if (candidate.finishReason === 'MAX_TOKENS') throw makeAiError('gemini', 'TRUNCATED');
+
+  const text = candidate.content?.parts?.map(part => part.text || '').join('') || '';
+  if (!text.trim()) throw makeAiError('gemini', 'EMPTY_RESPONSE');
+  return { text, provider: 'gemini-api', model: GEMINI_FALLBACK_MODEL, modelVersion: data.modelVersion || GEMINI_FALLBACK_MODEL };
+}
+
+function successResponse(generated, sectionsResult, startedAt, corsHeaders) {
+  return new Response(JSON.stringify({
+    sections: sectionsResult,
+    provider: generated.provider,
+    modelVersion: generated.modelVersion || generated.model || null,
+    durationMs: Date.now() - startedAt
+  }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json', ...corsHeaders }
+  });
 }
 
 export default {
@@ -212,6 +336,7 @@ export default {
     };
     if (originAllowed) corsHeaders['Access-Control-Allow-Origin'] = origin;
 
+    // ✅ معالج OPTIONS أولاً - قبل أي فحص آخر (إصلاح CORS preflight)
     if (request.method === 'OPTIONS') {
       return new Response(null, {
         status: originAllowed ? 204 : 403,
@@ -222,7 +347,7 @@ export default {
     if (!originAllowed) {
       return new Response(JSON.stringify({ error: 'الأصل غير مسموح' }), {
         status: 403,
-        headers: { 'Content-Type': 'application/json; charset=utf-8' }
+        headers: { 'Content-Type': 'application/json' }
       });
     }
 
@@ -246,127 +371,43 @@ export default {
 
       const prompt = buildSectionsPrompt(sections, type, title, target, gender);
       const startedAt = Date.now();
-
-      // Gemma is the primary provider. Invalid JSON or invalid section content also triggers Gemini fallback.
+      // Validate Gemma output before accepting it. Invalid JSON or an invalid sections shape
+      // also triggers the Gemini fallback, not just an inference exception.
       if (env.AI && typeof env.AI.run === 'function') {
         try {
-          const gemmaResult = await env.AI.run(GEMMA_MODEL, {
-            messages: [
-              {
-                role: 'system',
-                content: 'أنت مساعد تربوي متخصص في إعداد التقارير المدرسية باللغة العربية الفصحى. أخرج JSON صالحًا فقط وفق البنية والمفاتيح المطلوبة. لا تعرض التفكير أو المسودات، ولا تخترع أرقامًا أو نتائج كمية.'
-              },
-              { role: 'user', content: prompt }
-            ],
-            chat_template_kwargs: { enable_thinking: false },
-            temperature: 0.35,
-            top_p: 0.9,
-            max_completion_tokens: 4096
-          });
-          if (gemmaResult?.success === false ||
-              (Array.isArray(gemmaResult?.errors) && gemmaResult.errors.length > 0)) {
-            throw new Error('GEMMA_PROVIDER_REJECTED');
-          }
-          const gemmaText = extractAiModelText(gemmaResult);
-          const sectionsResult = parseAndValidateGemma(gemmaText, sections);
-          const modelVersion = gemmaResult?.model || GEMMA_MODEL;
-          console.log('AI generation completed:', 'workers-ai', modelVersion, Date.now() - startedAt, 'ms');
-          return new Response(JSON.stringify({
-            sections: sectionsResult,
-            provider: 'workers-ai',
-            modelVersion,
-            durationMs: Date.now() - startedAt
-          }), {
-            status: 200,
-            headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsHeaders }
-          });
+          const generated = await runGemma(env, prompt);
+          const parsed = parseModelJson(generated.text, 'gemma');
+          const sectionsResult = validateGeneratedSections(parsed, sections, 'gemma');
+          console.log('AI generation completed:', generated.provider, generated.model, Date.now() - startedAt, 'ms');
+          return successResponse(generated, sectionsResult, startedAt, corsHeaders);
         } catch (error) {
-          console.error('Gemma attempt failed:', error?.message || 'GEMMA_UNKNOWN_ERROR');
+          console.error('Gemma attempt failed:', error?.providerCode || error?.message || 'UNKNOWN');
+        }
+      } else {
+      }
+
+      if (env.GEMINI_API_KEY) {
+        try {
+          const generated = await runGeminiFallback(env, prompt);
+          const parsed = parseModelJson(generated.text, 'gemini');
+          const sectionsResult = validateGeneratedSections(parsed, sections, 'gemini');
+          console.log('AI generation completed:', generated.provider, generated.model, Date.now() - startedAt, 'ms');
+          return successResponse(generated, sectionsResult, startedAt, corsHeaders);
+        } catch (error) {
+          console.error('Gemini fallback failed:', error?.providerCode || error?.message || 'UNKNOWN');
         }
       }
 
-      const apiKey = env.GEMINI_API_KEY;
-      if (!apiKey) {
-        console.error('مفتاح Gemini API غير مضمن في Worker Secrets');
-        return new Response(JSON.stringify({ error: 'الخدمة غير مهيأة بعد' }), {
-          status: 503,
-          headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsHeaders }
-        });
-      }
-
-      const geminiResponse = await fetch(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
-          },
-          signal: AbortSignal.timeout(27000),
-          body: JSON.stringify({
-            contents: [{
-              parts: [{ text: prompt }]
-            }],
-            generationConfig: {
-              temperature: 0.7,
-              topP: 0.95,
-              maxOutputTokens: 4000,
-              responseMimeType: 'application/json'
-            }
-          })
-        }
-      );
-
-      if (!geminiResponse.ok) {
-        console.error('Gemini API returned HTTP status:', geminiResponse.status);
-        return new Response(JSON.stringify({ error: 'فشل في استدعاء نموذج الذكاء الاصطناعي' }), {
-          status: 502,
-          headers: { 'Content-Type': 'application/json', ...corsHeaders }
-        });
-      }
-
-      const geminiData = await geminiResponse.json();
-      const candidate = geminiData.candidates?.[0];
-      const aiText = candidate?.content?.parts?.map(part => part.text || '').join('') || '';
-      if (!candidate || candidate.finishReason === 'SAFETY' || candidate.finishReason === 'RECITATION') {
-        return new Response(JSON.stringify({ error: 'حجب Gemini المحتوى المطلوب. عدّل المدخلات ثم أعد المحاولة.', code: 'BLOCKED' }), { status: 502, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
-      }
-      if (candidate.finishReason === 'MAX_TOKENS') {
-        return new Response(JSON.stringify({ error: 'رد Gemini اقتُطع قبل اكتماله. قلّل عدد الأقسام ثم أعد المحاولة.', code: 'TRUNCATED' }), { status: 502, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
-      }
-      let parsed;
-      try { parsed = JSON.parse(aiText); }
-      catch (_) {
-        return new Response(JSON.stringify({ error: 'أعاد Gemini رداً غير صالح. أعد المحاولة.', code: 'INVALID_JSON' }), { status: 502, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
-      }
-      if (!parsed || !parsed.sections || typeof parsed.sections !== 'object' || Array.isArray(parsed.sections)) {
-        return new Response(JSON.stringify({ error: 'بنية رد Gemini لا تطابق الأقسام المطلوبة. أعد المحاولة.', code: 'INVALID_SHAPE' }), { status: 502, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
-      }
-      const sectionsResult = {};
-      for (const section of sections) {
-        const value = parsed.sections[section.key];
-        const values = section.kind === 'p' ? [value] : value;
-        if (section.kind === 'p' && typeof value !== 'string') {
-          return new Response(JSON.stringify({ error: 'رد Gemini لا يحتوي فقرة صالحة لكل قسم. أعد المحاولة.', code: 'INVALID_SECTION' }), { status: 502, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
-        }
-        if (section.kind === 'list' && (!Array.isArray(value) || value.length === 0 || value.length > 8)) {
-          return new Response(JSON.stringify({ error: 'رد Gemini لا يحتوي قائمة صالحة لكل قسم. أعد المحاولة.', code: 'INVALID_SECTION' }), { status: 502, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
-        }
-        if (!validDistinctTexts(values, Array.isArray(section.avoid) ? section.avoid : [])) {
-          return new Response(JSON.stringify({ error: 'رد Gemini فارغ أو يحتوي تكراراً. أعد المحاولة.', code: 'DUPLICATE_CONTENT' }), { status: 502, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
-        }
-        sectionsResult[section.key] = section.kind === 'p' ? value.trim().slice(0, 5000) : value.map(x => x.trim().slice(0, 1200));
-      }
-
-      console.log('AI generation completed:', 'gemini-api', 'gemini-3.8-flash', Date.now() - startedAt, 'ms');
+      const notConfigured = (!env.AI || typeof env.AI.run !== 'function') && !env.GEMINI_API_KEY;
       return new Response(JSON.stringify({
-        sections: sectionsResult,
-        provider: 'gemini-api',
-        modelVersion: geminiData.modelVersion || 'gemini-3.8-flash',
-        durationMs: Date.now() - startedAt
+        error: notConfigured
+          ? 'لم يتم إعداد أي مزود للذكاء الاصطناعي في Worker.'
+          : 'تعذر توليد محتوى صالح من مزودي الذكاء الاصطناعي. أعد المحاولة لاحقًا.',
+        code: notConfigured ? 'AI_NOT_CONFIGURED' : 'AI_PROVIDERS_FAILED',
+        provider: 'none'
       }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsHeaders }
+        status: notConfigured ? 503 : 502,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders }
       });
 
     } catch (err) {
@@ -376,8 +417,8 @@ export default {
           headers: { 'Content-Type': 'application/json', ...corsHeaders }
         });
       }
-      console.error('Worker request failed');
-      return new Response(JSON.stringify({ error: 'خطأ في الخادم' }), {
+      console.error('Worker request failed:', err?.name || 'Error', err?.message || 'Unknown');
+      return new Response(JSON.stringify({ error: 'خطأ في الخادم', code: 'WORKER_ERROR' }), {
         status: 500,
         headers: { 'Content-Type': 'application/json', ...corsHeaders }
       });

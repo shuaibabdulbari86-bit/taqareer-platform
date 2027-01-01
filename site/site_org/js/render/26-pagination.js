@@ -291,8 +291,212 @@ document.addEventListener('input',function(event){
   parts.forEach(function(part){if(part!==source)part.textContent=''});
   source._paginationRelay=true;source.dispatchEvent(new Event('input',{bubbles:true}));source._paginationRelay=false;
 });
+/* ===== تكملة حقول تقارير المختبر =====
+   يعاد بناؤها بعد كل تقسيم؛ ويُفحص كل صفحات المحتوى لا الصفحة الأولى فقط. */
+var LAB_ANNEX_TYPES=['lab-virtual','lab-weekly','lab-schedule','lab-setup'];
+function isLabAnnexReport(){return !!(T[S.type]&&LAB_ANNEX_TYPES.indexOf(T[S.type].custom)>-1)}
+function clearLabAnnex(){
+  [].slice.call(document.querySelectorAll('.pg[data-lab-annex]')).forEach(function(page){page.remove()});
+  [].slice.call(document.querySelectorAll('[data-annex]')).forEach(function(field){field.removeAttribute('data-annex')});
+  [].slice.call(document.querySelectorAll('.lab-signoff-expanded')).forEach(function(node){node.classList.remove('lab-signoff-expanded')});
+}
+function labBoxOverflows(node){
+  if(!node||!node.getClientRects().length)return false;
+  var style=getComputedStyle(node);
+  if(style.display==='none'||style.visibility==='hidden'||!node.clientHeight||!node.clientWidth)return false;
+  return node.scrollHeight>node.clientHeight+2||node.scrollWidth>node.clientWidth+2;
+}
+function labAnnexLabel(field,page){
+  var row=field.closest('.lab-weekly-info-row,.lab-virtual-info-row,.lab-setup-info-row,.lab-schedule-info-row,.lab-weekly-meta-row,.lab-schedule-impact-row,.lab-setup-signoff-row,.lab-weekly-signoff-row,.lab-virtual-signoff-row,.lab-schedule-signoff-row');
+  var labelNode=row&&row.querySelector(':scope > b,:scope > .lab-weekly-info-key,:scope > .lab-virtual-info-key,:scope > .lab-schedule-info-key');
+  var li=field.closest('li');
+  var box=field.closest('.lab-weekly-signoff,.lab-virtual-signoff,.lab-schedule-signoff,.lab-setup-signoff,.lab-setup-school-line,.lab-setup-meta-card,.lab-weekly-info,.lab-virtual-info,.lab-schedule-side-card,.lab-weekly-column,.lab-virtual-column,.lab-setup-panel,.lab-setup-physics-basic,.lab-setup-chemistry-side');
+  var heading=box&&box.querySelector('.lab-weekly-info-label,.lab-virtual-info-label,.lab-schedule-side-title,.lab-weekly-column-head .hed-in,.lab-virtual-column-head .hed-in,.lab-setup-panel-head .hed-in,.lab-schedule-panel-head .hed-in,:scope > b');
+  var section='بيانات التقرير';
+  if(box){
+    if(/signoff/.test(box.className))section='التوقيعات والاعتماد';
+    else if(/school-line/.test(box.className))section='بيانات المدرسة';
+    else if(heading&&heading.textContent.trim())section=heading.textContent.trim();
+    else if(/physics-basic/.test(box.className))section='البيانات الأساسية';
+    else if(/chemistry-side/.test(box.className))section='بيانات المختبر الكيميائي';
+    else if(/meta-card/.test(box.className))section=(box.querySelector(':scope > b')||{}).textContent||'بيانات التجهيز';
+  }
+  var label=labelNode?labelNode.textContent.trim():'';
+  if(!label&&li)label='البند '+([].indexOf.call(li.parentNode.children,li)+1);
+  if(!label&&field.previousElementSibling&&/^(B|LABEL|SPAN)$/.test(field.previousElementSibling.tagName)&&!field.previousElementSibling.hasAttribute('contenteditable'))label=field.previousElementSibling.textContent.trim();
+  if(!label&&row){var prior=row.querySelector('b');if(prior)label=prior.textContent.trim()}
+  return {section:String(section||'بيانات التقرير').replace(/[:：]+$/,'').trim(),label:String(label||'').replace(/[:：\/\s]+$/,'').trim()};
+}
+function labFieldEligible(field){
+  if(!field||field.hasAttribute('data-annex')||!field.matches('[contenteditable]')||isPaginationContinuation(field)||field.closest('.tools,.rm,.qrbox,.agrid,.lab-annex'))return false;
+  return (field.textContent||'').trim().length>=8;
+}
+function labCollisionField(page,seen){
+  var fields=[].slice.call(page.querySelectorAll('.ct [contenteditable]')).filter(function(field){return labFieldEligible(field)&&seen.indexOf(field)<0}),best=null;
+  for(var i=0;i<fields.length;i++){
+    var a=fields[i].getBoundingClientRect();if(!a.width||!a.height)continue;
+    for(var j=i+1;j<fields.length;j++){
+      var b=fields[j].getBoundingClientRect();
+      var overlapX=Math.min(a.right,b.right)-Math.max(a.left,b.left),overlapY=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+      if(overlapX>3&&overlapY>Math.min(a.height,b.height)*.35){
+        var choice=fields[i].textContent.length>=fields[j].textContent.length?fields[i]:fields[j];
+        if(!best||choice.textContent.length>best.textContent.length)best=choice;
+      }
+    }
+  }
+  return best;
+}
+function markLabOverflow(page){
+  var entries=[],seen=[];
+  function mark(field){
+    if(!labFieldEligible(field)||seen.indexOf(field)>-1)return false;
+    seen.push(field);
+    var info=labAnnexLabel(field,page);info.text=field.textContent;info.field=field;
+    /* Keep original layout unchanged during measurements; the final annex marker is applied after detection. */
+    entries.push(info);return true;
+  }
+  /* These compact rows clip long values even when their parent does not report scroll overflow. */
+  [].slice.call(page.querySelectorAll('.lab-weekly-info-row [contenteditable],.lab-virtual-info-row [contenteditable],.lab-setup-physics-basic [contenteditable],.lab-setup-chemistry-side [contenteditable],.lab-setup-school-line [contenteditable],.lab-weekly-signoff [contenteditable],.lab-virtual-signoff [contenteditable],.lab-schedule-signoff [contenteditable],.lab-setup-signoff [contenteditable]')).forEach(function(field){if((field.textContent||'').trim().length>=25)mark(field)});
+  var boxes=[].slice.call(page.querySelectorAll('section,aside,[class*=signoff],[class*=school-line],[class$=-card],[class*=meta-card],[class*=info-value],[class*=column-body],[class*=panel-body]'));
+  for(var guard=0;guard<120;guard++){
+    var candidate=null;
+    boxes.some(function(box){
+      /* The page itself is a clipping boundary, not a movable card. */
+      if(box.classList.contains('pg')||!labBoxOverflows(box)||box.closest('.agrid,.qrbox,.tools'))return false;
+      var inside=[].slice.call(box.querySelectorAll('[contenteditable]')).filter(function(field){return labFieldEligible(field)&&seen.indexOf(field)<0});
+      if(box.matches('[contenteditable]')&&labFieldEligible(box)&&seen.indexOf(box)<0)inside.push(box);
+      inside.forEach(function(field){if(!candidate||field.textContent.length>candidate.textContent.length)candidate=field});
+      return !!candidate;
+    });
+    if(!candidate)candidate=labCollisionField(page,seen);
+    if(!candidate||!mark(candidate))break;
+  }
+  /* When one fixed card is already crowded, move its other long values with it. */
+  entries.slice().forEach(function(entry){
+    var group=entry.field.closest('.lab-weekly-info,.lab-virtual-info,.lab-schedule-side-card,.lab-setup-meta-card,.lab-setup-physics-basic,.lab-setup-chemistry-side,.lab-weekly-signoff,.lab-virtual-signoff,.lab-schedule-signoff,.lab-setup-signoff,.lab-setup-school-line');
+    if(!group)return;
+    [].slice.call(group.querySelectorAll('[contenteditable]')).forEach(function(field){if((field.textContent||'').trim().length>=25)mark(field)});
+  });
+  /* Exact check: any value cut by a clipping ancestor (a long list inside a
+     fixed card, for example) must also move to the continuation page. */
+  [].slice.call(page.querySelectorAll('.ct [contenteditable]')).forEach(function(field){
+    if(seen.indexOf(field)>-1||!field.textContent.trim()||isPaginationContinuation(field)||field.closest('.tools,.rm,.qrbox,.agrid,.lab-annex')||!field.getClientRects().length)return;
+    var r=field.getBoundingClientRect();
+    for(var node=field;node&&node!==page;node=node.parentElement){
+      var style=getComputedStyle(node);if(style.overflowX==='visible'&&style.overflowY==='visible')continue;
+      var box=node.getBoundingClientRect();
+      if(r.bottom>box.bottom+3||r.top<box.top-3){var info=labAnnexLabel(field,page);info.text=field.textContent;info.field=field;seen.push(field);entries.push(info);break}
+    }
+  });
+  entries.sort(function(a,b){return a.field.compareDocumentPosition(b.field)&4?-1:1});
+  return entries;
+}
+function appendLabAnnexPage(last,state){
+  var ct=el('div','ct lab-annex'),page=frame('pg-c-lab-annex-'+(++state.count),ct,1,'c');
+  page.dataset.paginationGenerated='true';page.dataset.labAnnex='true';
+  var title=el('div','lab-annex-title');title.appendChild(el('span','', 'تكملة البيانات'));page.appendChild(title);
+  last.parentNode.insertBefore(page,last.nextSibling);state.last=page;state.ct=ct;return ct;
+}
+function buildLabAnnex(){
+  if(!isLabAnnexReport())return;
+  var pages=[].slice.call(document.querySelectorAll('.pg[data-g="c"]:not([data-lab-annex])'));
+  if(!pages.length)return;
+  var wasPv=document.body.classList.contains('pv');document.body.classList.add('pv');
+  try{
+    var entries=[];
+    pages.forEach(function(page){
+      if(!page.querySelector('.ct')||!page.clientHeight)return;
+      var found=markLabOverflow(page);found.forEach(function(entry){entries.push(entry)});
+    });
+    if(!entries.length)return;
+    entries.sort(function(a,b){
+      var pos=a.field.compareDocumentPosition(b.field);
+      return pos&4?-1:pos&2?1:0;
+    });
+    entries.forEach(function(entry,index){entry.n=index+1;entry.field.setAttribute('data-annex',String(index+1))});
+    var state={count:0,last:pages[pages.length-1],ct:null},section=null;
+    var ct=appendLabAnnexPage(state.last,state);
+    entries.forEach(function(entry){
+      var remaining=String(entry.text||''),part=0;
+      while(remaining.length){
+        var needHeading=section!==entry.section;
+        var heading=needHeading?el('h3','',entry.section):null;
+        var row=el('p'),label=part===0?el('b','',entry.n+'. '+(entry.label?entry.label+': ':'')):el('b','','(متابعة): ');
+        var value=el('span','',remaining);
+        if(label)row.appendChild(label);row.appendChild(value);
+        if(heading)ct.appendChild(heading);ct.appendChild(row);
+        if(!over(ct)){section=entry.section;break}
+        row.remove();if(heading)heading.remove();
+        if(ct.children.length){ct=appendLabAnnexPage(state.last,state);continue}
+        /* Empty page: binary-search the largest safe character chunk; fall back to characters for long URLs/names. */
+        if(heading)ct.appendChild(heading);
+        row=el('p');if(label)row.appendChild(label);value=el('span');row.appendChild(value);ct.appendChild(row);
+        var lo=0,hi=remaining.length,best=0;
+        while(lo<=hi){var mid=(lo+hi)>>1;value.textContent=remaining.slice(0,mid);if(over(ct)){hi=mid-1}else{best=mid;lo=mid+1}}
+        if(best<remaining.length){var boundary=remaining.lastIndexOf(' ',best);if(boundary>Math.floor(best*.65))best=boundary+1}
+        if(best<=0){
+          /* A long label can consume the remaining line. Retry without the label before giving up. */
+          if(label&&label.parentNode){label.remove();lo=0;hi=remaining.length;best=0;
+            while(lo<=hi){var retry=(lo+hi)>>1;value.textContent=remaining.slice(0,retry);if(over(ct)){hi=retry-1}else{best=retry;lo=retry+1}}
+          }
+          if(best<=0){
+            row.remove();if(heading)heading.remove();
+            /* Never hide the source value if even the first character cannot be laid out. */
+            entries.forEach(function(item){if(item===entry)item.field.removeAttribute('data-annex')});
+            console.warn('[lab-annex] Could not place this value; it remains visible in its original field.',entry.label||entry.section);
+            break;
+          }
+        }
+        value.textContent=remaining.slice(0,best);remaining=remaining.slice(best);part++;section=entry.section;
+        if(remaining.length)ct=appendLabAnnexPage(state.last,state);
+      }
+    });
+  }finally{if(!wasPv)document.body.classList.remove('pv')}
+}
+/* Schedule report: page 1 is the fixed slide; the operational table and the
+   indicators flow to following pages, splitting by table row. */
+function paginateLabSchedule(pages){
+  var first=pages[0],ct=first.querySelector('.lab-schedule-content');if(!ct)return;
+  var box=null,indicators=null,rows=[];
+  pages.forEach(function(page){
+    box=box||page.querySelector('.lab-schedule-table-box:not([data-schedule-part])');
+    indicators=indicators||page.querySelector('.lab-schedule-indicators');
+  });
+  var grid=box&&box.querySelector('.agrid');if(!grid)return;
+  pages.forEach(function(page){[].slice.call(page.querySelectorAll('.agrid>[data-pagination-row]')).forEach(function(cell){rows.push(cell)})});
+  rows.forEach(function(cell){grid.appendChild(cell)});
+  ct.appendChild(box);if(indicators)ct.appendChild(indicators);
+  pages.slice(1).forEach(function(page){page.remove()});
+  var last=first,current=null,index=1;
+  function addPage(){var page=newContentPage('c',++index),title=el('div','lab-annex-title',T[S.type].title);page.appendChild(title);last.parentNode.insertBefore(page,last.nextSibling);last=page;current=page.querySelector('.ct');return current}
+  addPage().appendChild(box);
+  var groups=[];
+  rows.forEach(function(cell){var n=cell.getAttribute('data-pagination-row');if(!groups.length||groups[groups.length-1][0].getAttribute('data-pagination-row')!==n)groups.push([]);groups[groups.length-1].push(cell)});
+  groups.forEach(function(group){group.forEach(function(cell){cell.remove()})});
+  var target=grid,placed=0;
+  groups.forEach(function(group){
+    group.forEach(function(cell){target.appendChild(cell)});
+    if(placed&&over(current)){
+      addPage();
+      var part=box.cloneNode(false);part.dataset.schedulePart='true';
+      var bar=box.querySelector('.pbar').cloneNode(true),tools=bar.querySelector('.tools');if(tools)tools.remove();
+      target=grid.cloneNode(false);
+      [].slice.call(grid.children).forEach(function(cell){if(cell.classList.contains('pl')&&!cell.hasAttribute('data-pagination-row'))target.appendChild(cell.cloneNode(true))});
+      part.appendChild(bar);part.appendChild(target);current.appendChild(part);
+      group.forEach(function(cell){target.appendChild(cell)});placed=0;
+    }
+    placed++;
+  });
+  if(indicators){current.appendChild(indicators);if(over(current))addPage().appendChild(indicators)}
+}
 function paginate(g){
+  if(g==='c')clearLabAnnex();
+  paginateBase(g);
+  if(g==='c')buildLabAnnex();
+}
+function paginateBase(g){
   var pages=[].slice.call(document.querySelectorAll('.pg[data-g="'+g+'"]'));if(!pages.length)return;
+  if(g==='c'&&T[S.type]&&T[S.type].custom==='lab-schedule'){paginateLabSchedule(pages);return}
   restorePaginationContinuations(pages);
   var first=pages[0],all=[];
   pages.forEach(function(p){

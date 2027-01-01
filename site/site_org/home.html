@@ -20,6 +20,8 @@ document.documentElement.setAttribute('data-theme',t);})();
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0&display=block" rel="stylesheet">
+<link rel="stylesheet" href="./css/12-smart-dropdowns.css">
+<link rel="stylesheet" href="./css/22-professional-bags.css">
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <style>
 :root{
@@ -1026,6 +1028,7 @@ html[data-theme="dark"] ::highlight(find-in-page) {
     </div>
     <div class="tabs" role="group" aria-label="تصفية حسب القسم" id="tabs"></div>
     <div id="catalog"></div>
+    <div id="professionalBagsHome"></div>
     <noscript><p class="noscript-msg">يتطلب عرض أنواع التقارير تفعيل JavaScript في المتصفح.</p></noscript>
     <div class="empty" id="empty" role="status" hidden><b>لا توجد نتائج مطابقة</b>جرّب كلمة أخرى أو اختر "الكل".</div>
   </div>
@@ -1043,6 +1046,7 @@ html[data-theme="dark"] ::highlight(find-in-page) {
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="./js/config/08-professional-bags.js" onerror="console.error('[PRO BAG DEBUG] failed to load ./js/config/08-professional-bags.js; verify the local server and site root')"></script>
 <script type="module">
 /* ============================================================
    بيانات أنواع التقارير — لإضافة نوع جديد أضف عنصراً في types
@@ -1183,6 +1187,19 @@ const state = { category: 'all', query: '' };
 $('#yr').textContent = new Date().getFullYear();
 $('#tabs').append(...tabDefs.map(renderTab));
 catalog.append(...CATEGORIES.map(renderCategory));
+const professionalBagsHost = $('#professionalBagsHome');
+if (professionalBagsHost) {
+  if (typeof window.createProfessionalBagCatalog === 'function') {
+    professionalBagsHost.append(window.createProfessionalBagCatalog('home'));
+  } else {
+    const notice = document.createElement('p');
+    notice.className = 'professional-bags-load-error';
+    notice.setAttribute('role', 'alert');
+    notice.textContent = 'تعذر تحميل قوائم الحقائب المهنية. تحقق من تشغيل الخادم المحلي ثم أعد تحميل الصفحة.';
+    professionalBagsHost.append(notice);
+    console.error('[PRO BAG DEBUG] catalog factory unavailable; the catalog script did not load');
+  }
+}
 
 /* ---------- التصفية والبحث ---------- */
 const matchesFilter = card =>
@@ -1191,7 +1208,7 @@ const matchesFilter = card =>
 
 function updateCatalog() {
   let shown = 0;
-  for (const cat of $$('.cat')) {
+  for (const cat of $$('.cat', catalog)) {
     const cards = $$('.t-card', cat);
     const flags = cards.map(matchesFilter);
     cards.forEach((card, i) => { card.hidden = !flags[i]; });
@@ -1216,7 +1233,7 @@ $('#tabs').addEventListener('click', e => {
 searchInput.addEventListener('input', () => {
   state.query = normalize(searchInput.value.trim());
   updateCatalog();
-  if (mobile.matches) $$('.cat').forEach((cat, i) => setOpen(cat, state.query ? !cat.hidden : i === 0));
+  if (mobile.matches) $$('.cat', catalog).forEach((cat, i) => setOpen(cat, state.query ? !cat.hidden : i === 0));
 });
 
 /* ---------- أقسام قابلة للطي (على الجوال فقط) ---------- */
@@ -1239,10 +1256,10 @@ function setOpen(cat, open) {
   syncAccordion(cat);
 }
 
-$$('.cat').forEach(syncAccordion);
+$$('.cat', catalog).forEach(syncAccordion);
 mobile.addEventListener('change', () => {
   selectCategory('all');
-  $$('.cat').forEach(syncAccordion);
+  $$('.cat', catalog).forEach(syncAccordion);
 });
 
 /* ---------- نقاط الربط مع نظام المنصة ----------
@@ -1344,19 +1361,25 @@ addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 8
 
 
 */
-</script>
+
+</script>
 <script id="report-editor-bridge">
 document.addEventListener('report-type-selected',function(event){
   event.preventDefault();
   var detail=event.detail||{};
+  console.info('[PRO BAG DEBUG] home report-type-selected received: success',{typeId:detail.typeId||''});
   if(window.parent===window){
     var target=new URL('./index.html',window.location.href);
     target.searchParams.set('reportTypeId',detail.typeId||'');
     target.searchParams.set('reportName',detail.name||'');
-    window.location.assign(target.href);
+    console.info('[PRO BAG DEBUG] standalone home navigation to editor: success');
+    try{window.location.assign(target.href)}catch(error){console.error('[PRO BAG DEBUG] standalone home navigation to editor: exception',error);throw error}
     return;
   }
-  parent.postMessage({channel:'report-home',action:'select-template',typeId:detail.typeId||'',name:detail.name||''},'*');
+  try{
+    parent.postMessage({channel:'report-home',action:'select-template',typeId:detail.typeId||'',name:detail.name||''},'*');
+    console.info('[PRO BAG DEBUG] home postMessage select-template: sent',{typeId:detail.typeId||''});
+  }catch(error){console.error('[PRO BAG DEBUG] home postMessage select-template: exception',error);throw error}
 });
 /* تنقل داخلي بلا إضافة خطوات زائدة إلى سجل الرجوع */
 document.addEventListener('click',function(event){

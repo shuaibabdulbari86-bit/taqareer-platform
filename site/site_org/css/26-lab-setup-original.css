@@ -1,0 +1,96 @@
+/* Original laboratory-setup layouts from lab-bag.pptx slides 1, 13, 14 and 15. */
+.f-lab-setup-general,.f-lab-setup-biology,.f-lab-setup-physics,.f-lab-setup-chemistry{page:lab-setup;width:7.5in;height:10in;border-radius:0;background-color:#f8f9fc;background-position:center;background-size:100% 100%;background-repeat:no-repeat;color:#1f2b35;font-family:"Noto Kufi Arabic","Noto Sans Arabic",system-ui,sans-serif!important;font-size:calc(10pt * var(--lab-fk,1))}
+.f-lab-setup-general{background-image:url('../assets/lab-setup-original-slide-01.jpg');--setup-accent:#29468e;--setup-ink:#1f2b35}
+.f-lab-setup-biology{background-image:url('../assets/lab-setup-original-slide-13.jpg');--setup-accent:#3e398d;--setup-ink:#242342}
+.f-lab-setup-physics{background-image:url('../assets/lab-setup-original-slide-14.jpg');--setup-accent:#27448e;--setup-ink:#1e2b3e}
+.f-lab-setup-chemistry{background-image:url('../assets/lab-setup-original-slide-15.jpg');--setup-accent:#63349c;--setup-ink:#2c2340}
+.f-lab-setup-general>.tl,.f-lab-setup-general>.ft,.f-lab-setup-biology>.tl,.f-lab-setup-biology>.ft,.f-lab-setup-physics>.tl,.f-lab-setup-physics>.ft,.f-lab-setup-chemistry>.tl,.f-lab-setup-chemistry>.ft{display:none}
+body[data-t="lab-setup"] .stack{width:7.5in}
+.f-lab-setup-general>.lab-setup-content,.f-lab-setup-biology>.lab-setup-content,.f-lab-setup-physics>.lab-setup-content,.f-lab-setup-chemistry>.lab-setup-content{position:absolute;inset:0;display:block;flex:none;min-height:0;padding:0;overflow:hidden;direction:rtl;font-family:inherit!important}
+.lab-setup-content *{box-sizing:border-box;font-family:inherit!important}
+.lab-setup-content [contenteditable]{min-width:0;padding:0;border-radius:0;background:transparent;color:inherit;cursor:text;vertical-align:baseline}
+.lab-setup-content [contenteditable]:empty::before{color:rgba(31,43,53,.46);font-weight:400}
+.lab-setup-content [contenteditable]:hover,.lab-setup-content [contenteditable]:focus{background:rgba(255,255,255,.46);box-shadow:none}
+.lab-setup-gov{position:absolute;left:64.8%;top:4.25%;width:28%;height:8.5%;color:#1f2337;font-size:calc(10.15pt * var(--lab-fk,1));font-weight:700;line-height:1.52;text-align:center;white-space:nowrap}
+.lab-setup-title{position:absolute;left:22.8%;top:15.5%;width:54.4%;height:5.7%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(14pt * var(--lab-tk,1));font-weight:700;line-height:1.3;text-align:center;text-shadow:0 1px 1px rgba(20,30,80,.38)}
+.lab-setup-title .hed-in{display:block;width:100%}
+.lab-setup-title .lab-setup-school-line{position:absolute;left:-29%;top:118%;width:158%;height:2.4em;display:flex;align-items:center;justify-content:center;gap:.35em;color:var(--setup-accent);font-size:calc(7.5pt * var(--lab-fk,1));font-weight:700;line-height:1.2;text-shadow:none;white-space:nowrap;direction:rtl}.lab-setup-school-line .lab-setup-field{min-width:5em;max-width:19%;overflow:hidden;text-overflow:ellipsis}.lab-setup-school-line [contenteditable]{display:inline-block;min-width:2em;max-width:100%;overflow:hidden;overflow-wrap:anywhere}
+.lab-setup-switcher{position:absolute;left:7%;top:1.55%;display:flex;align-items:center;gap:5px;color:var(--setup-accent);font-size:calc(7.2pt * var(--lab-fk,1));z-index:8;direction:rtl}
+.lab-setup-switcher button{border:1px solid color-mix(in srgb,var(--setup-accent) 35%,white);border-radius:5px;background:rgba(255,255,255,.88);color:var(--setup-accent);padding:2px 6px;font-size:calc(7.2pt * var(--lab-fk,1));cursor:pointer}
+.lab-setup-bento-meta{position:absolute;left:7%;top:23.55%;width:86%;height:9%;display:grid;grid-template-columns:repeat(3,1fr);gap:2.2%;direction:ltr}
+.lab-setup-meta-card{direction:rtl;text-align:center;color:var(--setup-accent);font-size:calc(9.4pt * var(--lab-fk,1));font-weight:700;line-height:1.3;padding:2.6% 4% 0;overflow:hidden}
+.lab-setup-meta-card b{display:block;color:#fff;font-size:calc(10.5pt * var(--lab-fk,1));line-height:1.25;margin-bottom:4%}
+.lab-setup-meta-card .lab-setup-field,.lab-setup-meta-card [contenteditable]{display:block;max-height:5.5em;overflow:hidden;overflow-wrap:anywhere}.lab-setup-meta-card .lab-setup-extra-label{display:block;margin-top:.18em;font-size:.78em;color:var(--setup-accent)}.lab-setup-meta-card .lab-setup-field>.lab-setup-field{max-height:1.7em}
+.lab-setup-panel{position:absolute;direction:rtl;overflow:hidden;color:var(--setup-ink)}
+.lab-setup-bento .lab-setup-goals,.lab-setup-bento .lab-setup-steps{top:34.25%;width:41.7%;height:28.5%}
+.lab-setup-bento .lab-setup-goals{left:52%}.lab-setup-bento .lab-setup-steps{left:7%}
+.lab-setup-bento .lab-setup-results{left:7%;top:64.6%;width:86%;height:18.6%}
+.lab-setup-panel-head{position:absolute;top:0;left:4%;width:92%;height:13%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(10.9pt * var(--lab-tk,1));font-weight:700;line-height:1.25;text-align:center}
+.lab-setup-panel-head .hed-in{display:block;width:100%}
+.lab-setup-panel-body{position:absolute;inset:14% 3% 0;padding:0 2%;overflow:hidden;display:flex;flex-direction:column;font-size:calc(9.8pt * var(--lab-fk,1));line-height:1.4;text-align:right}
+.lab-setup-panel-body>div:first-child{height:auto;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.lab-setup-panel-body>.lab-setup-field{display:block;height:100%;overflow:auto;overflow-wrap:anywhere;line-height:1.65;padding:0 1%}
+.lab-setup-panel .items{counter-reset:lab-setup-item;display:grid;gap:.35em;padding:0;overflow:hidden}
+.lab-setup-panel .items li{counter-increment:lab-setup-item;position:relative;display:flex;gap:.4em;align-items:flex-start;line-height:1.4;padding-inline:19px;min-width:0}
+.lab-setup-panel .items li::before{content:counter(lab-setup-item,arabic-indic) '.';width:1.25em;flex:none;color:var(--setup-ink);font-weight:700}
+.lab-setup-panel .items li>span{display:block;min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.48}
+.lab-setup-panel .items li>.rm{position:absolute;top:.1em;width:15px;height:15px;min-width:15px;min-height:15px;padding:0;display:grid;place-items:center;border:1px solid rgba(39,68,142,.2);border-radius:50%;background:rgba(255,255,255,.94);font-size:10px;line-height:1;opacity:0;visibility:hidden;pointer-events:none}
+.lab-setup-panel .items li>.rm:not(.sw){inset-inline-start:0}.lab-setup-panel .items li>.rm.sw{inset-inline-start:auto;inset-inline-end:0;color:#8a6418;background:#fffaf0}
+.lab-setup-panel .items li:hover>.rm,.lab-setup-panel .items li:focus-within>.rm{opacity:.82;visibility:visible;pointer-events:auto}.lab-setup-panel .items li:has(>span[contenteditable]:focus){padding-inline:0}.lab-setup-panel .items li:has(>span[contenteditable]:focus)>.rm{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+/* Toolbar sits in its own row under the list. The global .tools rule (top:-17px, border, pill)
+   used to stretch it over the whole panel body. */
+.lab-setup-panel .tools{position:static;flex:none;display:flex;justify-content:flex-end;align-items:center;gap:3px;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:6.6pt;line-height:1.2;white-space:nowrap;z-index:4}
+.lab-setup-panel .tools .add{display:inline-flex;margin:0;padding:2px 4px;border:1px solid rgba(39,68,142,.25);border-radius:4px;background:rgba(255,255,255,.95);color:var(--setup-accent);font-size:6.6pt;line-height:1.2}
+.lab-setup-content .lab-setup-panel .tools .add{padding:0 4px}
+.lab-setup-results .lab-setup-panel-body{inset:15% 3% 0;height:48%}.lab-setup-rec-row{position:absolute;left:3%;right:3%;bottom:4%;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.45em;align-items:start;font-size:calc(9.1pt * var(--lab-fk,1));line-height:1.4}.lab-setup-rec-row .lab-setup-field{min-width:0;overflow-wrap:anywhere}
+.lab-setup-qr-area{position:absolute;left:8.95%;top:81.1%;width:23.1%;height:16%;direction:rtl;text-align:center}.lab-setup-qr-label{height:9%;color:var(--setup-accent);font-size:calc(11.2pt * var(--lab-tk,1));font-weight:700;line-height:1.2}.lab-setup-evidence{height:91%;display:flex;align-items:center;justify-content:center}.lab-setup-evidence .qrbox{width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent}.lab-setup-evidence .qrbox.on{width:100%;height:100%;min-height:0;margin:0;padding:0}.lab-setup-evidence .qr-wrap,.lab-setup-evidence .qr-design{width:100%;height:100%}.lab-setup-evidence .qr-switch{display:none}
+.lab-setup-signoff{position:absolute;left:42.66%;top:86.08%;width:49.67%;height:9%;direction:rtl;color:#1f2337;font-size:calc(10.6pt * var(--lab-fk,1));font-weight:700;line-height:1.7;text-align:right;overflow:hidden}.lab-setup-signoff-row{height:36%;white-space:nowrap}.lab-setup-signoff-row .lab-setup-field{display:inline-block;min-width:14em}.lab-setup-signatures{display:grid;grid-template-columns:1fr 1fr;gap:6%;height:28%;font-size:calc(8.2pt * var(--lab-fk,1));font-weight:500;text-align:center}.lab-setup-signature{display:grid;grid-template-columns:auto 1fr;gap:4px;align-items:end;border-bottom:1px solid rgba(31,35,55,.55)}.lab-setup-signature .lab-setup-field{min-width:4em}
+
+/* Slide 14: the original 2×2 grid. */
+.lab-setup-physics-basic{position:absolute;left:7%;top:23.85%;width:86%;height:7.7%;display:grid;grid-template-columns:repeat(4,1fr);gap:1.1%;direction:rtl;align-items:center;color:var(--setup-accent);font-size:calc(8.55pt * var(--lab-fk,1));font-weight:700;text-align:right;padding:0 2%}
+.lab-setup-physics-basic>b{position:absolute;right:0;top:0;width:16%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(10pt * var(--lab-fk,1));text-align:center}
+.lab-setup-physics-basic .lab-setup-info-row{min-width:0;display:flex;gap:.25em;align-items:center;overflow:hidden}.lab-setup-info-row b{white-space:nowrap}.lab-setup-info-row .lab-setup-field{min-width:0;overflow-wrap:anywhere}
+.lab-setup-physics-content>.lab-setup-panel{width:41.7%;height:17.1%}.lab-setup-physics-goals{left:52%;top:34.1%}.lab-setup-physics-steps{left:7%;top:34.1%}.lab-setup-physics-results{left:52%;top:59.5%}.lab-setup-physics-recommendations{left:7%;top:59.5%}
+.lab-setup-physics-content>.lab-setup-panel .lab-setup-panel-head{height:17%;font-size:calc(10.5pt * var(--lab-tk,1))}.lab-setup-physics-content>.lab-setup-panel .lab-setup-panel-body{inset:19% 3% 0;font-size:calc(9.35pt * var(--lab-fk,1));line-height:1.4}.lab-setup-physics-content>.lab-setup-panel .lab-setup-panel-body>.lab-setup-field{line-height:1.55}.lab-setup-physics-content>.lab-setup-panel .tools{bottom:2px}
+
+/* Slide 15: the original left content plus right sidebar. */
+.lab-setup-chemistry-content>.lab-setup-panel{left:7%;width:52%;height:17.3%}.lab-setup-chemistry-goals{top:23.65%}.lab-setup-chemistry-steps{top:43.05%}.lab-setup-chemistry-impact{top:62.45%}.lab-setup-chemistry-content>.lab-setup-panel .lab-setup-panel-head{height:16%;font-size:calc(10.8pt * var(--lab-tk,1))}.lab-setup-chemistry-content>.lab-setup-panel .lab-setup-panel-body{inset:19% 2% 0;font-size:calc(9.55pt * var(--lab-fk,1));line-height:1.42}.lab-setup-chemistry-content>.lab-setup-panel .lab-setup-panel-body>.lab-setup-field{line-height:1.6}.lab-setup-chemistry-side{position:absolute;left:64%;top:23.65%;width:27.3%;height:57%;display:grid;grid-template-rows:repeat(4,1fr);gap:1.3%;direction:rtl;color:var(--setup-accent);font-size:calc(8.45pt * var(--lab-fk,1));font-weight:700;text-align:right;padding:6% 4% 3%;overflow:hidden}.lab-setup-chemistry-side .lab-setup-info-row{min-height:0;display:block;overflow:hidden;line-height:1.3}.lab-setup-chemistry-side .lab-setup-info-row b{display:block;text-align:center;margin-bottom:4%;font-size:calc(10pt * var(--lab-fk,1))}.lab-setup-chemistry-side .lab-setup-field{display:block;max-height:3.2em;overflow:hidden;overflow-wrap:anywhere}.lab-setup-chemistry-recommendations{left:7%;top:62.45%;width:52%;height:17.3%;display:none}
+
+.f-lab-setup-choice{width:7.5in;height:10in;background:linear-gradient(145deg,#eef3ff,#fff);color:#1d2d45}.f-lab-setup-choice>.tl,.f-lab-setup-choice>.ft{display:none}.f-lab-setup-choice>.lab-setup-choice{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10%;direction:rtl}.lab-setup-choice-head{font-size:calc(17pt * var(--lab-tk,1));font-weight:800;color:#234a91;text-align:center}.lab-setup-choice p{margin:2em 0;color:#405670;text-align:center}.lab-setup-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:78%}.lab-setup-choice-card{display:flex;flex-direction:column;gap:7px;min-height:90px;border:1px solid #afc4e6;border-radius:14px;background:#fff;box-shadow:0 8px 18px rgba(35,74,145,.12);color:#234a91;padding:18px;cursor:pointer;text-align:center}.lab-setup-choice-card b{font-size:calc(12pt * var(--lab-fk,1))}.lab-setup-choice-card small{color:#60738e;font-size:calc(9pt * var(--lab-fk,1))}
+html[data-theme="dark"] .f-lab-setup-general,html[data-theme="dark"] .f-lab-setup-biology,html[data-theme="dark"] .f-lab-setup-physics,html[data-theme="dark"] .f-lab-setup-chemistry{background-color:#f8f9fc;color:var(--setup-ink)}
+.lab-setup-chemistry-impact .lab-setup-panel-body{height:48%}.lab-setup-chemistry-rec-row{position:absolute;left:3%;right:3%;bottom:4%;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.45em;align-items:start;font-size:calc(9pt * var(--lab-fk,1));line-height:1.4}.lab-setup-chemistry-rec-row .lab-setup-field{min-width:0;overflow-wrap:anywhere}
+@media print{.f-lab-setup-general,.f-lab-setup-biology,.f-lab-setup-physics,.f-lab-setup-chemistry{width:7.5in!important;height:10in!important;box-shadow:none!important;border-radius:0!important}@page lab-setup{size:A4;margin:0}.lab-setup-content .tools,.lab-setup-switcher{display:none!important}body[data-t="lab-setup"] .stack{width:7.5in!important}}
+@media screen and (max-width:700px){.lab-setup-content{font-size:calc(9pt * var(--lab-fk,1))}.lab-setup-panel-body{font-size:calc(9pt * var(--lab-fk,1))}.lab-setup-physics-basic{font-size:calc(7.7pt * var(--lab-fk,1))}.lab-setup-chemistry-side{font-size:calc(7.7pt * var(--lab-fk,1))}.lab-setup-panel .items li{padding-inline:16px}.lab-setup-choice-grid{width:94%}}
+
+/* School line sits in the gap between the title band and the first cards. */
+.lab-setup-title .lab-setup-school-line{top:101%;height:2.05em}
+/* Scope card (general/biology): the two extra fields sit side by side so all of them fit. */
+.lab-setup-meta-card>.lab-setup-field:has(>.lab-setup-extra-label){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6px;align-content:start}
+.lab-setup-meta-card>.lab-setup-field:has(>.lab-setup-extra-label)>:nth-child(1){grid-area:1/1/2/3}
+.lab-setup-meta-card>.lab-setup-field:has(>.lab-setup-extra-label)>:nth-child(2){grid-area:2/1}
+.lab-setup-meta-card>.lab-setup-field:has(>.lab-setup-extra-label)>:nth-child(3){grid-area:3/1}
+.lab-setup-meta-card>.lab-setup-field:has(>.lab-setup-extra-label)>:nth-child(4){grid-area:2/2}
+.lab-setup-meta-card>.lab-setup-field:has(>.lab-setup-extra-label)>:nth-child(5){grid-area:3/2}
+/* reclaim spacing (not font size) for the two-line biology label */
+.lab-setup-meta-card:has(.lab-setup-extra-label){padding-top:1.6%}
+.lab-setup-meta-card:has(.lab-setup-extra-label)>b{margin-bottom:1.5%}
+.lab-setup-meta-card:has(.lab-setup-extra-label) .lab-setup-extra-label{margin-top:0;line-height:1.15}
+
+
+/* Physics header tab: reserve its own 17% lane so the first information value cannot collide with it. */
+.lab-setup-physics-basic{grid-template-columns:repeat(4,minmax(0,1fr));padding-right:17%}
+.lab-setup-physics-basic>b{align-items:flex-end;padding-bottom:1%;box-sizing:border-box}
+.lab-setup-physics-basic .lab-setup-info-row{overflow:auto;flex-direction:column;max-height:100%;justify-content:safe center}
+
+/* Chemistry slide has three painted cards for four fields: pair the first two inside card one. */
+.lab-setup-chemistry-side{display:block;overflow:hidden}
+.lab-setup-chemistry-side .lab-setup-info-row{position:absolute;left:3%;right:3%;height:9%;min-height:0;display:block;overflow:auto;line-height:1.3}
+.lab-setup-chemistry-side .lab-setup-info-row b{display:block;text-align:center;margin-bottom:4%;font-size:calc(10pt * var(--lab-fk,1))}
+.lab-setup-chemistry-side .lab-setup-field{display:block;max-height:none;overflow:visible;overflow-wrap:anywhere}
+.f-lab-setup-chemistry .lab-setup-chemistry-side .lab-setup-info-row:nth-child(1){top:11.6%}
+.f-lab-setup-chemistry .lab-setup-chemistry-side .lab-setup-info-row:nth-child(2){top:21%;height:10.5%}
+.f-lab-setup-chemistry .lab-setup-chemistry-side .lab-setup-info-row:nth-child(3){top:43.4%;height:18%}
+.f-lab-setup-chemistry .lab-setup-chemistry-side .lab-setup-info-row:nth-child(4){top:74.6%;height:18%}
+
+/* Bind all setup specialties to the selected platform font. */
+[class*="f-lab-setup-"],[class*="f-lab-setup-"] .ct,[class*="f-lab-setup-"] .ct *{font-family:var(--pf)!important}

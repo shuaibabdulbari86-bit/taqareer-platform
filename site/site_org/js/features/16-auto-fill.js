@@ -10,6 +10,7 @@
 var EXTRA={'جلسات مجتمعات التعلم':[['plcg','الأهداف','l'],['plcr','النتائج','l']],'تبادل زيارات صفية':[['vgoal','أهداف الزيارة','l'],['vpos','الإيجابيات','l'],['vrec','التوصيات','l']]};
 var aiBusy=false;
 var aiReportEpoch=0;
+// مهلة منفردة للاقتراح، ووقت أطول للتعبئة الكاملة متعددة الأقسام.
 var AI_SINGLE_REQUEST_TIMEOUT_MS=90000;
 var AI_BULK_REQUEST_TIMEOUT_MS=150000;
 function advanceAiReportEpoch(){aiReportEpoch++}
@@ -50,6 +51,36 @@ function fillTypeDefaults(){
       else if(/subj|rsubj|lsub|stsub/.test(k))set(k,'المادة الدراسية');
     }
   });
+  if(S.type==='تفعيل التجارب العملية الأسبوعية'){
+    if(!get('lw_country'))set('lw_country','المملكة العربية السعودية');
+    if(!get('lw_ministry'))set('lw_ministry','وزارة التعليم');
+    if(!get('lw_admin'))set('lw_admin','الإدارة العامة للتعليم بمنطقة _______');
+    if(!Array.isArray(S.l.lw_goals)||!S.l.lw_goals.length)S.l.lw_goals=[
+      'ربط الجانب النظري بالتطبيق العملي داخل المختبر.',
+      'تنمية مهارات الملاحظة والاستنتاج والعمل الجماعي.',
+      'تعزيز تنفيذ تجارب المنهج الدراسي.'
+    ];
+    if(!Array.isArray(S.l.lw_steps)||!S.l.lw_steps.length)S.l.lw_steps=[
+      'استلام طلبات التجارب من المعلمين وتجربتها مسبقًا.',
+      'تجهيز صواني الأدوات والمحاليل لكل مجموعة طلابية.',
+      'توثيق التجارب المنفذة في سجل إشغال المختبر.'
+    ];
+  }
+  if(S.type==='تنظيم جدول إشغال المختبر'){
+    if(!get('ls_country'))set('ls_country','المملكة العربية السعودية');
+    if(!get('ls_ministry'))set('ls_ministry','وزارة التعليم');
+    if(!get('ls_admin'))set('ls_admin','الإدارة العامة للتعليم بمنطقة _______');
+    if(!Array.isArray(S.l.ls_goals)||!S.l.ls_goals.length)S.l.ls_goals=[
+      'ضمان عدالة استفادة جميع الفصول والشعب من المختبر.',
+      'منع تعارض الحصص العملية وتوفير وقت كافٍ للتحضير.',
+      'تحسين تنظيم استخدام المختبر ومتابعة الإشغال.'
+    ];
+    if(!Array.isArray(S.l.ls_steps)||!S.l.ls_steps.length)S.l.ls_steps=[
+      'إعداد جدول إشغال أسبوعي بالتنسيق مع معلمي المواد العلمية.',
+      'اعتماد نموذج حجز مسبق يحدد التجربة والأدوات والمواد المطلوبة.',
+      'متابعة الجدول واستخراج إحصاءات الإشغال دوريًا.'
+    ];
+  }
   S.autoDataDone=true;
 }
 function fillOk(s){
@@ -99,6 +130,6 @@ function fillAll(btn){
     save();render();
     if(applied)toast('تمت التعبئة بالذكاء الاصطناعي '+applied+(applied>2?' أقسام':applied===2?' قسمين':' قسم')+(prefilled?'، وتُرك '+prefilled+' قسم معبأ مسبقاً':'')+(changedDuringWait?'، وحُفظ '+changedDuringWait+' قسم تغيّر أثناء الانتظار':''));
     else if(changedDuringWait)toast('وصل رد الذكاء الاصطناعي، لكن كل الأقسام تغيّر محتواها أثناء الانتظار؛ لم أستبدل ما كتبته.');
-    else toast('لم تُطبّق نتائج Gemini؛ لا توجد أقسام فارغة حالياً.');
+    else toast('لم تُطبّق النتائج؛ لا توجد أقسام فارغة حالياً.');
   }).catch(function(error){toast(error.message||'تعذّر التوليد عبر الذكاء الاصطناعي. لم يتغير التقرير؛ أعد المحاولة.')}).finally(function(){aiBusy=false;if(btn){btn.disabled=false;if(btn.isConnected)btn.innerHTML=old}});
 }

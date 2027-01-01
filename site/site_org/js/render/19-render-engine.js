@@ -17,7 +17,7 @@ function renderNow(){
     if(S.type!=='نافس')appendEvidenceBlocks(ctNode,false);
     else if(tplOpt('sign',S.sign))appendEvidenceBlocks(ctNode,true);
   }
-  st.appendChild(frame('pg-content',ctNode,1,'c'));
+  st.appendChild(frame('pg-content',ctNode,1,'c'));labAccentRefresh(st);
   if(tplOpt('endp',S.endp)===true&&!one)st.appendChild(frame('pg-end',end()));
   applyFO();nav();
   qr();photos();prog();schedule();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);

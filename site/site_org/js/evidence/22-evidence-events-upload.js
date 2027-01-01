@@ -84,7 +84,7 @@ function postEvidenceForm(ep,form,progressText,progressBar,totalFiles){
     try{xhr.send(form)}catch(e){reject(evidenceUploadError('network',e&&e.message||'تعذّر إرسال الطلب.'));}
   });
 }
-function uploadCloudFiles(items,uploadMode,replaceFileId,expectedRemoved,keepOpen){
+function uploadCloudFiles(items,uploadMode,replaceFileId,expectedRemoved,keepOpen,expectedExistingCount){
   var ep=getCloudUrl(),prog=$('#dqProg'),ptxt=$('#dqProgTxt'),pbar=$('#dqPbar'),err=$('#dqErr');
   clearTimeout(cloudMetaTimer);
   err.hidden=true;prog.hidden=false;pbar.style.width='18%';ptxt.textContent='جارٍ ضغط الصور وتجهيز الملفات…';
@@ -104,6 +104,10 @@ function uploadCloudFiles(items,uploadMode,replaceFileId,expectedRemoved,keepOpe
       // Never switch an existing report to a newly-created link after an update.
       // This keeps every appended batch attached to the original QR/report.
       if(shareToken&&data.shareToken!==shareToken)throw new Error('لم يؤكد الخادم حفظ الشواهد داخل التقرير نفسه؛ احتفظنا بالرابط السابق ولم نغيّره.');
+      if(shareToken&&uploadMode==='append'&&data.appended!==true)throw evidenceUploadError('response','لم يؤكد الخادم أن الشواهد أُضيفت إلى التقرير السابق.');
+      if(uploadMode==='replace'&&shareToken&&data.replaced!==true)throw evidenceUploadError('response','لم يؤكد الخادم استبدال الشواهد السابقة.');
+      if(uploadMode==='append'&&expectedExistingCount!=null&&Number(data.files)!==Number(expectedExistingCount)+prepped.length)throw evidenceUploadError('response','لم يؤكد الخادم بقاء الشواهد السابقة وإضافة الشواهد الجديدة كاملة.');
+      if(uploadMode==='replace'&&Number(data.files)!==prepped.length)throw evidenceUploadError('response','لم يؤكد الخادم أن التقرير يحتوي على الشواهد البديلة كاملة.');
       if(shareToken&&uploadMode==='replace_one'&&(!data.replacedOne||Number(data.deletedOld)!==1))throw evidenceUploadError('response','لم يؤكد الخادم حذف الشاهد القديم من Appwrite بعد استبداله.');
       if(shareToken&&uploadMode==='replace'&&Number(data.deletedOld)!==Number(expectedRemoved))throw evidenceUploadError('response','لم يؤكد الخادم حذف جميع الشواهد السابقة من Appwrite.');
       if(data.shareToken&&data.ownerToken)saveCloudOwnerToken(data.shareToken,data.ownerToken);
@@ -137,7 +141,21 @@ $('#dqOk').addEventListener('click',function(){
     }else{
       var shareToken=getCloudShareToken(S.url,getCloudUrl()),remoteCount=0;
       var choose=shareToken?fetch(getCloudUrl()+'/api/report/'+encodeURIComponent(shareToken),{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('تعذّر قراءة الشواهد السابقة');return r.json()}).then(function(data){remoteCount=(data.files||[]).length;currentCloudEvidenceBytes=(data.files||[]).reduce(function(sum,file){return sum+(Number(file.size)||0)},0);updateEvidenceTotal();var priorCount=remoteCount+PK.length;return priorCount?chooseEvidenceMode(priorCount):'append'}):Promise.resolve(PK.length?chooseEvidenceMode(PK.length):'append');
-      choose.then(function(mode){if(!mode||mode==='cancel')return;var operation=shareToken&&mode==='replace'?'replace':'append';return uploadCloudFiles(batch,operation,null,remoteCount).then(function(data){if(!data)return;if(mode==='replace'&&PK.length)clearLocalEvidence();EV_Q=[];renderEvQueue();loadCurrentCloudEvidence()})}).catch(function(ex){e.textContent=ex.message||'تعذّر قراءة الشواهد السابقة';e.hidden=false}).finally(finishUpload);
+       choose.then(function(mode){
+         if(!mode||mode==='cancel')return;
+         var operation=shareToken&&mode==='replace'?'replace':'append';
+         // Append must upload both already-local evidence and the new queue.
+         // Replace intentionally keeps its old semantics: only the new queue
+         // is sent, then all previous local evidence is discarded.
+         var uploadBatch=mode==='append'?mergeEvidenceItems(batch,localEvidenceItems()):batch;
+         var expectedExisting=operation==='append'&&shareToken?remoteCount:null;
+         return uploadCloudFiles(uploadBatch,operation,null,remoteCount,false,expectedExisting).then(function(data){
+           if(!data)return;
+           if(mode==='append'&&PK.length)clearLocalEvidence();
+           if(mode==='replace'&&PK.length)clearLocalEvidence();
+           EV_Q=[];renderEvQueue();save();loadCurrentCloudEvidence();
+         });
+       }).catch(function(ex){e.textContent=ex.message||'تعذّر قراءة الشواهد السابقة';e.hidden=false}).finally(finishUpload);
     }
     return;
   }
@@ -189,9 +207,21 @@ $('#dqRm').addEventListener('click',function(){
   finishLocalClear();
   toast('تمت إزالة رابط وباركود الشواهد');
 });
+/* Laboratory slides are fixed layouts, so photos get their own pages after them. */
+function labPhotoPages(){
+  var stack=$('#stack');
+  for(var i=0;i<P.length;i+=6){
+    var ct=el('div','ct'),page=frame('pg-lab-photos-'+(i/6+1),ct,1,'p'),w=el('div','photos blk');
+    page.dataset.labPhotos='true';page.appendChild(el('div','lab-annex-title','الشواهد المصورة'));
+    P.slice(i,i+6).forEach(function(u,j){var idx=i+j,d=el('div','ph');d.appendChild(mediaNode(idx));var x=el('button','rm','×');x.type='button';x.setAttribute('aria-label','حذف الصورة');x.addEventListener('click',function(){rmPhoto(idx)});d.appendChild(x);w.appendChild(d)});
+    ct.appendChild(w);stack.appendChild(page);
+  }
+}
 function photos(){
+  document.querySelectorAll('.pg[data-lab-photos]').forEach(function(x){x.remove()});
   document.querySelectorAll('.photos').forEach(function(x){x.remove()});
   if(!evidenceShowsPhotos())return;
+  if(T[S.type]&&/^lab-/.test(T[S.type].custom||'')){labPhotoPages();return}
   var prev=$('.anc');if(!prev)return;
   for(var i=0;i<P.length;i+=6){var w=el('div','photos blk');P.slice(i,i+6).forEach(function(u,j){var idx=i+j,d=el('div','ph');d.appendChild(mediaNode(idx));var x=el('button','rm','×');x.type='button';x.setAttribute('aria-label','حذف الصورة');x.addEventListener('click',function(){rmPhoto(idx)});d.appendChild(x);w.appendChild(d)});prev.after(w);prev=w}
   schedule();
