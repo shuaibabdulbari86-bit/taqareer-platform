@@ -7,7 +7,7 @@
    ============================================================ */
 
 function scl(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sc'))||1}
-function fit(){if(window.pdfExportActive)return;var w=$('#vpw').clientWidth,sc=Math.max(.3,Math.min(1.2,(w-4)/793.7)),vp=$('#vp'),st=$('#stack');document.documentElement.style.setProperty('--sc',sc);vp.style.width=Math.round(793.7*sc)+'px';vp.style.height=Math.round(st.offsetHeight*sc)+'px'}
+function fit(){if(window.pdfExportActive)return;var fixedLab=!!(T[S.type]&&['lab-virtual','lab-weekly','lab-schedule','lab-setup'].indexOf(T[S.type].custom)>-1),baseWidth=fixedLab?720:793.7,w=$('#vpw').clientWidth,sc=Math.max(.3,Math.min(1.2,(w-4)/baseWidth)),vp=$('#vp'),st=$('#stack');document.documentElement.style.setProperty('--sc',sc);vp.style.width=Math.round(baseWidth*sc)+'px';vp.style.height=Math.round(st.offsetHeight*sc)+'px'}
 var fitRaf=0;function fitSoon(){cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(fit)}
 if(window.ResizeObserver){var ro=new ResizeObserver(fitSoon);ro.observe($('#vpw'));ro.observe($('#stack'))}else window.addEventListener('resize',fit);
 if(!S.ui||typeof S.ui!=='object')S.ui={open:null,tab:'r'};

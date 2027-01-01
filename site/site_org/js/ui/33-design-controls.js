@@ -24,7 +24,7 @@ var swb=$('#sw'),ac=$('#accc');
 function swPaint(){swb.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.c===S.acc)})}
 ACCS.forEach(function(o){var b=el('button');b.type='button';b.dataset.c=o[0];b.title=o[1];b.setAttribute('aria-label','لون الإطار: '+o[1]);if(o[0]==='auto')b.className='auto';else b.style.background=o[0];b.addEventListener('click',function(){S.acc=o[0];save();render();swPaint()});swb.appendChild(b)});
 if(S.acc!=='auto'&&ACCS.every(function(o){return o[0]!==S.acc}))ac.value=S.acc;
-ac.addEventListener('input',function(){S.acc=ac.value;save();applyLook();swPaint();syncTypeControls()});
+ac.addEventListener('input',function(){S.acc=ac.value;save();applyLook();if(typeof labAccentSchedule==='function')labAccentSchedule($('#stack'));swPaint();syncTypeControls()});
 swPaint();
 fill('rad',[['0','حاد'],['20','خفيف'],['36','متوسط'],['52','كبير'],['76','كبير جدًا']],S.rad).addEventListener('change',function(e){S.rad=e.target.value;save();applyLook()});
 var fgd=$('#fonts');

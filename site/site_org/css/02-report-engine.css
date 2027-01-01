@@ -440,3 +440,28 @@ html,body,.vpw,.vp,.stack,.pg{overflow-anchor:none}
   [contenteditable]:empty::before{content:""}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ── Laboratory reports: shared fixes ─────────────────────── */
+/* QR stays a square inside whatever evidence box the slide gives it. */
+.pg[class*="f-lab-"] [class$="-evidence"]{min-height:0}
+.pg[class*="f-lab-"] [class$="-evidence"] .qrbox.on{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:0;cursor:pointer}
+.pg[class*="f-lab-"] [class$="-evidence"] .qr-wrap{width:auto;height:100%;max-width:100%;min-height:0;aspect-ratio:1}
+.pg[class*="f-lab-"] [class$="-evidence"] .qr-design{width:100%;height:100%;min-height:0}
+.pg[class*="f-lab-"] [class$="-evidence"] .qr-core{width:59%;height:59%}
+.pg[class*="f-lab-"] [class$="-evidence"] .qr-style-2 .qr-core{width:57%;height:57%}
+.pg[class*="f-lab-"] [class$="-evidence"] .qr-style-3 .qr-core{width:50%;height:50%}
+.pg[class*="f-lab-"] [class$="-evidence"] .qr-style-5 .qr-core{width:62%;height:62%}
+/* Print: the 7.5x10in slide sits centred on an A4 sheet. */
+@media print{
+  html body:has(.pg[class*="f-lab-"]){background:#fff!important}
+  html body:has(.pg[class*="f-lab-"]) #stack{margin:0 auto!important;padding:0!important;gap:0!important;transform:none!important;zoom:1!important}
+  html body:has(.pg[class*="f-lab-"]) #stack>.pg[class*="f-lab-"]{margin:21.4mm auto 0!important}
+}
+/* Schedule table pages: cover the slide's cards with a clean sheet. */
+.pg.f-lab-schedule[data-pagination-generated]:not([data-lab-annex])>.ct{position:absolute;left:5%;right:5%;top:23%;bottom:5%;display:block;min-height:0;margin:0;padding:14px 10px;background:#f8f9fc;border:1px solid #d6e0ed;border-radius:10px}
+.pg.f-lab-schedule[data-pagination-generated]:not([data-lab-annex])>.lab-annex-title{position:absolute;left:22.8%;top:15.5%;width:54.4%;height:5.7%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(14pt * var(--lab-tk,1));font-weight:700;text-align:center;direction:rtl}
+/* The white box drawn in the slide art spans 84.9%-96% of the page height. */
+.pg[class*="f-lab-"] [class$="-qr-area"]>[class$="-evidence"]{position:absolute;left:0;width:100%;top:23.75%;height:69%}
+@media print{html:has(.pg[class*="f-lab-"]){background:#fff!important}}
+/* Physics slide: its title plates are narrow; keep each title on its plate (wrapping if needed). */
+.pg.f-lab-setup-physics .lab-setup-physics-content>.lab-setup-panel>.lab-setup-panel-head{left:34%;width:54%;line-height:1.15;text-align:center}

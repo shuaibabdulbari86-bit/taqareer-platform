@@ -1,0 +1,363 @@
+/*
+  Shared layout safety fixes for the four active school-lab reports.
+  Keep each original slide background and its report-specific geometry;
+  normalize editable list toolbars and prevent text/card collisions.
+*/
+
+/* Keep add/suggest actions inside the editable list they belong to.
+   The global .tools rule is positioned above standard cards; that offset
+   is invalid for these fixed-slide templates and can stretch over QR areas. */
+.f-lab-virtual .lab-virtual-column .tools,
+.f-lab-virtual .lab-virtual-recommendations .tools,
+.f-lab-weekly .lab-weekly-column .tools,
+.f-lab-weekly .lab-weekly-recommendations .tools,
+.f-lab-schedule .lab-schedule-panel .tools,
+.f-lab-setup-general .lab-setup-panel .tools,
+.f-lab-setup-biology .lab-setup-panel .tools,
+.f-lab-setup-physics .lab-setup-panel .tools,
+.f-lab-setup-chemistry .lab-setup-panel .tools{
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+  float:none!important;
+  align-self:flex-start;
+  flex:0 0 auto;
+  display:flex;
+  flex-flow:row wrap;
+  align-items:center;
+  justify-content:flex-start;
+  gap:4px;
+  width:max-content;
+  max-width:100%;
+  min-width:0;
+  height:auto;
+  min-height:0;
+  max-height:none;
+  margin:auto 0 0;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:inherit;
+  font-size:7pt;
+  line-height:1.2;
+  white-space:normal;
+  overflow:visible;
+  opacity:1;
+  z-index:2;
+}
+.f-lab-virtual .lab-virtual-column .tools .add,
+.f-lab-virtual .lab-virtual-recommendations .tools .add,
+.f-lab-weekly .lab-weekly-column .tools .add,
+.f-lab-weekly .lab-weekly-recommendations .tools .add,
+.f-lab-schedule .lab-schedule-panel .tools .add,
+.f-lab-setup-general .lab-setup-panel .tools .add,
+.f-lab-setup-biology .lab-setup-panel .tools .add,
+.f-lab-setup-physics .lab-setup-panel .tools .add,
+.f-lab-setup-chemistry .lab-setup-panel .tools .add{
+  display:inline-flex;
+  flex:0 1 auto;
+  align-items:center;
+  justify-content:center;
+  width:auto;
+  min-width:0;
+  max-width:100%;
+  min-height:24px;
+  height:auto;
+  margin:0!important;
+  padding:3px 6px!important;
+  border:1px solid color-mix(in srgb,currentColor 28%,white)!important;
+  border-radius:5px!important;
+  background:rgba(255,255,255,.96)!important;
+  box-shadow:none!important;
+  color:inherit;
+  font-size:7pt!important;
+  font-weight:600;
+  line-height:1.2;
+  white-space:nowrap;
+}
+.f-lab-virtual .lab-virtual-column .tools .add{color:var(--lab-blue)}
+.f-lab-weekly .lab-weekly-column .tools .add{color:var(--lab-weekly-blue)}
+.f-lab-schedule .lab-schedule-panel .tools .add{color:var(--lab-schedule-blue)}
+.f-lab-setup-general .lab-setup-panel .tools .add,
+.f-lab-setup-biology .lab-setup-panel .tools .add,
+.f-lab-setup-physics .lab-setup-panel .tools .add,
+.f-lab-setup-chemistry .lab-setup-panel .tools .add{color:var(--setup-accent)}
+
+.f-lab-virtual .lab-virtual-column-body>div:first-child,
+.f-lab-virtual .lab-virtual-recommendations-body>div,
+.f-lab-weekly .lab-weekly-column-body>div:first-child,
+.f-lab-weekly .lab-weekly-recommendations-body>div,
+.f-lab-schedule .lab-schedule-panel-body>div:first-child,
+.f-lab-setup-general .lab-setup-panel-body>div:first-child,
+.f-lab-setup-biology .lab-setup-panel-body>div:first-child,
+.f-lab-setup-physics .lab-setup-panel-body>div:first-child,
+.f-lab-setup-chemistry .lab-setup-panel-body>div:first-child{
+  min-width:0;
+  min-height:0;
+  width:100%;
+}
+.f-lab-virtual .lab-virtual-column-body>div:first-child>.items,
+.f-lab-virtual .lab-virtual-recommendations-body>div>.items,
+.f-lab-weekly .lab-weekly-column-body>div:first-child>.items,
+.f-lab-weekly .lab-weekly-recommendations-body>div>.items,
+.f-lab-schedule .lab-schedule-panel-body>div:first-child>.items,
+.f-lab-setup-general .lab-setup-panel-body>div:first-child>.items,
+.f-lab-setup-biology .lab-setup-panel-body>div:first-child>.items,
+.f-lab-setup-physics .lab-setup-panel-body>div:first-child>.items,
+.f-lab-setup-chemistry .lab-setup-panel-body>div:first-child>.items{
+  flex:1 1 auto;
+  min-width:0;
+  min-height:0;
+  max-width:100%;
+  align-content:start;
+}
+
+/* Keep list action controls out of the evidence/QR region. */
+.f-lab-virtual .lab-virtual-qr-area .tools,
+.f-lab-weekly .lab-weekly-qr-area .tools,
+.f-lab-schedule .lab-schedule-qr-area .tools,
+.f-lab-setup-general .lab-setup-qr-area .tools,
+.f-lab-setup-biology .lab-setup-qr-area .tools,
+.f-lab-setup-physics .lab-setup-qr-area .tools,
+.f-lab-setup-chemistry .lab-setup-qr-area .tools{
+  display:none!important;
+}
+.f-lab-virtual .lab-virtual-column-body{padding-bottom:0}
+.f-lab-virtual .lab-virtual-recommendations-body{padding-bottom:0;box-sizing:border-box}
+.f-lab-weekly .lab-weekly-column-body{padding-bottom:0}
+.f-lab-weekly .lab-weekly-recommendations-body{padding-bottom:0;box-sizing:border-box}
+
+/* Recommendations finish before the independent QR panel begins. */
+.f-lab-virtual .lab-virtual-recommendations,
+.f-lab-weekly .lab-weekly-recommendations{
+  height:12.3%;
+}
+.f-lab-setup-general .lab-setup-bento .lab-setup-results,
+.f-lab-setup-biology .lab-setup-bento .lab-setup-results{
+  height:15.5%;
+}
+
+/* The weekly report has five information rows; give them enough vertical
+   room instead of forcing five 8pt lines into the old three-row height. */
+.f-lab-weekly .lab-weekly-info{height:9.6%}
+.f-lab-weekly .lab-weekly-info-value{
+  font-size:7.7pt;
+  line-height:1.05;
+}
+.f-lab-weekly .lab-weekly-info-row{line-height:1.05;gap:.32em}
+.f-lab-weekly .lab-weekly-info-key{
+  min-width:0;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.f-lab-weekly .lab-weekly-info-row .lab-weekly-field,
+.f-lab-weekly .lab-weekly-info-row .lab-weekly-field [contenteditable]{
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  white-space:normal;
+  line-height:1.05;
+}
+
+/* Fix the setup slide-14 data ribbon: its heading was absolutely overlaid
+   on top of one of the four data cells. Give the heading its own grid cell. */
+.f-lab-setup-physics .lab-setup-physics-basic{
+  grid-template-columns:1.1fr repeat(4,minmax(0,1fr));
+  align-items:stretch;
+}
+.f-lab-setup-physics .lab-setup-physics-basic>b{
+  position:relative;
+  inset:auto;
+  width:auto;
+  height:100%;
+  min-width:0;
+  padding:0 3px;
+  line-height:1.2;
+  font-size:9.2pt;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.f-lab-setup-physics .lab-setup-physics-basic .lab-setup-info-row{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:.12em;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  line-height:1.15;
+}
+.f-lab-setup-physics .lab-setup-physics-basic .lab-setup-info-row>b{
+  min-width:0;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-size:.82em;
+  line-height:1.1;
+}
+.f-lab-setup-physics .lab-setup-physics-basic .lab-setup-info-row .lab-setup-field,
+.f-lab-setup-physics .lab-setup-physics-basic .lab-setup-info-row [contenteditable]{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  white-space:normal;
+  line-height:1.15;
+}
+
+/* Separate the school/term strip from the three metadata cards on the
+   general/biology/chemistry setup slides. */
+.f-lab-setup-general .lab-setup-title .lab-setup-school-line,
+.f-lab-setup-biology .lab-setup-title .lab-setup-school-line,
+.f-lab-setup-physics .lab-setup-title .lab-setup-school-line,
+.f-lab-setup-chemistry .lab-setup-title .lab-setup-school-line{
+  top:100%;
+  height:1.35em;
+  font-size:7.1pt;
+  line-height:1.15;
+}
+.f-lab-setup-general .lab-setup-meta-card,
+.f-lab-setup-biology .lab-setup-meta-card{
+  min-width:0;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+}
+.f-lab-setup-general .lab-setup-meta-card .lab-setup-field,
+.f-lab-setup-biology .lab-setup-meta-card .lab-setup-field,
+.f-lab-setup-general .lab-setup-meta-card [contenteditable],
+.f-lab-setup-biology .lab-setup-meta-card [contenteditable]{
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  white-space:normal;
+}
+
+/* Align all four chemistry-side text groups consistently below the original
+   slide's decorative icon position, with wrapping inside each card. */
+.f-lab-setup-chemistry .lab-setup-chemistry-side{
+  grid-template-rows:repeat(4,minmax(0,1fr));
+  min-width:0;
+}
+.f-lab-setup-chemistry .lab-setup-chemistry-side .lab-setup-info-row{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:.16em;
+  min-width:0;
+  min-height:0;
+  padding:18% 4% 0;
+  overflow:hidden;
+  text-align:center;
+  line-height:1.2;
+}
+.f-lab-setup-chemistry .lab-setup-chemistry-side .lab-setup-info-row>b{
+  display:block;
+  width:100%;
+  max-width:100%;
+  margin:0;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-align:center;
+  font-size:9.1pt;
+  line-height:1.2;
+}
+.f-lab-setup-chemistry .lab-setup-chemistry-side .lab-setup-field,
+.f-lab-setup-chemistry .lab-setup-chemistry-side .lab-setup-field [contenteditable]{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  max-height:2.8em;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  white-space:normal;
+  text-align:center;
+  line-height:1.25;
+}
+
+/* Add the requested blue portfolio-style frame to the specialization
+   chooser. The four cards and their centered grid remain unchanged. */
+.f-lab-setup-choice>.lab-setup-choice{
+  isolation:isolate;
+}
+.f-lab-setup-choice>.lab-setup-choice::before,
+.f-lab-setup-choice>.lab-setup-choice::after{
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  border-radius:20px;
+}
+.f-lab-setup-choice>.lab-setup-choice::before{
+  z-index:0;
+  inset:3.2%;
+  border:2px solid #315b9b;
+  box-shadow:inset 0 0 0 5px rgba(49,91,155,.08),0 0 0 1px rgba(49,91,155,.12);
+}
+.f-lab-setup-choice>.lab-setup-choice::after{
+  z-index:0;
+  inset:4.5%;
+  border:1px solid rgba(49,91,155,.38);
+  border-radius:16px;
+}
+.f-lab-setup-choice>.lab-setup-choice>*{
+  position:relative;
+  z-index:1;
+}
+
+/* Long values must wrap inside their own fields, never under a neighboring
+   label, background illustration, or card edge. */
+.f-lab-virtual .lab-virtual-info-row,
+.f-lab-weekly .lab-weekly-info-row,
+.f-lab-schedule .lab-schedule-info-row,
+.f-lab-setup-general .lab-setup-info-row,
+.f-lab-setup-biology .lab-setup-info-row,
+.f-lab-setup-physics .lab-setup-info-row,
+.f-lab-setup-chemistry .lab-setup-info-row{
+  min-width:0;
+  max-width:100%;
+}
+.f-lab-virtual .lab-virtual-info-row [contenteditable],
+.f-lab-weekly .lab-weekly-info-row [contenteditable],
+.f-lab-schedule .lab-schedule-info-row [contenteditable],
+.f-lab-setup-general .lab-setup-info-row [contenteditable],
+.f-lab-setup-biology .lab-setup-info-row [contenteditable],
+.f-lab-setup-physics .lab-setup-info-row [contenteditable],
+.f-lab-setup-chemistry .lab-setup-info-row [contenteditable]{
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  white-space:normal;
+}
+
+@media screen and (max-width:700px){
+  .f-lab-weekly .lab-weekly-info-value{font-size:7.5pt}
+  .f-lab-weekly .lab-weekly-info-row{gap:.25em}
+  .f-lab-setup-physics .lab-setup-physics-basic{font-size:7.4pt}
+  .f-lab-setup-physics .lab-setup-physics-basic>b{font-size:8.4pt}
+  .f-lab-setup-chemistry .lab-setup-chemistry-side{font-size:7.5pt}
+  .f-lab-setup-chemistry .lab-setup-chemistry-side .lab-setup-info-row>b{font-size:8.6pt}
+}
+
+@media print{
+  .f-lab-virtual .lab-virtual-column .tools,
+  .f-lab-virtual .lab-virtual-recommendations .tools,
+  .f-lab-weekly .lab-weekly-column .tools,
+  .f-lab-weekly .lab-weekly-recommendations .tools,
+  .f-lab-schedule .lab-schedule-panel .tools,
+  .f-lab-setup-general .lab-setup-panel .tools,
+  .f-lab-setup-biology .lab-setup-panel .tools,
+  .f-lab-setup-physics .lab-setup-panel .tools,
+  .f-lab-setup-chemistry .lab-setup-panel .tools{
+    display:none!important;
+  }
+}
